@@ -15,7 +15,7 @@ This manual describes the FZED optional software and the FZED browser editor, no
 
 ## 2. Getting Started
 
-1. Back up your samples and voices. Processing, recording, deleting unused data, slicing and loading preset waves can change memory.
+1. Back up your samples and voices. Processing, recording, deleting unused data, slicing and rendering wavetables can change memory.
 2. Load a working sample/voice and verify it from the FZ keyboard in the normal operating system.
 3. Load and execute the FZED optional software on the FZ. Entering optional software cuts existing audio; do not rely on holding a note while entering it.
 4. Choose the startup option on the FZ: retain the loaded voice's settings, or initialise them. Retain is the usual choice for an already prepared sound. When there is no usable voice, the program follows its no-voice/init path.
@@ -285,14 +285,12 @@ Capture length and rate are relatively slow destinations. Their updates now take
 | Window Position | Move the loop window while retaining its window relationship |
 | Window Snap | Free movement, zero-cross snapping, whole frames, or frames glide. Whole frames jumps straight to the frame. Frames glide steps one frame at a time towards where the window is sent, at most one frame each cycle of the frame (at its original key), so a sweep from the knob, LFO 2, the matrix or a pattern plays every frame on the way and never skips one; it carries on until it gets there. EXT WAVETABLE sets frames glide The mod matrix moves the window as often as its value changes (about every 1.2 ms; RH10), not in the 15 ms turns the other slow destinations share, so glide follows a fast LFO closely; glide itself still moves at most one frame per cycle of the frame, so shorter frames (327 or 164 words) sweep faster and 64 frames make smaller steps. |
 | Play Mode | Original, Reverse or Cue; the FZ shows ORIGINAL, REVERSE or CUE. Cue enables the bend/Cue sample-position scrub path; it is not an extra sample slot |
-| Preset Wave | Select one of the seven original waveforms: Saw, Square, Pulse 25%, Pulse 12%, Triangle, Sine or Double Sine |
-| Load Selected Wave | Deliberately replace/generate the selected preset wave. FZED reads the wave generator from its disk when needed, so keep the FZED disk in the drive (on an HxC, keep FZED selected); otherwise the FZ shows TOOLS NOT LOADED |
 
 These position controls are not absolute sample-number entry or a waveform editor with point readback. Firmware may constrain the result, and sample/loop validity matters. Zero-cross snapping can reduce discontinuities but cannot guarantee an inaudible edit in every sample. Capture guards refuse loop-window position/snap changes during capture.
 
-CC111 selects in bands of eight values: 0-7 Off, then Saw, Square, Pulse 25%, Pulse 12%, Triangle, Sine and Double Sine up to 63. Off (and any value from 64 up) selects nothing, so nothing is loaded; it does not load a silent sample.
+**Preset waves (removed in RH16).** The seven single cycles (saw, square, pulse 25% and 12%, triangle, sine, double sine) are now made as wavetables: MORPH gives sine, triangle, saw and square along its frames (Window Position picks one), PWM the pulses, ADDITIVE the sine and, with harmonics 1 and 2 (or PANEL), the double sine. CC111 and CC9 do nothing now.
 
-In the FZED browser editor, choose a wave, click Load Selected Wave and confirm replacement. The editor sends CC111 for the wave, then CC9 = 0 to arm the load and CC9 = 127 to load it. FZED refuses the load with Live FX on, in bank mode, with chop slices, while recording, or when the voice is shorter than 1800 words. Wave selection alone never replaces the sample. Back up a valuable sound first.
+**Window moves without a click (RH16).** A step down (the window moving to an earlier frame or place) is made in two: first the loop's new start with its old end, so every playing note plays on to the old end and wraps into the lower frame without a jump; then, as soon as no playing note is in the part being dropped (FZED asks the FZ's sound chip where each note is), the new end. That takes at most a cycle (never more than about 40 ms). A step up needs nothing: the notes play on into it. Every MORPH frame now starts at 0, as the other types do (BYTEBEAT and CHAOS start at nearly the same value in every frame), so a step one way or the other no longer jumps in level either.
 
 ## 14. Stretch
 
@@ -338,7 +336,7 @@ With **Status Out** on (FZED 24 = 64-127), FZED sends the recording state on the
 
 It is off whenever FZED loads. On the Gills (Core 123), press the encoder on the RECORD page after moving any of P1-P9 to turn it on or off (P10 keeps its press for Exit FZED); while it is on, the Gills sends it again each time its RECORD page opens, shows the state on line 1 of that page (`ARMED 36K SL 08`), and pops up FZ RECORD and the new state on any FZ page. If anything else on your MIDI chain reacts to CC3 on channel 16, turn it off.
 
-While Status Out is on, FZED also sends each message it puts on the FZ's LCD (TABLE READY, WAVE 03 LOADED, CHOP 08/08 OK, RENDERED (LIVE) ...) as CC9 messages on channel 16, one character each, then 0; at most four a second, the latest one winning. The Gills (Core 129) pops it up as FZED and the message. Messages caused by matrix moves stay quiet. If anything else reacts to CC9 on channel 16, turn Status Out off. Keep the FZ's MIDI OUT from reaching its own MIDI IN (a merge or thru on an interface): FZED would read its own messages back. Since RH15 a preset wave loads only on CC9 = 127, so echoed text can no longer load one (before, 'INPUT x...' from turning CC115 did).
+While Status Out is on, FZED also sends each message it puts on the FZ's LCD (TABLE READY, CHOP 08/08 OK, RENDERED (LIVE) ...) as CC9 messages on channel 16, one character each, then 0; at most four a second, the latest one winning. The Gills (Core 129) pops it up as FZED and the message. Messages caused by matrix moves stay quiet. If anything else reacts to CC9 on channel 16, turn Status Out off. Keep the FZ's MIDI OUT from reaching its own MIDI IN (a merge or thru on an interface): FZED would read its own messages back.
 
 ### Norm Filter: Recording-Input Anti-Aliasing
 
@@ -596,7 +594,7 @@ Bank Builder gathers the controls for building a bank of sounds without leaving 
 
 1. **Choose the target bank (optional).** Bank Select plays a bank and makes it the target. Return it to Voice Mode before recording or editing. With no bank chosen, adds go to a bank named FZED BANK, created in the first empty bank if needed.
 2. **Set the MIDI channel.** CH in the top bar is the channel the voice is added on. One voice per channel: adding again on that channel replaces its place.
-3. **Make a sound.** New Voice, then record, load a preset wave or chop. Or Copy Voice, or Voice Pick and Voice Select for an existing voice.
+3. **Make a sound.** New Voice, then record, render a wavetable or chop. Or Copy Voice, or Voice Pick and Voice Select for an existing voice.
 4. **Shape it** on the other pages.
 5. **Add it** with Add This Voice.
 6. **Chops into the bank:** Chop Into Target Bank, chop, then Freeze Chop before the next one.
@@ -654,7 +652,7 @@ Use the FZ's Enter/ESC workflow to accept and leave the FZED optional software a
 2. On Capture choose a moderate length such as 500 ms, free sync and a short fixed hold.
 3. Enter capture explicitly and verify the record/play cycle before shortening it.
 4. On that same page add intervals, stagger and a finite fade. Check the voice's key range.
-5. Leave capture explicitly before trying ordinary chop, preset waves or render.
+5. Leave capture explicitly before trying ordinary chop or render.
 
 ## 23. Troubleshooting And Limits
 
@@ -807,7 +805,6 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 | Loop Start | CC87 | 0-127 |
 | Loop End | CC88 | 0-127 |
 | Loop Crossfade | CC72 | 0-127 |
-| Preset Wave | CC111 | OFF 0-7; SAW 8-15; SQUARE 16-23; PULSE 25% 24-31; PULSE 12% 32-39; TRIANGLE 40-47; SINE 48-55; DOUBLE SINE 56-63 |
 
 ### A.10 Stretch
 
@@ -967,7 +964,7 @@ Effect parameters, by effect (in FX Type order):
 | Key / Velocity | | Every control | Velocity, key follow and rate scaling are worked out when a note starts |
 | Controllers | | | Mod wheel, foot and aftertouch depths and the Amp, Filter and Res offsets take effect the next time that wheel, pedal or aftertouch moves. Glide Time and Glide Mode apply to the next glide |
 | Mod Matrix | Every source, destination and amount | | |
-| Play / Loop | Sample End, Loop Start, Loop End, Loop Crossfade, Window Position | Sample Start, Play Mode, Loop Mode | Window Snap applies to later window moves. Preset Wave is a command: it replaces the sample |
+| Play / Loop | Sample End, Loop Start, Loop End, Loop Crossfade, Window Position | Sample Start, Play Mode, Loop Mode | Window Snap applies to later window moves. |
 | Stretch | | Every setting, and Stretch On/Off | A stretch is a set of loops, and like any loop-mode change it is heard from the next note |
 | Record | | Rate, Length, Input Gain, Auto Trig Level, Norm Filter | They apply to the next recording. Arm, Start, Auto and Stop are commands |
 | Capture | Amp+Flt Release | Rate, Length, Input Gain, Hold, Transpose, Sync, the chord settings and Fade | Capture settings apply to the next take. Capture On/Off and Recapture are commands |

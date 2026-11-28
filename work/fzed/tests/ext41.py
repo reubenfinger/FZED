@@ -204,6 +204,7 @@ def sh(ph, k):
         if a & 0x8000: a = (~a) & 0xffff
         return ((a << 1) & 0xffff) ^ 0x8000
     if k == 2: return ph
+    if not ph & 0x7fff: return 0            # RH16: the square's edges at 0
     return 32767 if ph < 0x8000 else (-32767) & 0xffff
 def wtval(ph, ty, m):
     if ty == 0: return wsin(((ph * (7 * m + 256)) >> 8) & 0xffff)

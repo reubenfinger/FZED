@@ -1,5 +1,5 @@
 ; ---------- PERF38G (PERF38L loop / reload fixes): preset waves written by PERF, and FZ calls on a big stack (code at B900h-BBFFh) ----------
-; Preset waves: CC111 picks one of 8 bands (v / 8: 0 off, 1-7 waves), CC9 below 64 arms, 120-127 loads it once.
+; RH16: preset waves removed (CC111 / CC9 do nothing now); was: CC111 picks one of 8 bands (v / 8: 0 off, 1-7 waves), CC9 below 64 arms, 120-127 loads it once.
 ; PERF writes 1800 words (11 cycles, 220 Hz at 36k) at the edit voice's start, sets loop 0 over them as both the
 ; sustain and the end loop, original key 57 (A), keys 21-93, rate 36k, then takes the voice as its new baseline
 ; (as at start: snapshots, no INIT). No FZ synthesis calls. The rest of the sample stays after the loop end.
@@ -13,9 +13,7 @@ WST equ 0xD2E8              ; dword
 SWSP equ 0xD2EC
 SWBX equ 0xD2EE
 WTV equ 0xD2D6              ; PERF38K: voice the wave goes into
-NWAVE equ 7                 ; FZED: preset waves in the wave overlay's WVT (CC111 bands 1-7)
 WNEW equ 0xD2D8             ; PERF38K: 1 = it was empty and has just been allocated
-S_WR: db 'WAVE: REFUSED',0
 
 L6004X:             ; FZ call: with live FX off, run it on the 2 KB KSB area (FZ calls can need over 1 KB)
     pop word [0x55f6]
@@ -46,37 +44,62 @@ L6004X:             ; FZ call: with live FX off, run it on the 2 KB KSB area (FZ
     push word [0x55f6]
     ret
 
-WVSEL:              ; CC111
-    shr al,3
-    jz .off
-    dec al
-    mov [WSEL],al
-    ret
-.off: mov byte [WSEL],0xff
-    ret
-WVCC:               ; CC9
-    cmp al,64
-    jae .h
-    mov byte [WARM],1
-    ret
-.h: cmp al,127              ; RH15: fires on 127 only (was 120 up): STATUS OUT's own text (CC9 channel 16: 'INPUT x',
-    jb .r                   ; 'x000.00 NORM', capture's 'x1') echoed back into the FZ armed it on a space and fired it
-                            ; on the 'x' (120), so turning CC115 loaded the last preset wave
-    cmp byte [WARM],0
+; ---------- RH16: the loop window stepping down without a click. A step down puts the loop's new end below where a
+; playing note is; the FZ then jumps it straight back to the loop start, mid-cycle (a click on every step down; SMOOTH
+; tables step about 200 times a second). So LOOPWIN makes a step down in two: first the new start with the old end
+; (every note plays on to it and wraps into the lower frame: seamless), then, once no playing generator is in the
+; frame being dropped, the new end. Where each generator is comes from the GAA's current-address readback (command
+; 80xx, as the ROM's own CUE service at F000:1FE0 reads it). At most one cycle's wait, and never more than WDWAIT's
+; count of looks (about 40 ms): then the end goes in anyway.
+; (WDDN, the test for a step down, is beside LOOPWIN in fx/matrixz.asm, for room)
+WDWAIT:             ; LOOPWIN, a step down: dx:ax = the new end (start already in LBUF, end still the old one)
+    pusha
+    mov bp,sp
+    call SLIDEALL           ; the new start, the old end
+    mov si,600
+.p: dec si
     jz .r
-    mov byte [WARM],0
-    cmp byte [WSEL],NWAVE
-    jae .r
-    cmp byte [CAPON],0      ; FZED: capture and bank mode refused here, before the wave overlay (sector 50) is
-    jnz .no                 ; loaded: loading it would release live FX and say TOOLS NOT LOADED instead
-    cmp byte [BKON],0
-    jnz .no
-    push word WVLOAD
-    push word 0x4032
-    jmp OVCALL
-.no: mov bx,S_WR
-    jmp NMSG
-.r: ret
+    mov di,0x5420           ; the FZ's 8 generator blocks, 3Ah bytes each (first byte FFh: idle)
+    mov bl,1
+.n: cmp byte [di],0xff
+    jz .nx
+    call GENAD
+    sub cx,[bp+14]
+    sbb dx,[bp+10]
+    jnz .nx
+    cmp cx,[LWL]
+    jb .p                   ; in the frame being dropped: look again
+.nx: add di,0x3a
+    shl bl,1
+    jnz .n
+.r: popa
+    ret
+GENAD:              ; bl = one generator's bit -> dx:cx = its current address (GAA 80xx)
+    in al,0xe2              ; PCM and timer interrupts held off, as the ROM does
+    push ax
+    or al,5
+    out 0xe2,al
+    call .rd
+    xor ax,ax
+    out 0,ax
+    out 2,ax
+    out 4,ax
+    mov ah,0x80
+    mov al,bl
+    out 6,ax
+    call .rd
+    in ax,4
+    and ax,0x1f
+    xchg dx,ax
+    in ax,2
+    xchg cx,ax
+    pop ax
+    out 0xe2,al
+    ret
+.rd: in al,0x1a             ; GAA ready
+    test al,1
+    jz .rd
+    ret
 
 ; FZED (live FX review set 2): fully wet loops for rectifier, decimator and echo / comb, here in the space the
 ; wave overlay freed

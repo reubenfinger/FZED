@@ -202,15 +202,8 @@ PARSE:              ; MIDI in (running status): notes/pressure/bend/CC1-4 feed t
     jnz .c9
     call PSETT
     jmp PARSE
-.c9: cmp ah,9               ; CC9 = preset wave load (CC111 picks it)
-    jnz PARSE
-    call WVCC
-    jmp PARSE
-.cc: cmp ah,111
-    jnz .n111
-    call WVSEL
-    jmp PARSE
-.n111:
+.c9: jmp PARSE              ; (RH16: CC9 / CC111 preset waves removed)
+.cc:
     cmp ah,120              ; CC120 all sound off / CC123 all notes off: panic on this channel
     jz .pn
     cmp ah,123
@@ -1082,6 +1075,8 @@ LOOPWIN:            ; al = position 0-127: slide the active loop through the sam
     add ax,[GSAVE]
     adc dx,[GSAVE+2]
 .set: ; start = dx:ax, end = start + L (flag bits kept)
+    call WDDN               ; RH16: CF: a step down (fx/fx4m.asm)
+    pushf
     mov cx,[bx+LBUF+2]
     and cx,0xffe0
     push dx
@@ -1092,21 +1087,29 @@ LOOPWIN:            ; al = position 0-127: slide the active loop through the sam
     pop dx
     add ax,[LWL]
     adc dx,[LWL+2]
-    mov cx,[bx+LBUF+0x22]
+    popf
+    jnc .up
+    call WDWAIT             ; RH16: the new start with the old end first, the new end once no note is past it
+.up: mov cx,[bx+LBUF+0x22]
     and cx,0xffe0
     and dx,0x1f
     or dx,cx
     mov [bx+LBUF+0x20],ax
     mov [bx+LBUF+0x22],dx
     pop ax
-    pushf                   ; RH15: no interrupt while the voice's loops are rewritten (430 instructions, about 0.5 ms):
-    cli                     ; the FZ reading a loop half written (the new end with the old start, say) at a note's
-    call SLIDEALL           ; loop end tore the sound each time the window moved (SMOOTH: about 200 times a second)
-    popf
-    ret
+    jmp SLIDEALL            ; (RH15's interrupts-off here is gone: it didn't help, RH16's two-step down does)
 .x: pop ax
     ret
 
+
+WDDN:               ; RH16, LOOPWIN: dx:ax = the new start, bx = the loop's LBUF offset -> CF: below the old start (keeps all)
+    pusha
+    mov cx,[bx+LBUF+2]
+    and cx,0x1f
+    cmp ax,[bx+LBUF]
+    sbb dx,cx
+    popa
+    ret
 
 ENVFIX:             ; bl = 0-3 DCA ADSR, 4-7 DCF ADSR: put sustain/end back on steps 2/3 so the ADSR controls behave
     push di

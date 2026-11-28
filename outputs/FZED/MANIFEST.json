@@ -4,13 +4,13 @@
   "controller": "Core110",
   "hardwareVerified": false,
   "browserLayoutVerified": false,
-  "controls": 400,
-  "profileRawValueMappings": 51200,
+  "controls": 399,
+  "profileRawValueMappings": 51072,
   "sourceSHA256": {
     "Core110 patch": "2ca1ae62f3c24b28ed92b2b98960cd3090fcb4ae9acb88bbe0d0f38a236ae90b",
     "Core110 header": "fbd637351a3cdc1eb51a9f259051c4f48dd59d9a1ea2e5474f0b2e5cf9532c3c",
     "FZED source": "0a0fed8bd88c2f8c9979934eda4a34b973b2fc610e063963f29ad6571251cedd",
-    "FZED disk": "b96e6ff03a737e32b4cbc206acbd3979692bf2b41c408d02587a0c5315ae0268"
+    "FZED disk": "6fc914bf4a88dda43400a594bbed30e782449761c3f4502d74296b14fcf2b2ab"
   },
   "sourceReview": [
     "PERF40N READMEs and current FZED mappings cross-checked with Core110 (fzCode, fzSendCode, potSteps / stepRaw)",

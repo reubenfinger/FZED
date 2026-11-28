@@ -186,7 +186,6 @@ FX5INIT:            ; FXINIT (start): pattern and pacing state
     rep stosb
     pop es
     mov byte [PATS],48
-    mov word [WSEL],0x00ff  ; no preset wave selected; WARM starts disarmed
     mov byte [PV],127
     mov word [CBK],0xffff
     ret

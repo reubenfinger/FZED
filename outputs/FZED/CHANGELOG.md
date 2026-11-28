@@ -1,5 +1,13 @@
 # FZED Menu Revision
 
+## Clean Window Steps, No Preset Waves (next, RH16)
+
+- FZED: **the loop window steps down without a click.** RH15's tests showed only steps down clicked: the loop's new end fell below where a playing note was and the FZ jumped it back mid-cycle (SMOOTH tables step about 200 times a second, so the clicks were heard as noise). A step down is now made in two: the new start with the old end (seamless), then the new end once no playing generator is in the frame being dropped, read from the GAA's current-address readback (command 80xx, as the ROM's own CUE service); at most about 40 ms, then the end goes in anyway. Steps up are unchanged (they were already seamless).
+- FZED: **every MORPH frame starts at 0** (the square's edges at 0): the up-step pops on MORPH's square half came from its frames starting at different levels. FB FM, CZ RES and the other types already start every frame at the same value.
+- FZED: **preset waves removed** (CC111 / CC9, the wave overlay's generator): wavetables make them (MORPH, PWM, ADDITIVE). The resident memory they used holds the step-down code. RH15's interrupts-off for the window is gone (it didn't help).
+- Gills Core 140: PLAY LOOP P10 PRESET WAVE and its confirm press removed. Editor: Preset Wave and Load Selected Wave removed.
+- Emulator: `down16.py` (two-step down, its timeout, steps up, no preset waves); port 1Ah reads as ready.
+
 ## Window Moves Without Tearing (next, RH15, trial)
 
 - FZED: **the loop window's rewrite of the voice's loops runs with interrupts held off** (about 0.5 ms each time). Heard on RH14: noise and tearing whenever the window moved, worst with SMOOTH tables (glide moves a frame every cycle, about 200 loop rewrites a second on 164 words). The likely cause: the FZ reading a loop at a note's loop end while FZED had written its new end but not yet its start. A trial: check that MIDI stays reliable with dense MIDI while a window sweep runs (0.5 ms is under the two bytes the FZ's UART holds).

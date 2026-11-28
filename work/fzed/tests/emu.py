@@ -8,7 +8,7 @@ class CPU:
         s.m=bytearray(0x10000); s.m[org:org+len(code)]=code
         s.r={k:0 for k in R16}; s.r['sp']=0x5000
         s.ip=org; s.cf=s.zf=s.sf=s.of=0; s.df=0
-        s.ports={}; s.log=[]; s.api=[]; s.steps=0; s.keyq=[]; s.writes=[]
+        s.ports={0x1a:3}; s.log=[]; s.api=[]; s.steps=0; s.keyq=[]; s.writes=[]
         s.watch=None; s.ovl=False; s.codeend=org+len(code); s.ds=0; s.exited=False; s.es=0; s.pfx=None; s.wave={}
         import random; s.rnd=random.Random(1)
     def wa(s,a): return ((s.ports.get(0x22,0)&0x3f)<<16)|(a&0xffff)

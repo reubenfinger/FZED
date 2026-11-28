@@ -440,7 +440,7 @@ function render(){
  tile.append(meta);pageTiles.push(tile);
  }
  layoutTiles(pageTiles);
- $('extraActions').replaceChildren();if(state.group==='loop')$('extraActions').append(button('Load selected wave','replace',loadWave));
+ $('extraActions').replaceChildren();   // (RH16: Load selected wave removed: FZED has no preset waves)
  if(state.group==='fx'){
   const raw=state.values['cc:112']??0,variant=fxVariant(raw),selected=profile.controls.find(d=>d.group==='fx'&&d.variant===variant&&d.slot===0),effectName=selected?.values[raw]??'';
   for(const code of [100,101]){const d=profile.controls.find(c=>c.group==='fx'&&c.variant===variant&&c.code===code);if(!d)continue;const [commandRaw,label]=actionOptions(d)[0],command=button(label,'play',()=>action(d,commandRaw,label));const learn=button('','radio',()=>{learning=mapKey(d,commandRaw);document.querySelectorAll('.learn').forEach(x=>x.classList.remove('learning'));learn.classList.add('learning');status(`MIDI Learn · move a control for ${label}`);},`Learn ${label}`);learn.className='learn';$('extraActions').append(command,learn);}

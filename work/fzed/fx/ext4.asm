@@ -287,7 +287,11 @@ WTSH:               ; ax = phase, cl = shape 0-3 -> ax (keeps bx cx)
     jz .tr
     cmp cl,2
     jz .r                   ; saw: the phase as a signed number (0 going up, the drop half way)
-    cmp ax,0x8000           ; square
+    test ax,0x7fff          ; RH16: square: its edges (phase 0 and half way) at 0, so every MORPH frame starts at 0
+    jnz .q                  ; (a step from one frame into the next no longer jumps by the square's start)
+    xor ax,ax
+    ret
+.q: cmp ax,0x8000           ; square
     mov ax,32767
     jb .r
     neg ax
