@@ -59,8 +59,9 @@ WVCC:               ; CC9
     jae .h
     mov byte [WARM],1
     ret
-.h: cmp al,120
-    jb .r
+.h: cmp al,127              ; RH15: fires on 127 only (was 120 up): STATUS OUT's own text (CC9 channel 16: 'INPUT x',
+    jb .r                   ; 'x000.00 NORM', capture's 'x1') echoed back into the FZ armed it on a space and fired it
+                            ; on the 'x' (120), so turning CC115 loaded the last preset wave
     cmp byte [WARM],0
     jz .r
     mov byte [WARM],0

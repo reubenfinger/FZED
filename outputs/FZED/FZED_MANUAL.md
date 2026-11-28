@@ -338,7 +338,7 @@ With **Status Out** on (FZED 24 = 64-127), FZED sends the recording state on the
 
 It is off whenever FZED loads. On the Gills (Core 123), press the encoder on the RECORD page after moving any of P1-P9 to turn it on or off (P10 keeps its press for Exit FZED); while it is on, the Gills sends it again each time its RECORD page opens, shows the state on line 1 of that page (`ARMED 36K SL 08`), and pops up FZ RECORD and the new state on any FZ page. If anything else on your MIDI chain reacts to CC3 on channel 16, turn it off.
 
-While Status Out is on, FZED also sends each message it puts on the FZ's LCD (TABLE READY, WAVE 03 LOADED, CHOP 08/08 OK, RENDERED (LIVE) ...) as CC9 messages on channel 16, one character each, then 0; at most four a second, the latest one winning. The Gills (Core 129) pops it up as FZED and the message. Messages caused by matrix moves stay quiet. If anything else reacts to CC9 on channel 16, turn Status Out off.
+While Status Out is on, FZED also sends each message it puts on the FZ's LCD (TABLE READY, WAVE 03 LOADED, CHOP 08/08 OK, RENDERED (LIVE) ...) as CC9 messages on channel 16, one character each, then 0; at most four a second, the latest one winning. The Gills (Core 129) pops it up as FZED and the message. Messages caused by matrix moves stay quiet. If anything else reacts to CC9 on channel 16, turn Status Out off. Keep the FZ's MIDI OUT from reaching its own MIDI IN (a merge or thru on an interface): FZED would read its own messages back. Since RH15 a preset wave loads only on CC9 = 127, so echoed text can no longer load one (before, 'INPUT x...' from turning CC115 did).
 
 ### Norm Filter: Recording-Input Anti-Aliasing
 

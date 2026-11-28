@@ -1099,7 +1099,11 @@ LOOPWIN:            ; al = position 0-127: slide the active loop through the sam
     mov [bx+LBUF+0x20],ax
     mov [bx+LBUF+0x22],dx
     pop ax
-    jmp SLIDEALL
+    pushf                   ; RH15: no interrupt while the voice's loops are rewritten (430 instructions, about 0.5 ms):
+    cli                     ; the FZ reading a loop half written (the new end with the old start, say) at a note's
+    call SLIDEALL           ; loop end tore the sound each time the window moved (SMOOTH: about 200 times a second)
+    popf
+    ret
 .x: pop ax
     ret
 

@@ -270,6 +270,8 @@ class CPU:
         if op==0xf9: s.cf=1; return
         if op==0xfc: s.df=0; return
         if op in (0xfa,0xfb): return
+        if op==0x9c: s.push(s.cf|2|(s.zf<<6)|(s.sf<<7)|0x200|(getattr(s,'df',0)<<10)|(s.of<<11)); return   # pushf (RH15)
+        if op==0x9d: v=s.pop(); s.cf=v&1; s.zf=(v>>6)&1; s.sf=(v>>7)&1; s.df=(v>>10)&1; s.of=(v>>11)&1; return   # popf
         if op in(0xfe,0xff):
             w=op&1; mod,reg,rm,a=s.modrm(); x=s.getrm(w,mod,rm,a)
             if reg in(0,1): c=s.cf; s.setrm(w,mod,rm,a,s.alu(0 if reg==0 else 5,x,1,w)); s.cf=c; return

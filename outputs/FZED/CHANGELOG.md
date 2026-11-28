@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## Window Moves Without Tearing (next, RH15, trial)
+
+- FZED: **the loop window's rewrite of the voice's loops runs with interrupts held off** (about 0.5 ms each time). Heard on RH14: noise and tearing whenever the window moved, worst with SMOOTH tables (glide moves a frame every cycle, about 200 loop rewrites a second on 164 words). The likely cause: the FZ reading a loop at a note's loop end while FZED had written its new end but not yet its start. A trial: check that MIDI stays reliable with dense MIDI while a window sweep runs (0.5 ms is under the two bytes the FZ's UART holds).
+- FZED: **a preset wave loads only on CC9 = 127** (was 120 up). Turning CC115 (LENGTH on the FX EXT page) loaded the last chosen preset wave: STATUS OUT sent 'INPUT x...' as CC9 text on channel 16, it came back into the FZ through the MIDI chain, a space armed the load and the 'x' (120) fired it. The Gills and the editor send 127.
+- Emulator: PUSHF / POPF.
+
 ## SMOOTH Frames, RATE, PARTIALS (next, RH14)
 
 - FZED: **SMOOTH wavetables**: FRAMES gains 129, 257 and 513 (WAVETABLE, WAVETABLE 2 and ADDITIVE): 33 key frames made by the module, the frames between crossfaded, so glide sweeps through many small steps.
