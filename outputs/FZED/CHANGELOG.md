@@ -1,5 +1,15 @@
 # FZED Menu Revision
 
+## SMOOTH Frames, RATE, PARTIALS (next, RH14)
+
+- FZED: **SMOOTH wavetables**: FRAMES gains 129, 257 and 513 (WAVETABLE, WAVETABLE 2 and ADDITIVE): 33 key frames made by the module, the frames between crossfaded, so glide sweeps through many small steps.
+- FZED: **FZED 37 RATE** (36K / 18K / 9K / 4.5K): a table for a voice at that rate, the same pitch in half the words per step down, with the FZ's lower-rate sound.
+- FZED: **ADDITIVE PARTIALS**: equal-level partials, one more each key frame (Lucifer style); COMB and ODD / EVEN pick the family.
+- FZED: every table's pitch word now takes out the rounding of its length (and nothing is left from the voice before); WAVETABLE 2 now shows TABLE READY.
+- FZED: the three modules share a new back end, **WTCOM** (disk sector 58: the voice set-up, SMOOTH's crossfades, ADDITIVE's scaling); the program file is 42 KB. FZED 19 module 7 shows BAD MODULE (WTCOM is not a module of its own); module 8 on is empty.
+- Gills Core 139: FRAMES 7 steps, RATE on P6 of the FX EXT page (WTABLE / WTABLE2), ADDITIVE SHAPE 5 steps and FRAMES 7 steps.
+- Emulator: `smooth.py`; `ext41.py`, `wt2.py`, `ad5.py` for the 7 frame bands and WTCOM.
+
 ## Unison Louder Again (next, RH13)
 
 - FZED: unison level cut 16 for 4 and 20 for MONO (RH12: 24 / 40; MONO lost much of its power, 4 could come up). 2 and DUAL stay uncut.

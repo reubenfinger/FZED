@@ -29,7 +29,7 @@ def run(shape, bright=64, oe=64, form=0, width=32, comb=0, frames=0, sweep=64, p
     lcd = [x[2] for x in c.log if x[0] == 'lcd']
     d32 = lambda a: c.rd16(a) | (c.rd16(a + 2) << 16)
     st = d32(EV + 0x14) & 0x1fffff
-    nf = 8 << (frames >> 5)
+    nf = 8 << ((frames * 7) >> 7)
     def frame(k):
         w = [c.wave.get(2 * (st + k * L + i), 0) | (c.wave.get(2 * (st + k * L + i) + 1, 0) << 8) for i in range(L)]
         return [x - 65536 if x > 32767 else x for x in w]

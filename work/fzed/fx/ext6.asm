@@ -4,7 +4,7 @@
 ;   CC113 TYPE:   0-31 FEEDBACK FM (a sine modulating itself, from a sine to rasp and chaos), 32-63 CZ RESONANCE (a sine
 ;                 at 1 to 16 times, restarted every cycle and faded across it), 64-95 BYTEBEAT (logic on the sample
 ;                 count), 96-127 CHAOS (the logistic map, from periodic to chaotic as the sweep goes)
-;   CC114 FRAMES, CC115 LENGTH, CC116 SWEEP as WAVETABLE's. FEEDBACK FM and CHAOS start again at every frame.
+;   CC114 FRAMES, CC115 LENGTH, CC116 SWEEP as WAVETABLE's (RH14: SMOOTH frames and RATE too; WTCOM sets the voice up). FEEDBACK FM and CHAOS start again at every frame.
     dw 0x4037
     db 1, 2                 ; ABI 1, tool
     dw LOWEND,HIGHEND,LVEND,XTEND
@@ -24,28 +24,24 @@ W2I: dw 0                   ; word in the frame
 W2PH: dd 0                  ; phase (high word: 0-FFFFh a cycle)
 W2IN: dd 0                  ; phase step
 W2TOT: dd 0                 ; words in the table, guard words included
-W2LT: dw 82,164,327,655,1309
-W2KY: db 69,57,45,33,21
+W2LT: dw 10,20,41,82,164,327,655,1309     ; (RH14: [band - rate + 3], as WTCOM's WCLT)
+W2SP: dw 0                  ; RH14: key frames' spacing (1: every frame)
 S_W2B: db 'TOO BIG',0
-S_W2D: db 'TABLE 2 READY',0
 
 W2RUN:              ; si = the edit voice (raw CC values are 0-127)
     mov al,[FXREZ]          ; settings
     shr al,5
     mov [W2TY],al
-    mov al,[FXIN]           ; FZED41I: LENGTH in 5 bands of 26 (82 words added)
+    call W2PAR              ; RH14: frames and their spacing (as WTCOM's WCPAR)
+    mov al,[FXIN]           ; FZED41I: LENGTH in 5 bands of 26 (82 words added); RH14: and RATE
     aam 26
     mov bl,ah
-    mov cl,[FXDF]
-    shr cl,5
-    mov ax,8
-    shl ax,cl
-    mov [W2NF],ax
+    sub bl,[WTRT]
+    add bl,3
     xor bh,bh
-    mov dl,[bx+W2KY]
-    mov [W2KEY],dl
     shl bx,1
     mov cx,[bx+W2LT]
+    mov ax,[W2NF]
     mov [W2L],cx
     mul cx                  ; dx:ax = frames x length
     add ax,8
@@ -100,10 +96,15 @@ W2RUN:              ; si = the edit voice (raw CC values are 0-127)
     jmp NMSG
 .ok: xor ax,ax
     mov [W2K],ax
-.fr: mov ax,[W2K]           ; frame k: m = k x 2B / (frames - 1)
+.fr: mov ax,[W2K]           ; frame k: m = k x 2B / (frames - 1) (RH14: SMOOTH: key frames only)
     mov cx,[W2NF]
     cmp ax,cx
     jae .gd
+    xor dx,dx
+    div word [W2SP]
+    or dx,dx
+    jnz .nx
+    mov ax,[W2K]
     mov bl,[W2B]
     xor bh,bh
     shl bx,1
@@ -112,80 +113,35 @@ W2RUN:              ; si = the edit voice (raw CC values are 0-127)
     div cx
     mov [W2M],ax
     call W2FRM
-    inc word [W2K]
+.nx: inc word [W2K]
     jmp .fr
 .gd: mov word [W2L],8       ; the 8 guard words after the last frame: its cycle again (W2M is still its place)
     call W2FRM
-    mov si,[WTV]            ; the voice: loop 0 = frame 1, sustain / end loop 0, play range = the frames
-    xor bx,bx
-    mov [si+0x12],bx
-    mov [si+0x54],bx
-    mov ax,[WST]
-    mov cx,[WST+2]
-    mov dx,[si+0xa]
-    and dx,0xffe0
-    or dx,cx
-    mov [si+8],ax
-    mov [si+0xa],dx
-    mov [si+0x14],ax
-    mov [si+0x16],cx
-    mov bx,[W2L0]
-    add ax,bx
-    adc cx,0
-    mov [si+0x34],ax        ; loop end = start + one frame (no next / jump flags)
-    mov [si+0x36],cx
-    mov ax,[W2TOT]
-    mov dx,[W2TOT+2]
-    add ax,[WST]            ; RH11: play end = the table's end, its 8 guard words included: a loop ending exactly on
-                            ; the play end stopped the note on the FZ (the last frame at Window Position 127)
-    adc dx,[WST+2]
-    mov cx,[si+0xe]
-    and cx,0xffe0
-    or dx,cx
-    mov [si+0xc],ax         ; play end = start + frames x length + 8 (Stretch's segments within 7 words of a frame)
-    mov [si+0xe],dx
-    mov word [si+0x64],1022
-    mov word [si+0xae],0x155d       ; highest key 93, lowest 21
-    mov al,[W2KEY]
-    xor ah,ah
-    mov [si+0xb0],ax                ; original key, rate 36k
-    cmp byte [BKON],0
-    jnz .ms
-    mov byte [CHPLAY],0     ; RH3: voice mode: after a chop the keys still played the chop's slices: let them go
-    call VDIRECT            ; (as VOICE SELECT does), so the keys play the new table
-    cmp byte [WNEW],0
-    jz .od
-    call AFTER
-    jmp short .ms
-.od: inc byte [RETN]       ; (RETN is 0 here: 1 keeps the sound)
-    call PSETUP
-    dec byte [RETN]
-.ms: mov bl,[ACTIVE]        ; Window Snap: whole frames (this voice)
-    xor bh,bh
-    mov byte [bx+LWSNAP],127
-    and byte [STSU],0x7f    ; Stretch: off (its loops were replaced), set to the frames
-    mov al,[STN]            ; segments N = 2 + raw x 14 / 256
-    mov ah,14
+    push word WCBACK        ; RH14: WTCOM (sector 58) sets the voice up (and crossfades SMOOTH's frames)
+    push word 0x403A
+    jmp OVCALL
+
+W2PAR:              ; RH14: CC114 FRAMES, 7 bands (as WAVETABLE's WTPAR)
+    mov al,[FXDF]
+    mov ah,7
     mul ah
+    shl ax,1
     mov cl,ah
-    add cl,2
-    mov al,cl
-    dec al
-    test al,cl
-    jz .sn                  ; 2, 4 or 8 (a power of two)
-    mov byte [STN],127
-    mov cl,8
-.sn: mov ax,128             ; Grain = 128 x N / frames - 1
-    mul cl
-    xor dx,dx
-    div word [W2NF]
-    dec ax
-    mov [STG],al
-    mov byte [STX],0        ; crossfade 0
-    mov byte [STZ],0        ; snap off
-    mov bx,S_W2D
-    jmp NMSG
-W2KEY: db 0
+    mov dx,1
+    mov ax,8
+    cmp cl,4
+    jb .f
+    sub cl,2
+    mov dl,1
+    shl dl,cl
+    mov ax,32
+.f: shl ax,cl
+    cmp dx,1
+    jz .n
+    inc ax
+.n: mov [W2NF],ax
+    mov [W2SP],dx
+    ret
 W2L0: dw 0
 
 W2FRM:              ; frame W2K, W2L words (the first W2L words of a cycle), at WST + W2K x frame length

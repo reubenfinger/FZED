@@ -12,20 +12,15 @@
 ; (RH13: 2 / DUAL 0, 4 16, 8 20) so the stack does not overload the FZ's output. OFF: the areas go, the copies are emptied, back to voice mode. Refused in a bank of your own (BANK ON)
 ; and while recording; this channel's own area in the FZED bank, if any, is replaced.
     dw 0x4039
-UNSET:              ; from STRP (fx/tools40.asm): bl = 15 UNISON, 16 DETUNE; al = the value
+UNSET:              ; from STRP (fx/tools40.asm): bl = 15 UNISON, 16 DETUNE, 17 RATE (RH14); al = the value
     cmp bl,16
+    jb UNBLD
     jz .dt
-    jmp UNBLD
+    shr al,5                ; RH14: FZED 37 RATE for the next wavetable: 36k, 18k, 9k, 4.5k
+    mov [WTRT],al
+    ret
 .dt: mov [UNDT],al          ; the copies' detunes again: UNSYNC adds them from the next pass
     jmp UNDTS
-
-CHMZ:               ; CC97's 'CHOP EVEN' / 'EVEN+ZERO' / 'TRANSIENT' (ZCM 0-2)
-    mov al,[ZCM]
-    mov ah,16
-    mul ah
-    add ax,S_ZM
-    mov bx,ax
-    jmp NMSG
 
 UNBLD:
     mov ah,15
@@ -195,6 +190,14 @@ UNBLD:
     jmp NMSG
 .r: ret
 
+CHMZ:               ; CC97's 'CHOP EVEN' / 'EVEN+ZERO' / 'TRANSIENT' (ZCM 0-2)
+    mov al,[ZCM]
+    mov ah,16
+    mul ah
+    add ax,S_ZM
+    mov bx,ax
+    jmp NMSG
+
 UNDTS:              ; each copy's detune into the last word of its name: the k-th copy (k = 1, 2, ...) j x DETUNE /
     cmp byte [UNN],2        ; (N / 2) fine steps, j = (k + 1) / 2, odd k up, even k down (8 layers: +1 -1 +2 -2 +3 -3 +4
     jb .r                   ; quarters of DETUNE; 2: + DETUNE)
@@ -317,7 +320,7 @@ UNPT: db 0
 S_ZM: db 'CHOP EVEN      ',0,'CHOP EVEN+ZERO ',0,'CHOP TRANSIENT ',0
 S_UN: db 'UNISON 0       ',0
 S_UOF: db 'UNISON OFF',0
-S_UBK: db 'UNISON: BANK ON',0
+S_UBK: db 'UNISON:BANK ON',0
 S_UDU: db 'DUAL'
 S_UNP: db 'DUAL: NO PICK',0
 %if ($-$$) > 0x3A0

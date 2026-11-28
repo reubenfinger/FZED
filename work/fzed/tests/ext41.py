@@ -83,10 +83,13 @@ def plain(sel):
 a, la = plain(False); b, lb = plain(True)
 check(a == b and la == lb, 'FZED 19 = 0 again: the CC112 effect renders the same words as without EXT (%r)' % lb)
 
-# 5. empty slot (module 7 = sector 58, past the program; 57 is RH7's unison overlay): refused, unchanged
+# 5. empty slot (module 8 = sector 59, past the program; 57 is RH7's unison overlay, 58 RH14's WTCOM): refused, unchanged
+g = boot(); before = words(g)
+cc(g, 115, 64); fzed(g, 19, 64); render(g)
+check(words(g) == before and lcds(g)[-1].rstrip() == 'TOOLS NOT LOADED', 'empty module slot refused (%r), sample unchanged' % lcds(g)[-1])
 g = boot(); before = words(g)
 cc(g, 115, 64); fzed(g, 19, 56); render(g)
-check(words(g) == before and lcds(g)[-1].rstrip() == 'TOOLS NOT LOADED', 'empty module slot refused (%r), sample unchanged' % lcds(g)[-1])
+check(words(g) == before and lcds(g)[-1].rstrip() == 'BAD MODULE', 'module 7 (sector 58, WTCOM, no build stamp) refused (%r), sample unchanged' % lcds(g)[-1])
 
 # 6. a module from another build: refused, unchanged
 def other(flat): o = (52 - 17) * 1024 + 4; flat[o] ^= 1
@@ -221,13 +224,13 @@ def table(ty, nf, L, B):
         for i in range(L if k < nf else 8):
             v = s16(wtval(ph >> 16, ty, m)); out.append((((v * 26214) << 1) >> 16) & 0xffff); ph = (ph + inc) & 0xffffffff
     return out
-for ty, fr, ln, sw, label in ((0, 127, 60, 127, 'SYNC 64 x 327'), (1, 70, 30, 90, 'PWM 32 x 164'), (2, 40, 90, 127, 'FOLD 16 x 655'), (3, 10, 127, 127, 'MORPH 8 x 1309'), (1, 100, 0, 127, 'PWM 32 x 82')):
+for ty, fr, ln, sw, label in ((0, 64, 60, 127, 'SYNC 64 x 327'), (1, 45, 30, 90, 'PWM 32 x 164'), (2, 27, 90, 127, 'FOLD 16 x 655'), (3, 9, 127, 127, 'MORPH 8 x 1309'), (1, 45, 0, 127, 'PWM 32 x 82')):   # RH14: FRAMES in 7 bands
     g = boot(); c = g['c']; winread(c); EV = c.rd16(0xe04)
     c.wr16(EV + 0x10, 0)                    # an empty edit voice: new memory, as a preset wave
     for n, v in zip((113, 114, 115, 116), (ty * 32 + 8, fr, ln, sw)): cc(g, n, v)
     fzed(g, 0, 60)                          # Stretch: 5 segments (becomes 8)
     fzed(g, 19, 24); render(g)
-    nf = 8 << (fr >> 5); L = (82, 164, 327, 655, 1309)[ln // 26]; key = (69, 57, 45, 33, 21)[ln // 26]
+    nf = 8 << ((fr * 7) >> 7); L = (82, 164, 327, 655, 1309)[ln // 26]; key = (69, 57, 45, 33, 21)[ln // 26]
     exp = table(ty, nf, L, sw)
     d32 = lambda a: c.rd16(a) | (c.rd16(a + 2) << 16)
     st = d32(EV + 8) & 0x1fffff

@@ -157,9 +157,9 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
 .ad: cmp bl,14               ; RH4: 30-33 EXT ADDITIVE P6-P9: DISSET keeps them at ADP (DISH + 10-13);
     jz .fx                  ; 34 RENDER FX; RH7: 35 UNISON, 36 DETUNE
     jb .a1
-    cmp bl,17
+    cmp bl,18
     jae .s10
-    push word UNSET          ; RH7: 35 UNISON, 36 DETUNE (the unison overlay, disk sector 57)
+    push word UNSET          ; RH7: 35 UNISON, 36 DETUNE; RH14: 37 RATE (the unison overlay, disk sector 57)
     push word 0x4039
     jmp OVCALL
 .a1: cmp bl,10

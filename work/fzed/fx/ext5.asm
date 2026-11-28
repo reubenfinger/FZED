@@ -4,18 +4,24 @@
 ; loads it with SYNC / no sweep / 327 words / the frames, and it loads this one back when it is done), then every frame
 ; is written again here. Each harmonic's level is worked out in log2 units (Q8: 256 = 6 dB), made linear, the levels
 ; scaled to sum to full scale (so the sum never clips) and every frame finally scaled to the same peak (30000).
-;   CC113 SHAPE:      4 bands: SINE, SAW, SQUARE, PANEL (the FZ's own SIN SYNTHESIS levels, 48 bytes at 04DCh:
-;                     harmonics 1-48). (A triangle's spectrum is SQUARE at brightness 32.)
+;   CC113 SHAPE:      5 bands (RH14): SINE, SAW, SQUARE, PANEL (the FZ's own SIN SYNTHESIS levels, 48 bytes at 04DCh:
+;                     harmonics 1-48), PARTIALS (equal levels; key frame k holds the first k + 1 of the harmonics the
+;                     other controls leave: COMB and ODD / EVEN pick the family, as Lucifer's rows). (A triangle's
+;                     spectrum is SQUARE at brightness 32.)
 ;   CC114 BRIGHTNESS: 64 as the shape; lower tilts down to -12 dB / octave more, higher up to +12 dB / octave
 ;   CC115 ODD / EVEN: 64 both; lower takes the even harmonics down (0: none), higher the odd ones from 3 up (127: none)
 ;   CC116 FORMANT:    0 off; 1-127 a peak (+24 dB) from harmonic 1 to 96 (log spaced)
 ;   FZED 30 WIDTH:    the peak's half width, 1/16 to 2 octaves
 ;   FZED 31 COMB:     16 bands: off, then keep only harmonics h with (h - 1) mod N = k: N,k = 2,0 2,1 3,0 3,1 ...
 ;                     9,0 (N = 2 + (band - 1) / 2, k = (band - 1) & 1)
-;   FZED 32 FRAMES:   8, 16, 32, 64 (as WAVETABLE's)
+;   FZED 32 FRAMES:   8, 16, 32, 64, SMOOTH 129 / 257 / 513 (as WAVETABLE's: 33 key frames made here, WTCOM crossfades
+;                     the rest). RH14: FZED 37 RATE halves the 327 words for each step down (164, 82, 41); harmonics
+;                     at or above half the frame's words are left out (they would alias).
 ;   FZED 33 SWEEP:    64 none; across the frames the formant moves by up to 64 places and brightness by up to 32,
 ;                     down (lower) or up (higher)
 ; Every frame starts at phase 0 (all sines rising); the 8 guard words after the last frame are WAVETABLE's sine.
+; RH14: frames are written as made (their harmonics sum to full scale at most); WTCOM (fx/ext7.asm, WCFILL) then scales
+; each key frame to the same peak (30000), crossfades SMOOTH's frames between them and shows ADDITIVE OK.
     dw 0x4038
     db 1, 2                 ; ABI 1, tool
     dw LOWEND,HIGHEND,LVEND,XTEND
@@ -28,17 +34,17 @@
 ADLEN equ 327               ; words a frame
 ADLV equ LVBUF+0x40         ; 96 harmonic levels (words): log2 Q8, then linear (LVBUF+0-3Fh: 32 words being made)
 ADNEG equ 0x8000            ; a harmonic that is off
-ADSH: db 0                  ; shape 0-3
-ADPS: db 0                  ; ADFRM's pass: 0 make, 1 scale
-ADNF: dw 0                  ; frames
-ADK: dw 0                   ; frame number
+ADSH: db 0                  ; shape 0-4
+ADNF: dw 0                  ; key frames (RH14)
+ADSP: dw 0                  ; their spacing
+ADLN: dw 0                  ; words a frame (RH14: 327 at 36k, halved for each RATE step)
+ADK: dw 0                   ; key frame number
 ADM: dw 0                   ; this frame's place along the sweep, 0-255
 ADCNT: dw 0                 ; words in this frame (ADLEN, or the 8 guard words)
 ADJ: dw 0                   ; words done in this pass
 ADN: dw 0                   ; the word being made
 ADDN: dw 0                  ; its phase step a harmonic
 ADPH: dw 0
-ADPK: dw 0                  ; the frame's peak
 ADBE: dw 0                  ; this frame's brightness and formant place
 ADPE: dw 0
 ADMX: dw 0                  ; the loudest level
@@ -50,9 +56,8 @@ ADRUN:              ; si = the edit voice: WAVETABLE makes the table first, then
     push word [si+0xb0]
     mov byte [si+0xb0],0xff ; WAVETABLE puts the original key (45) here when it has made the table
     mov ch,[ADP+2]
-    and ch,0xe0
     mov cl,0
-    mov [FXREZ],cx          ; SYNC (a sine), the frames
+    mov [FXREZ],cx          ; SYNC (a sine), the frames (RH14: all 7 bands)
     mov word [FXIN],52      ; 327 words, no sweep
     push word ADPT2
     push word 0x4038        ; WAVETABLE's return: OVCALL brings this module back at ADPT2
@@ -70,17 +75,21 @@ ADPT2:              ; WAVETABLE done (or refused, with its message)
     jz .ok
     mov [si+0xb0],ax        ; refused: the voice's key as it was
     ret
-.ok: mov cl,[ADP+2]        ; frames 8, 16, 32, 64
-    shr cl,5
-    mov ax,8
-    shl ax,cl
+.ok: mov ax,[si+0x34]       ; RH14: the frame's words (WAVETABLE / WTCOM made it, with RATE)
+    sub ax,[si+0x14]
+    mov [ADLN],ax
+    mov ax,[WCKN]           ; the key frames and their spacing (WTCOM worked them out)
     mov [ADNF],ax
-    mov al,[FXREZ]
-    shr al,5
-    mov [ADSH],al
+    mov ax,[WCKS]
+    mov [ADSP],ax
+    mov al,[FXREZ]          ; shape: 5 bands
+    mov ah,5
+    mul ah
+    shl ax,1
+    mov [ADSH],ah
     xor ax,ax
     mov [ADK],ax
-.fr: mov ax,[ADK]           ; frame k: m = k x 255 / (frames - 1)
+.fr: mov ax,[ADK]           ; key frame k: m = k x 255 / (key frames - 1)
     mov cx,[ADNF]
     cmp ax,cx
     jae .gd
@@ -97,14 +106,14 @@ ADPT2:              ; WAVETABLE done (or refused, with its message)
     call NMSG
     call STSTAT
     call ADSPEC
-    mov word [ADPK],1
-    mov word [ADCNT],ADLEN
+    mov ax,[ADLN]
+    mov [ADCNT],ax
     call ADFRM
     inc word [ADK]
     jmp .fr
-.gd: mov word [S_ADD+9],'OK'
-    mov bx,S_ADD
-    jmp NMSG
+.gd: push word WCFILL       ; RH14: WTCOM scales the key frames, crossfades SMOOTH's, shows ADDITIVE OK
+    push word 0x403A
+    jmp OVCALL
 
 ADADD:              ; ax + bl -> 0-127
     xor bh,bh
@@ -148,6 +157,22 @@ ADSPEC:             ; the levels of frame ADK (place ADM) into ADLV: linear, sum
     inc cx
     cmp cx,96
     jbe .h
+    cmp byte [ADSH],4       ; RH14: PARTIALS: key frame k keeps the first k + 1 harmonics left on
+    jnz .lz
+    mov si,ADLV
+    mov cx,96
+    mov dx,[ADK]
+    inc dx
+.pc: cmp word [si],ADNEG
+    jz .pn
+    sub dx,1
+    jnc .pn
+    inc dx                  ; (stays 0: every one after goes too)
+    mov word [si],ADNEG
+.pn: inc si
+    inc si
+    loop .pc
+.lz:
     xor bx,bx               ; linear, relative to the loudest; their sum (di:bx)
     xor di,di
     mov si,ADLV
@@ -200,7 +225,11 @@ ADLEV:              ; cx = harmonic h -> ax = its level, log2 Q8 (ADNEG: off); k
     js .si                  ; 0 SINE
     dec dl
     jz .sq                  ; 2 SQUARE
-    cmp cx,48               ; 3 PANEL: the FZ's own 48 levels (04DCh)
+    dec dl
+    jz .pl
+    xor ax,ax               ; 4 PARTIALS: all equal (brightness still tilts them)
+    jmp short .b
+.pl: cmp cx,48              ; 3 PANEL: the FZ's own 48 levels (04DCh)
     ja .off
     mov bx,cx
     mov bl,[bx+0x4DC-1]
@@ -317,18 +346,16 @@ ADEXP:              ; ax = level, log2 Q8, 0 or below -> ax = linear Q15 (0 belo
 .x: pop cx
     ret
 
-ADFRM:              ; ADCNT words of frame ADK at WST + k x 327: made, then again scaled x 30000 / the peak
-.p: xor ax,ax                ; (ADPS is 0 here: it toggles back after the second pass)
+ADFRM:              ; ADCNT words of frame ADK (RH14: at k x spacing), made (WTCOM scales it to its peak)
+    xor ax,ax
     mov [ADJ],ax
 .ch: mov cx,[ADCNT]         ; the next chunk of up to 32 words
     sub cx,[ADJ]
-    jz .np
+    jz .r
     cmp cx,32
     jbe .c
     mov cx,32
 .c: push cx
-    cmp byte [ADPS],0
-    jnz .rd
     mov ax,[ADJ]
     mov [ADN],ax
     mov di,LVBUF
@@ -339,29 +366,9 @@ ADFRM:              ; ADCNT words of frame ADK at WST + k x 327: made, then agai
     mov [di],ax
     inc di
     inc di
-    cwd                     ; the peak
-    xor ax,dx
-    sub ax,dx
-    cmp ax,[ADPK]
-    jbe .k
-    mov [ADPK],ax
-.k: pop cx
-    loop .w
-    jmp short .wr
-.rd: call ADADR
-    call LVRD
     pop cx
-    push cx
-    mov si,LVBUF
-.s: mov ax,[si]
-    mov bx,30000
-    imul bx
-    idiv word [ADPK]
-    mov [si],ax
-    inc si
-    inc si
-    loop .s
-.wr: call ADADR
+    loop .w
+    call ADADR
     pop cx
     push cx
     call LVWR
@@ -370,14 +377,13 @@ ADFRM:              ; ADCNT words of frame ADK at WST + k x 327: made, then agai
     pop cx
     add [ADJ],cx
     jmp .ch
-.np: xor byte [ADPS],1
-    jnz .p
-    ret
+.r: ret
 
-ADADR:              ; dx:ax = WST + k x 327 + j (keeps cx)
+ADADR:              ; dx:ax = WST + k x spacing x words + j (keeps cx)
     push cx
-    mov ax,ADLEN
+    mov ax,[ADSP]
     mul word [ADK]
+    mul word [ADLN]
     add ax,[ADJ]
     adc dx,0
     add ax,[WST]
@@ -390,14 +396,18 @@ ADSMP:              ; ax = word ADN (ADN + 1 after): the harmonics' sines, level
     mov dx,[ADN]
     inc word [ADN]
     xor ax,ax
-    mov bx,ADLEN
-    div bx                  ; phase step a harmonic: n x 65536 / 327
+    mov bx,[ADLN]
+    div bx                  ; phase step a harmonic: n x 65536 / words
     mov [ADDN],ax
     xor ax,ax
     mov [ADPH],ax
     xor di,di
     xor bp,bp
     mov si,ADLV
+    mov cx,bx               ; RH14: harmonics below half the frame's words (96 at most)
+    shr cx,1
+    cmp cx,96
+    jbe .h
     mov cx,96
 .h: mov ax,[ADPH]
     add ax,[ADDN]
