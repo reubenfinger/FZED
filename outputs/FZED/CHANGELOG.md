@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## Window Step Down Reaches The Note (next, RH17, trial)
+
+- FZED: **RH16's two-step down now reaches the playing note.** Heard on RH16 (slow free LFO): the clicks were still there on the falling half. The FZ doesn't take a playing note's loop from the voice: FZED sends it straight to the GAA (loop restart and trigger) after every window change, and RH16 only waited in the voice, so the note still got the new end at once. The first step (the new start, the old end) is now sent to the playing notes before the wait, and the new end after it, once the note has jumped down.
+- FZED: **a wavetable can be made straight after FZED starts with nothing in memory**, as a preset wave could: start-up now sets an empty edit voice up as NEW VOICE does (before, Render did nothing until a voice was made).
+- FZED: the play-mode name LOOP moved to the high area, for room.
+- Emulator: `down16.py` now checks the order of the restart / trigger commands the note is sent; `empty17.py` (start-up with an empty voice, then a wavetable).
+
 ## Clean Window Steps, No Preset Waves (next, RH16)
 
 - FZED: **the loop window steps down without a click.** RH15's tests showed only steps down clicked: the loop's new end fell below where a playing note was and the FZ jumped it back mid-cycle (SMOOTH tables step about 200 times a second, so the clicks were heard as noise). A step down is now made in two: the new start with the old end (seamless), then the new end once no playing generator is in the frame being dropped, read from the GAA's current-address readback (command 80xx, as the ROM's own CUE service); at most about 40 ms, then the end goes in anyway. Steps up are unchanged (they were already seamless).

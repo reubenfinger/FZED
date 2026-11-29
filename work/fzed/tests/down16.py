@@ -29,19 +29,31 @@ L = 164
 g, c, EV, st, loop = setup()
 cc(g, 10, 4); cc(g, 11, 127); g['run'](c, g['u'], 800000)
 top = loop()
-c.m[0x5420] = 0                                  # generator 0 playing
-state = {'n': 0, 'seen': [], 'drop': 7}
+c.m[0x5420] = 0                                  # generator 0 playing this voice, in loop 0
+c.wr16(0x5420 + 0xa, EV); c.m[0x5420 + 0xe] = 0; c.m[0x5420 + 0xf] = 0x3f
+def gacmds():                                    # RH17: the loop restart (GA1 41xx) / trigger (GA2 41xx) sent, in order
+    out = []; pr = {}
+    for x in c.log:
+        if x[0] != 'outw': continue
+        pr[x[1]] = x[2]
+        if x[1] == 6 and x[2] >> 8 == 0x41: out.append(('restart', (pr.get(0, 0) | (pr.get(2, 0) & 0x1f) << 16) - st))
+        if x[1] == 0xe and x[2] >> 8 == 0x41: out.append(('trigger', (pr.get(8, 0) | (pr.get(0xa, 0) & 0x1f) << 16) - st))
+    return out
+state = {'n': 0, 'seen': [], 'drop': 7, 'cmd': []}
 def hook(p):
     if p == 0x1a: return 3
     if p in (2, 4):
         inside = state['n'] < 80                  # (two reads a look: ports 04 then 02)
         a = st + state['drop'] * L + (20 if inside else -L + 5)   # in the frame being dropped, or the one below
-        if p == 2: state['n'] += 1; state['seen'].append(loop())
+        if p == 2: state['n'] += 1; state['seen'].append(loop()); state['cmd'].append(len(gacmds()) if state['n'] in (1, 79) else None)
         return (a & 0xffff) if p == 2 else (a >> 16)
     return c.ports.get(p, 0)
 c.inhook = hook
 cc(g, 10, 4); cc(g, 11, 127 - 18); g['run'](c, g['u'], 3_000_000)   # 127 -> 109: frame 7 -> 6
 mid = state['seen'][:40]
+cm = gacmds(); k1 = state['cmd'][0]; k79 = state['cmd'][78]
+check(k1 is not None and cm[:k1][-2:] == [('restart', 6 * L), ('trigger', 8 * L)] and k79 == k1, 'RH17: before the looks the playing note is sent the new start with the old end, and nothing more while it is in frame 7 (%s)' % (cm[:k1][-2:],))
+check(('trigger', 7 * L) in cm[k1:] and ('trigger', 7 * L) not in cm[:k1], 'RH17: the new end is sent to it after the looks (%s)' % (cm[k1:][:4],))
 check(top == (7 * L, 8 * L), 'Window Position 127: the last frame (%s)' % (top,))
 check(loop() == (6 * L, 7 * L), 'one step down: the loop ends on frame 6 (%s)' % (loop(),))
 check(state['n'] >= 41 and all(s == (6 * L, 8 * L) for s in mid), 'while generator 0 is in frame 7, the loop is frame 6 + 7 (the new start, the old end): %d looks, %s' % (state['n'], mid[:2]))

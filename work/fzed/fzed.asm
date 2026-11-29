@@ -1036,6 +1036,7 @@ WRITEL0:
     call ENVDIR
     call SNAPV
     call CHPROP
+WRLIVE:             ; RH17: the change to the notes playing this voice now (WDWAIT, a window step down, calls it too)
     mov di,0x5420
     mov dl,1
 .g: cmp byte [di],0xff

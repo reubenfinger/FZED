@@ -71,6 +71,7 @@ INITX:
     or sp,sp                ; ZF=0: MAIN calls CHFINDO
     ret
 .emp:
+    call PSETUP             ; RH17: an empty voice is set up too (as NEW VOICE does), so a wavetable can be made in it
     mov bx,S_E
     xor cx,cx
     mov dx,7

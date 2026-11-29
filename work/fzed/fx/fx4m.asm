@@ -51,11 +51,17 @@ L6004X:             ; FZ call: with live FX off, run it on the 2 KB KSB area (FZ
 ; frame being dropped, the new end. Where each generator is comes from the GAA's current-address readback (command
 ; 80xx, as the ROM's own CUE service at F000:1FE0 reads it). At most one cycle's wait, and never more than WDWAIT's
 ; count of looks (about 40 ms): then the end goes in anyway.
+; RH17: the playing notes get the loop from WRITEL's LLOOP (GAA restart / trigger), sent after LOOPWIN, not from the
+; voice: RH16 only waited in the voice, so the notes still got the new end at once. WDWAIT now sends them the first
+; step (WRLIVE) before it looks, and WRITEL sends the new end as before.
 ; (WDDN, the test for a step down, is beside LOOPWIN in fx/matrixz.asm, for room)
 WDWAIT:             ; LOOPWIN, a step down: dx:ax = the new end (start already in LBUF, end still the old one)
     pusha
     mov bp,sp
     call SLIDEALL           ; the new start, the old end
+    push bp
+    call WRLIVE             ; RH17: and to the playing notes now (the GAA's loop restart / trigger: WRITEL's LLOOP)
+    pop bp
     mov si,600
 .p: dec si
     jz .r
@@ -182,4 +188,3 @@ NEWVOICE:           ; CC16: choose the first empty voice after an armed rising e
 .busy: mov bx,S_RS
     jmp NMSG
 S_MRV: db 'REVERSE',0          ; FZED: play mode name (kept here for room)
-S_MSE: db 'LOOP',0             ; FZED: loop mode name (kept here for room)

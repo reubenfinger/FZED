@@ -123,3 +123,4 @@ DTICK:              ; CF=1 until 4096 timer units (about 40 ms) since the last a
     mov [DCNT],ax
     mov [DCNT+2],ax
 .r: ret
+S_MSE: db 'LOOP',0             ; FZED: loop mode name (RH17: here, for room)

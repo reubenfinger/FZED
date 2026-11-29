@@ -563,15 +563,16 @@ Real              Virtual           Name
             6945              6945  S_L6
             6956              6956  WRITEL
             6959              6959  WRITEL0
-            6980              6980  WRITEL0.g
-            69B5              69B5  WRITEL0.sl
-            69B8              69B8  WRITEL0.sx
-            69BD              69BD  WRITEL0.mine
-            69D0              69D0  WRITEL0.s1
-            69D8              69D8  WRITEL0.s2
-            69DB              69DB  WRITEL0.s3
-            69F5              69F5  WRITEL0.lp
-            69FC              69FC  WRITEL0.n
+            697B              697B  WRLIVE
+            6980              6980  WRLIVE.g
+            69B5              69B5  WRLIVE.sl
+            69B8              69B8  WRLIVE.sx
+            69BD              69BD  WRLIVE.mine
+            69D0              69D0  WRLIVE.s1
+            69D8              69D8  WRLIVE.s2
+            69DB              69DB  WRLIVE.s3
+            69F5              69F5  WRLIVE.lp
+            69FC              69FC  WRLIVE.n
             6A07              6A07  LENV
             6A09              6A09  LENV.e
             6A2F              6A2F  LENV.dr
@@ -1546,7 +1547,8 @@ Real              Virtual           Name
             B7D3              B7D3  DTICK
             B7F0              B7F0  DTICK.k
             B7F8              B7F8  DTICK.r
-            B7F9              B7F9  HIGHEND
+            B7F9              B7F9  S_MSE
+            B7FE              B7FE  HIGHEND
             B7FE              B7FE  SIG
 
 ---- Section lv ---------------------------------------------------------------
@@ -1555,30 +1557,29 @@ Real              Virtual           Name
             B800              B800  L6004X
             B84A              B84A  L6004X.p
             B850              B850  WDWAIT
-            B859              B859  WDWAIT.p
-            B861              B861  WDWAIT.n
-            B877              B877  WDWAIT.nx
-            B87E              B87E  WDWAIT.r
-            B880              B880  GENAD
-            B8A8              B8A8  GENAD.rd
-            B8AF              B8AF  FXLXW
-            B8AF              B8AF  FXLXW.l
-            B8C0              B8C0  FXLXW.p
-            B8C9              B8C9  FXLXW.m
-            B8D2              B8D2  FXLDW
-            B8DD              B8DD  FXLDW.l
-            B8E4              B8E4  FXLDW.h
-            B8EE              B8EE  FXLDW.n
-            B8FB              B8FB  FXLEW
-            B902              B902  FXLEW.l
-            B91B              B91B  FXLEW.m
-            B926              B926  NEWVOICE
-            B936              B936  NEWVOICE.done
-            B938              B938  NEWVOICE.high
-            B95A              B95A  NEWVOICE.scan0
-            B963              B963  NEWVOICE.busy
-            B969              B969  S_MRV
-            B971              B971  S_MSE
+            B85E              B85E  WDWAIT.p
+            B866              B866  WDWAIT.n
+            B87C              B87C  WDWAIT.nx
+            B883              B883  WDWAIT.r
+            B885              B885  GENAD
+            B8AD              B8AD  GENAD.rd
+            B8B4              B8B4  FXLXW
+            B8B4              B8B4  FXLXW.l
+            B8C5              B8C5  FXLXW.p
+            B8CE              B8CE  FXLXW.m
+            B8D7              B8D7  FXLDW
+            B8E2              B8E2  FXLDW.l
+            B8E9              B8E9  FXLDW.h
+            B8F3              B8F3  FXLDW.n
+            B900              B900  FXLEW
+            B907              B907  FXLEW.l
+            B920              B920  FXLEW.m
+            B92B              B92B  NEWVOICE
+            B93B              B93B  NEWVOICE.done
+            B93D              B93D  NEWVOICE.high
+            B95F              B95F  NEWVOICE.scan0
+            B968              B968  NEWVOICE.busy
+            B96E              B96E  S_MRV
             B976              B976  PATIQ
             B97C              B97C  PATTICK
             B991              B991  PATTICK.g0
@@ -2219,35 +2220,35 @@ Real              Virtual           Name
 Real              Virtual           Name
             EC02              D402  INITX
             ECF3              D4F3  INITX.emp
-            ED06              D506  MINIT
-            ED27              D527  MINIT.z
-            ED4A              D54A  MXINIT
-            ED99              D599  MXINIT.c
-            EDA5              D5A5  PINIT
-            EDAD              D5AD  PINIT.c
-            EDB9              D5B9  SVINIT
-            EDBF              D5BF  FXINIT
-            EE02              D602  FX5INIT
-            EE22              D622  PBGET
-            EE3D              D63D  PBGET.calc
-            EE58              D658  S_TITLE
-            EE5D              D65D  S_E
-            EE6D              D66D  BKADD
-            EE7C              D67C  BKADD.hi
-            EE85              D685  BKADD.go
-            EE9A              D69A  BKADD.pb
-            EEA1              D6A1  BKADD.s
-            EEAE              D6AE  BKADD.ns
-            EEB1              D6B1  BKADD.fs
-            EECB              D6CB  BKADD.ve
-            EED9              D6D9  BKADD.ap
-            EEDB              D6DB  BKADD.put
-            EF1C              D71C  BKADD.clr
-            EF26              D726  BKADD.sh
-            EF31              D731  BKADD.t
-            EF4E              D74E  BKADD.cm
-            EF61              D761  S_CVX
-            EF6D              D76D  S_CC
+            ED09              D509  MINIT
+            ED2A              D52A  MINIT.z
+            ED4D              D54D  MXINIT
+            ED9C              D59C  MXINIT.c
+            EDA8              D5A8  PINIT
+            EDB0              D5B0  PINIT.c
+            EDBC              D5BC  SVINIT
+            EDC2              D5C2  FXINIT
+            EE05              D605  FX5INIT
+            EE25              D625  PBGET
+            EE40              D640  PBGET.calc
+            EE5B              D65B  S_TITLE
+            EE60              D660  S_E
+            EE70              D670  BKADD
+            EE7F              D67F  BKADD.hi
+            EE88              D688  BKADD.go
+            EE9D              D69D  BKADD.pb
+            EEA4              D6A4  BKADD.s
+            EEB1              D6B1  BKADD.ns
+            EEB4              D6B4  BKADD.fs
+            EECE              D6CE  BKADD.ve
+            EEDC              D6DC  BKADD.ap
+            EEDE              D6DE  BKADD.put
+            EF1F              D71F  BKADD.clr
+            EF29              D729  BKADD.sh
+            EF34              D734  BKADD.t
+            EF51              D751  BKADD.cm
+            EF64              D764  S_CVX
+            EF70              D770  S_CC
 
 ---- Section ov8 --------------------------------------------------------------
 
