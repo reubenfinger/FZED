@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## Window Step Down, Note By Note (next, RH18, trial)
+
+- FZED: **each playing note gets the window's new end on its own**, the moment it has jumped into the new frame (in the first half of it, so the end is there before the note reaches it). Heard on RH17 (recording 79): the click was much subtler on a single low note, but stronger on higher keys and chords: RH17 waited until every note was in the new frame at once, then sent all of them the new end together, late, through FZED's usual update. Notes that never arrive (a timeout of 1500 looks) still get it then.
+- FZED: NEW VOICE's recording check moved into tools overlay 2 (with the scan), for room; while capture mode runs, NEW VOICE now shows the overlay message. Other small trims for room (no change in behaviour).
+- Emulator: `down16.py`: a chord, each note given the new end as it arrives; a note seen in the second half of the new frame waits for its next time round.
+
 ## Window Step Down Reaches The Note (next, RH17, trial)
 
 - FZED: **RH16's two-step down now reaches the playing note.** Heard on RH16 (slow free LFO): the clicks were still there on the falling half. The FZ doesn't take a playing note's loop from the voice: FZED sends it straight to the GAA (loop restart and trigger) after every window change, and RH16 only waited in the voice, so the note still got the new end at once. The first step (the new start, the old end) is now sent to the playing notes before the wait, and the new end after it, once the note has jumped down.

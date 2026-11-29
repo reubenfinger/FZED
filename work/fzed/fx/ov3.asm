@@ -70,7 +70,14 @@ COPYV:              ; 126 COPY VOICE (rising edge to >= 120): the edit voice int
 .r: ret
 
 NVSCAN:             ; FZED41C (from NEWVOICE, fx4m.asm): first empty voice, then switch to it
-    mov si,0x2288
+    mov al,[RST]            ; RH18 (from NEWVOICE, for room): not while recording
+    or al,al
+    jz .s0
+    cmp al,3                ; PERF39D: 4 = DONE (a finished recording) is not busy
+    ja .s0
+    mov bx,S_RS
+    jmp NMSG
+.s0: mov si,0x2288
     xor bx,bx
 .scan: cmp word [si+0x10],0
     jz .found

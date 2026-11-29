@@ -1087,12 +1087,12 @@ LOOPWIN:            ; al = position 0-127: slide the active loop through the sam
     pop dx
     add ax,[LWL]
     adc dx,[LWL+2]
+    and dx,0x1f             ; (RH18: here, so WDWAIT has it without the flag bits too)
     popf
     jnc .up
     call WDWAIT             ; RH16: the new start with the old end first, the new end once no note is past it
 .up: mov cx,[bx+LBUF+0x22]
     and cx,0xffe0
-    and dx,0x1f
     or dx,cx
     mov [bx+LBUF+0x20],ax
     mov [bx+LBUF+0x22],dx
