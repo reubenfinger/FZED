@@ -27,6 +27,8 @@ W2TOT: dd 0                 ; words in the table, guard words included
 W2LT: dw 10,20,41,82,164,327,655,1309     ; (RH14: [band - rate + 3], as WTCOM's WCLT)
 W2SP: dw 0                  ; RH14: key frames' spacing (1: every frame)
 S_W2B: db 'TOO BIG',0
+S_W2BM: db 'TOO BIG: MEMORY',0 ; RH19: more than the FZ has free (fewer frames, a shorter LENGTH or a lower RATE)
+S_W2BN: db 'TOO BIG:NEWVOICE',0 ; RH19: more than this voice's own memory (NEW VOICE first)
 
 W2RUN:              ; si = the edit voice (raw CC values are 0-127)
     mov al,[FXREZ]          ; settings
@@ -70,7 +72,8 @@ W2RUN:              ; si = the edit voice (raw CC values are 0-127)
     APIC 117,8
     mov si,[WTV]
     or bx,bx
-    jnz .big
+    mov bx,S_W2BM
+    jnz .msg
     mov word [si+0x10],0x1d7
     mov ax,0x007f
     call INIT
@@ -92,8 +95,10 @@ W2RUN:              ; si = the edit voice (raw CC values are 0-127)
     sub ax,[W2TOT]
     sbb dx,[W2TOT+2]
     jnc .ok
+    mov bx,S_W2BN
+    jmp short .msg
 .big: mov bx,S_W2B
-    jmp NMSG
+.msg: jmp NMSG
 .ok: xor ax,ax
     mov [W2K],ax
 .fr: mov ax,[W2K]           ; frame k: m = k x 2B / (frames - 1) (RH14: SMOOTH: key frames only)

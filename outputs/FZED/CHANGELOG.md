@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## TOO BIG Says Why (next, RH19, trial)
+
+- FZED: WAVETABLE / WAVETABLE 2's **TOO BIG** now says which: **TOO BIG: MEMORY** when the table is more than the FZ has free (SMOOTH 513 at 1309 words is about 671 K words, more than a 1 MB FZ-1 holds: fewer frames, a shorter LENGTH or a lower RATE), **TOO BIG:NEWVOICE** when the edit voice already holds a smaller table and the new one won't fit in its memory (NEW VOICE first).
+- Heard on RH18 (recordings 81-85): the window moves cleanly on single notes, higher notes, chords and unison 4 sub, at 36k and 4.5k.
+- Emulator: the test FZ now runs out of memory at 512 K words; `ext41.py` checks both messages.
+
 ## Window Step Down, Note By Note (next, RH18, trial)
 
 - FZED: **each playing note gets the window's new end on its own**, the moment it has jumped into the new frame (in the first half of it, so the end is there before the note reaches it). Heard on RH17 (recording 79): the click was much subtler on a single low note, but stronger on higher keys and chords: RH17 waited until every note was in the new frame at once, then sent all of them the new end together, late, through FZED's usual update. Notes that never arrive (a timeout of 1500 looks) still get it then.

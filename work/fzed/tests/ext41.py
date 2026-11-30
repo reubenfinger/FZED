@@ -260,6 +260,11 @@ for ty, fr, ln, sw, label in ((0, 64, 60, 127, 'SYNC 64 x 327'), (1, 45, 30, 90,
 g = boot(); c = g['c']; winread(c)
 for n, v in zip((113, 114, 115, 116), (8, 127, 127, 127)): cc(g, n, v)
 fzed(g, 19, 24); render(g)
-check([x[2] for x in c.log if x[0] == 'lcd'][-1].rstrip() == 'TOO BIG', 'a voice whose memory is too small for 64 x 1309: TOO BIG')
+check([x[2] for x in c.log if x[0] == 'lcd'][-1].rstrip() == 'TOO BIG:NEWVOICE', 'a voice whose memory is too small for 64 x 1309: TOO BIG:NEWVOICE (RH19)')
+# RH19: an empty voice and a table bigger than the FZ's memory (SMOOTH 513 x 1309 words): TOO BIG: MEMORY
+g = boot(); c = g['c']; c.wr16(c.rd16(0xe04) + 0x10, 0)
+for n, v in ((113, 3 * 32 + 8), (114, 127), (115, 127), (116, 127)): cc(g, n, v)
+fzed(g, 19, 24); render(g); g['run'](c, g['u'], 6_000_000)
+check([x[2] for x in c.log if x[0] == 'lcd'][-1].rstrip() == 'TOO BIG: MEMORY', 'an empty voice, SMOOTH 513 x 1309 (671 K words): TOO BIG: MEMORY (RH19) (%r)' % [x[2] for x in c.log if x[0] == 'lcd'][-1:])
 
 print('ALL PASS' if ok else 'SOME FAILED')

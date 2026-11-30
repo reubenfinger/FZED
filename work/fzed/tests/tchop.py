@@ -9,7 +9,9 @@ prev=c.int3
 def i3():
     sp=c.r['sp']; fn=c.rd16(sp); a=[c.rd16(sp+2*i) for i in range(1,5)]
     if fn==117:
-        v=a[0]; size=a[2]|(a[3]<<16); st=top[0]; top[0]+=size
+        v=a[0]; size=a[2]|(a[3]<<16)
+        if top[0]+size>0x20000+0x80000: calls.append(('nomem',hex(v),size)); c.r['bx']=1; c.r['ax']=0; return   # RH19: about a 1 MB FZ-1's 512 K words
+        st=top[0]; top[0]+=size
         en=st+size-8
         for o,val in ((0,st),(4,st+size),(8,st),(12,en)):
             c.wr16(v+o,val&0xffff); c.wr16(v+o+2,val>>16)
