@@ -21,6 +21,7 @@
 
 WCKN equ 0xD2E2             ; free RAM (D2E2h-D2E3h, D2DEh-D2DFh): the key frames and their spacing, for ADDITIVE,
 WCKS equ 0xD2DE             ; which writes its key frames after WCBACK has set the voice up
+WCLIB equ 0xD2E0            ; RH20: A5h = LIBRARY's table (fx/ext8.asm): SMOOTH's key frames are its 64 source frames
 WCN: dw 0                   ; frames
 WCSH: db 0                  ; SMOOTH: log2 of the key frames' spacing (0: every frame made by the module)
 WCS: dw 0                   ; the spacing
@@ -50,21 +51,26 @@ WCPAR:              ; the table's settings: al = FRAMES (raw), ah = LENGTH (raw)
     cmp cl,4
     jb .f
     sub cl,2                ; SMOOTH: spacing 4, 8, 16 (log2 2-4), 32 gaps
-    mov [WCSH],cl
     mov ax,32
-.f: shl ax,cl               ; (8 << band; SMOOTH: 32 x spacing)
-    mov [WCN],ax
+    cmp byte [WCLIB],0xA5   ; RH20: LIBRARY: spacing 2, 4, 8, 64 gaps (its 64 source frames, all key frames)
+    jnz .s
+    dec cl
+    add ax,ax
+.s: mov [WCSH],cl
+    mov bx,ax               ; (gaps: the key frames are one more)
+.f: shl ax,cl               ; (8 << band; SMOOTH: 32 x spacing, LIBRARY 64 x spacing)
+    mov dx,ax               ; key frames: every frame
+    cmp byte [WCSH],0
+    jz .n
+    inc ax                  ; (SMOOTH: the last key frame: gaps x spacing + 1)
+    lea dx,[bx+1]
+.n: mov [WCN],ax
+    mov [WCKN],dx
     mov ax,1
     mov cl,[WCSH]
     shl ax,cl
     mov [WCS],ax
     mov [WCKS],ax
-    mov dx,[WCN]
-    cmp byte [WCSH],0
-    jz .n
-    inc word [WCN]          ; (the last key frame: 32 x spacing + 1)
-    mov dx,33
-.n: mov [WCKN],dx
     pop ax
     mov al,ah
     aam 26
@@ -312,8 +318,8 @@ WCNRM:              ; ADDITIVE: every key frame (frame A = k x spacing) x 30000 
     add [WCA],ax
     jmp .k
 .r: ret
-WCPK: dw 0
-WCPS: db 0
+WCPK equ 0xD2E6             ; (free RAM: the preset waves' WPH before RH16; RH20: here for room)
+WCPS equ 0xD2E1             ; (free RAM: WARM before RH16)
 
 WCAD:               ; ax = frame -> dx:ax = WST + frame x WCL + WCW
     mul word [WCL]

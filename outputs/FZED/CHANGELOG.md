@@ -1,5 +1,18 @@
 # FZED Menu Revision
 
+## SAMPLE (next, RH21, trial)
+
+- FZED: **EXT module 9, SAMPLE**: a wavetable from the edit voice's sample, into the first empty voice (the sample's voice kept, as a backup): single cycles taken evenly along the whole sample (chopped or not), each from a rise through zero, resampled to LENGTH; FRAMES / RATE / SMOOTH as WAVETABLE. CC113 PITCH: **AUTO** (the cycle found from the sample: average magnitude difference from its middle, 2 kHz-40 Hz at 36k, the first dip near the deepest, refined between samples; silence or noise gives SAMPLE: NO PITCH) or **KEY** (from the original key and rate). Too big for one sector, it hands over to a second, SMPCUT (sector 61), sharing its settings in the live FX curve table's memory.
+- Gills Core 141: EXT MODULE step 9 is SAMPLE: P2 PITCH (AUTO / KEY), P3 FRAMES, P4 LENGTH, P6 RATE.
+- Emulator: `smp21.py` (AUTO finds a 100.5-word cycle to within 0.1; KEY's A3; frames against a model; the old voice untouched; silence refused); `ext41.py`'s empty slot is now module 11.
+
+## LIBRARY (next, RH20, trial)
+
+- FZED: **EXT module 8, LIBRARY**: seven wavetables kept on the FZED disk (sectors 64-511, one 256-sample cycle a sector): CLASSIC MORPH, BASS, QUANT FM, VOX FORMANT, HARMONICS, BITNOISE, SUPERSAW, from wavedit-online (CC0), the tables the Dysonant waveset chose (its Lucifer table, which has no licence, is left out; ADDITIVE's PARTIALS make that kind). CC113 picks the table, Render loads it at FRAMES / LENGTH / RATE: 8-64 frames take every 8th ... every cycle, SMOOTH uses all 64 as key frames. The module copies a small loader into the live FX curve table's memory (free while it runs) because a disk read fills the module's own memory.
+- FZED: WTCOM's SMOOTH takes 64 key frames for a LIBRARY table; WAVETABLE, WAVETABLE 2 and ADDITIVE are unchanged.
+- Gills Core 141: EXT MODULE step 8 is LIBRARY; with it, FX EXT P2 TABLE (7 steps, by name), P3 FRAMES, P4 LENGTH, P6 RATE.
+- Emulator: `lib20.py` (four tables at four settings against a model; TOO BIG: MEMORY).
+
 ## TOO BIG Says Why (next, RH19, trial)
 
 - FZED: WAVETABLE / WAVETABLE 2's **TOO BIG** now says which: **TOO BIG: MEMORY** when the table is more than the FZ has free (SMOOTH 513 at 1309 words is about 671 K words, more than a 1 MB FZ-1 holds: fewer frames, a shorter LENGTH or a lower RATE), **TOO BIG:NEWVOICE** when the edit voice already holds a smaller table and the new one won't fit in its memory (NEW VOICE first).

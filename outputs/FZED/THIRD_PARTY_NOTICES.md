@@ -17,3 +17,7 @@ Upstream sources checked:
 ## Browser Icons
 
 The separate Lucide notices are preserved in `LUCIDE_LICENSE`. Airwindows' MIT licence is not a substitute for those notices.
+
+## LIBRARY Wavetables (RH20)
+
+The seven wavetables on the FZED disk that EXT LIBRARY (module 8) loads come from [wavedit-online](https://github.com/smpldsnds/wavedit-online), a library of wavetables shared by WaveEdit users, which states: "All wavetables here are under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication." They are the tables the Dysonant waveset for the Piston Honda Mark III chose, each checked to be sample for sample the same as its wavedit-online file; the files, their sources and the disk layout are listed in `work/fzed/tables/NOTICE.md`. No attribution is required by CC0; it is given here as a courtesy and so the source can be checked.

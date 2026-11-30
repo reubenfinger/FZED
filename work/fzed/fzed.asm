@@ -2723,3 +2723,9 @@ section ov13 follows=ov12 vstart=0xD400          ; RH7: the unison overlay, sect
 %include "fx/ov13.asm"
 section ov14 follows=ov13 vstart=0xD400          ; RH14: WTCOM, the wavetables' shared back end, sector 58
 %include "fx/ext7.asm"
+section ov15 follows=ov14 vstart=0xD400          ; RH20: EXT module 8 LIBRARY, sector 59
+%include "fx/ext8.asm"
+section ov16 follows=ov15 vstart=0xD400          ; RH21: EXT module 9 SAMPLE, sector 60
+%include "fx/ext9.asm"
+section ov17 follows=ov16 vstart=0xD400          ; RH21: SMPCUT, SAMPLE's second half, sector 61
+%include "fx/ext10.asm"

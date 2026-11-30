@@ -43,6 +43,7 @@ S_WTBM: db 'TOO BIG: MEMORY',0 ; RH19: more than the FZ has free (fewer frames, 
 S_WTBN: db 'TOO BIG:NEWVOICE',0 ; RH19: more than this voice's own memory (NEW VOICE first)
 
 WTRUN:              ; si = the edit voice (raw CC values are 0-127)
+    mov byte [WCLIB],0      ; RH20: not a LIBRARY table (WTCOM's SMOOTH as usual)
     mov al,[FXREZ]          ; settings
     shr al,5
     mov [WTTY],al

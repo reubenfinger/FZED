@@ -7,6 +7,7 @@
     dw 0x4033
 INITX:
     mov byte [CAPON],0      ; PERF38Q (was CAPINIT): capture flag cleared first
+    mov byte [WCLIB],0      ; RH20: no LIBRARY table on the way (free RAM: anything at power-on)
     mov word [CURV],0
     call MINIT
     call MXINIT
