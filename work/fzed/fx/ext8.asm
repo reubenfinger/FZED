@@ -1,7 +1,7 @@
 ; ---------- EXT module 8 (RH20): LIBRARY, disk sector 59 (signature 403Bh). FZED 19 = 64-71.
 ; Loads a wavetable from the FZED disk itself (CC0 tables from wavedit-online, outputs/FZED/tables/NOTICE.md): each is
 ; 64 single cycles of 256 16-bit samples, one cycle to a disk sector from sector 64 (table t: 64 + 64 t).
-;   CC113 TABLE:  7 tables (value x 7 / 128), named at Render
+;   CC113 TABLE:  7 tables (value x 7 / 128), named at Render (8 in a private build: build.sh LUCIFER=)
 ;   CC114 FRAMES: as WAVETABLE: 8, 16, 32, 64 (every 8th, 4th, 2nd, every source frame), then SMOOTH 129 / 257 / 513:
 ;                 all 64 source frames as key frames every 2nd / 4th / 8th frame (WTCOM crossfades between them; its
 ;                 WCPAR is told with WCLIB = A5h), the last key frame the last source frame again
@@ -20,20 +20,27 @@
     ret
     nop
     jmp near LBRUN          ; +23h
+LBOLD equ 0xBFF0            ; RH22: the edit voice's mode before WVSH (in THT, past the loader: room)
 
 LBSEC equ 64                ; first table sector
+%ifdef LUCIFER
+LBNT equ 8                  ; RH22: a private build's 8th table (build.sh LUCIFER=): never published
+%else
 LBNT equ 7                  ; tables
-LBN: db 'LIB1 CLASSIC MRP',0
-     db 'LIB2 BASS       ',0
-     db 'LIB3 QUANT FM   ',0
-     db 'LIB4 VOX FORMANT',0
-     db 'LIB5 HARMONICS  ',0
-     db 'LIB6 BITNOISE   ',0
-     db 'LIB7 SUPERSAW   ',0
+%endif
+LBN: db 'CLASSIC MORPH',0
+     db 'BASS',0, 0,0,0,0,0,0,0,0,0
+     db 'QUANT FM',0, 0,0,0,0,0
+     db 'VOX FORMANT',0, 0,0
+     db 'HARMONICS',0, 0,0,0,0
+     db 'BITNOISE',0, 0,0,0,0,0
+     db 'SUPERSAW',0, 0,0,0,0,0
+%ifdef LUCIFER
+     db 'LUCIFER',0,0,0,0,0,0,0
+%endif
 LBLT: dw 10,20,41,82,164,327,655,1309     ; as WTCOM's WCLT ([band - rate + 3])
-LBNF: dw 0                  ; frames
-LBTOT: dd 0                 ; words, the 8 guard words included
-S_LBB: db 'TOO BIG',0
+LBNF equ 0xBFF2             ; frames (in THT, past the loader)
+LBTOT equ 0xBFF4            ; dd: words, the 8 guard words included
 S_LBM: db 'TOO BIG: MEMORY',0
 S_LBV: db 'TOO BIG:NEWVOICE',0
 
@@ -44,7 +51,7 @@ LBRUN:              ; si = the edit voice
     shl ax,1
     mov al,ah               ; 0-6
     push ax
-    mov ah,17
+    mov ah,14               ; (RH22: names of up to 13, for room)
     mul ah
     add ax,LBN
     mov bx,ax
@@ -106,7 +113,10 @@ LBRUN:              ; si = the edit voice
     xor ax,ax
     div cx
     mov [LBST],ax
-.ms: call WVSH               ; (as WAVETABLE) a shared wave is let go first
+.ms: mov bx,[0xe04]          ; RH22: its mode before: a voice emptied only by letting go of a shared wave (unison's
+    mov ax,[bx+0x10]        ; layers, COPY VOICE) keeps its envelopes, filter and the rest
+    mov [LBOLD],ax
+    call WVSH               ; (as the preset waves) a shared wave is let go first
     mov [WTV],si
     mov byte [WNEW],0
     cmp word [si+0x10],0
@@ -120,11 +130,16 @@ LBRUN:              ; si = the edit voice
     or bx,bx
     mov bx,S_LBM
     jnz .msg
+    mov ax,[LBOLD]
+    or ax,ax
+    jnz .kp
     mov word [si+0x10],0x1d7
     mov ax,0x007f
     call INIT
     mov byte [WNEW],1
     mov si,[WTV]
+    jmp short .hv
+.kp: mov [si+0x10],ax       ; (RH22: new memory, everything else as it was)
 .hv: cmp word [0xD7BE],0x403B  ; the FZ calls' stack must not have reached this module
     jnz .big
     mov bx,[si]             ; the stored wave start / end
@@ -143,7 +158,7 @@ LBRUN:              ; si = the edit voice
     jnc .ok
     mov bx,S_LBV
     jmp short .msg
-.big: mov bx,S_LBB
+.big: mov bx,S_LBM          ; (RH22: the FZ calls' stack too, for room)
 .msg: jmp NMSG
 .ok: mov ax,[LBNF]          ; guard words' place: WST + frames x L
     mul word [LBL]
@@ -168,8 +183,8 @@ LBRUN:              ; si = the edit voice
 LDR0: dw 0x403B             ; (THT's marker while the loader runs there)
 LDGO:
     xor ax,ax
-    mov [RL(LDM)],ax
-.k: mov ax,[RL(LDM)]        ; key frame m
+    mov [LDM],ax
+.k: mov ax,[LDM]        ; key frame m
     cmp ax,[RL(LBK)]
     jae .gd
     mov cl,[RL(LBSH)]       ; its source frame
@@ -188,13 +203,13 @@ LDGO:
     mov bx,L6004
     call bx
     add sp,8
-    mov ax,[RL(LDM)]        ; to WST + m x (spacing x L)
+    mov ax,[LDM]        ; to WST + m x (spacing x L)
     mul word [RL(LBSL)]
     add ax,[WST]
     adc dx,[WST+2]
     mov cx,[RL(LBL)]
     call LDFR
-    inc word [RL(LDM)]
+    inc word [LDM]
     jmp .k
 .gd: mov ax,[RL(LBGD)]      ; the 8 guard words: the last frame's cycle again (still in D400h)
     mov dx,[RL(LBGD)+2]
@@ -206,17 +221,17 @@ LDGO:
     jmp ax
 
 LDFR:               ; cx words of the cycle in D400h (resampled to LBL a cycle) to wave dx:ax, 128 at a time
-    mov [RL(LDA)],ax
-    mov [RL(LDA)+2],dx
-    mov [RL(LDN)],cx
+    mov [LDA],ax
+    mov [LDA+2],dx
+    mov [LDN],cx
     xor bx,bx               ; bx = j, the word in the cycle
-.ch: mov cx,[RL(LDN)]
+.ch: mov cx,[LDN]
     sub cx,bx
     jz .r
     cmp cx,128
     jbe .c
     mov cx,128
-.c: mov [RL(LDC)],cx
+.c: mov [LDC],cx
     mov di,LVBUF
 .w: call LDVAL
     mov dx,26214            ; 0.8 of full scale
@@ -230,11 +245,11 @@ LDFR:               ; cx words of the cycle in D400h (resampled to LBL a cycle) 
     loop .w
     push bx
     mov ax,bx
-    sub ax,[RL(LDC)]
+    sub ax,[LDC]
     xor dx,dx
-    add ax,[RL(LDA)]
-    adc dx,[RL(LDA)+2]
-    mov cx,[RL(LDC)]
+    add ax,[LDA]
+    adc dx,[LDA+2]
+    mov cx,[LDC]
     mov si,LVWR
     call si
     push ds
@@ -288,18 +303,18 @@ LDVAL:              ; ax = word j (bx) of a cycle of LBL words, from the 256 in 
     push cx
     shl si,1
     xor ax,ax
-    mov [RL(LDSUM)],ax
-    mov [RL(LDSUM)+2],ax
+    mov [LDSUM],ax
+    mov [LDSUM+2],ax
 .s: mov ax,[si+0xD400]
     cwd
-    add [RL(LDSUM)],ax
-    adc [RL(LDSUM)+2],dx
+    add [LDSUM],ax
+    adc [LDSUM+2],dx
     inc si
     inc si
     loop .s
     pop cx
-    mov ax,[RL(LDSUM)]
-    mov dx,[RL(LDSUM)+2]
+    mov ax,[LDSUM]
+    mov dx,[LDSUM+2]
     idiv cx
     pop cx
     ret
@@ -312,13 +327,13 @@ LBL: dw 0                   ; words a frame
 LBSL: dw 0                  ; spacing x L
 LBST: dw 0                  ; stretch step
 LBGD: dd 0                  ; the guard words' place
-LDM: dw 0                   ; key frame
-LDA: dd 0
-LDN: dw 0
-LDC: dw 0
-LDSUM: dd 0
 LDREND:
-%if LDREND-LDR0 > 0x200
+LDM equ 0xBFE0              ; (RH22: the loader's working words, past it in THT, for room) key frame
+LDA equ 0xBFE2              ; dd
+LDN equ 0xBFE6
+LDC equ 0xBFE8
+LDSUM equ 0xBFEA            ; dd
+%if LDREND-LDR0 > 0x1E0         ; (RH22: BFE0h- holds its working words, BFF0h- the module's)
 %error the LIBRARY loader does not fit THT
 %endif
 

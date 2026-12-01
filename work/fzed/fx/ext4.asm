@@ -26,6 +26,7 @@
     ret
     nop
     jmp near WTRUN          ; +23h
+WTOLD: dw 0                  ; RH22: the edit voice's mode before WVSH
 WTTY: db 0                  ; type 0-3
 WTNF: dw 0                  ; frames
 WTL: dw 0                   ; words a frame
@@ -73,6 +74,9 @@ WTRUN:              ; si = the edit voice (raw CC values are 0-127)
     div cx                  ; low word: remainder x 65536 / L
     mov [WTIN],ax
     mov [WTIN+2],bx
+    mov bx,[0xe04]          ; RH22: its mode before: a voice emptied only by letting go of a shared wave (unison's
+    mov ax,[bx+0x10]        ; layers, COPY VOICE) keeps its envelopes, filter and the rest
+    mov [WTOLD],ax
     call WVSH               ; (as the preset waves) a shared wave is let go first
     mov [WTV],si
     mov byte [WNEW],0
@@ -87,11 +91,16 @@ WTRUN:              ; si = the edit voice (raw CC values are 0-127)
     or bx,bx
     mov bx,S_WTBM
     jnz .msg
+    mov ax,[WTOLD]
+    or ax,ax
+    jnz .kp
     mov word [si+0x10],0x1d7
     mov ax,0x007f
     call INIT
     mov byte [WNEW],1
     mov si,[WTV]
+    jmp short .hv
+.kp: mov [si+0x10],ax       ; (RH22: new memory, everything else as it was)
 .hv: cmp word [0xD7BE],0x4036  ; the FZ calls' stack must not have reached this module
     jnz .big
     mov bx,[si]             ; the stored wave start / end

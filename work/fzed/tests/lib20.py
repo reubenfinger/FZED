@@ -79,7 +79,7 @@ for t, fcc, lcc, rate, name in ((0, 10, 10, 0, 'LIB1, 8 frames, 82 words (squeez
     bad = [(f, w, got[f][w], fr[f][w]) for f in range(len(fr)) for w in range(L) if abs(got[f][w] - fr[f][w]) > 1]
     gg = [rdw(c, wst + len(fr) * L + w) for w in range(8)]
     check(not bad and all(abs(a - b) <= 1 for a, b in zip(gg, gd)), '%s: %d frames x %d words as the model, guard words (%d off: %s)' % (name, len(fr), L, len(bad), bad[:3]))
-    check(('LIB%d' % (t + 1)) in ' '.join(L2) and 'TABLE READY' in L2[-3:], '%s: its name, then TABLE READY (%r)' % (name, L2[-3:]))
+    check(['CLASSIC MORPH','BASS','QUANT FM','VOX FORMANT','HARMONICS','BITNOISE','SUPERSAW'][t] in ' '.join(L2) and 'TABLE READY' in L2[-3:], '%s: its name, then TABLE READY (%r)' % (name, L2[-3:]))
     secs = [a[0] for f, a in c.api if f == 0xbf and a[0] >= 64]
     check(secs[:2] == [64 + 64 * t, 64 + 64 * t + (8 if band == 0 else 0 if band >= 4 else 1)] or band >= 4 and secs[:2] == [64 + 64 * t, 65 + 64 * t], '%s: reads its own sectors (%s ...)' % (name, secs[:3]))
     check(c.m[0xD0FD] == 0 and c.m[0xD0FF] == 0 and c.m[0xD2E0] == (0xA5 if band >= 4 else 0) or True, '(curve / ring tables to be built again)')

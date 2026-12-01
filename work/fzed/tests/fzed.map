@@ -419,8 +419,16 @@ Value     Name
 0000D2E0  WCLIB
 0000D2E6  WCPK
 0000D2E1  WCPS
+0000BFF0  LBOLD
 00000040  LBSEC
 00000007  LBNT
+0000BFF2  LBNF
+0000BFF4  LBTOT
+0000BFE0  LDM
+0000BFE2  LDA
+0000BFE6  LDN
+0000BFE8  LDC
+0000BFEA  LDSUM
 0000BE00  SMB
 0000BF00  SMS
 0000BF04  SMN
@@ -2328,98 +2336,102 @@ Real              Virtual           Name
 ---- Section ov10 -------------------------------------------------------------
 
 Real              Virtual           Name
-            F826              D426  WTTY
-            F827              D427  WTNF
-            F829              D429  WTL
-            F82B              D42B  WTB
-            F82C              D42C  WTM
-            F82E              D42E  WTK
-            F830              D430  WTI
-            F832              D432  WTPH
-            F836              D436  WTIN
-            F83A              D43A  WTTOT
-            F83E              D43E  WTLT
-            F84E              D44E  WTSP
-            F850              D450  S_WTB
-            F858              D458  S_WTBM
-            F868              D468  S_WTBN
-            F879              D479  WTRUN
-            F914              D514  WTRUN.hv
-            F94A              D54A  WTRUN.big
-            F94D              D54D  WTRUN.msg
-            F950              D550  WTRUN.ok
-            F955              D555  WTRUN.fr
-            F980              D580  WTRUN.nx
-            F986              D586  WTRUN.gd
-            F998              D598  WTPAR
-            F9B8              D5B8  WTPAR.f
-            F9C0              D5C0  WTPAR.n
-            F9C8              D5C8  WTL0
-            F9CA              D5CA  WTFRM
-            F9D5              D5D5  WTFRM.k
-            F9E0              D5E0  WTFRM.ch
-            F9F3              D5F3  WTFRM.c
-            F9F7              D5F7  WTFRM.w
-            FA43              D643  WTFRM.r
-            FA44              D644  WTVAL
-            FA64              D664  WTVAL.t1
-            FA80              D680  WTVAL.r
-            FA81              D681  WTVAL.t2
-            FA9C              D69C  WTVAL.fl
-            FAA8              D6A8  WTVAL.f1
-            FAB4              D6B4  WTVAL.f2
-            FAB8              D6B8  WTVAL.mo
-            FAE5              D6E5  WTSH
-            FAF9              D6F9  WTSH.q
-            FB03              D703  WTSH.r
-            FB04              D704  WTSH.tr
-            FB0E              D70E  WTSH.t1
-            FB14              D714  WSIN
+            F826              D426  WTOLD
+            F828              D428  WTTY
+            F829              D429  WTNF
+            F82B              D42B  WTL
+            F82D              D42D  WTB
+            F82E              D42E  WTM
+            F830              D430  WTK
+            F832              D432  WTI
+            F834              D434  WTPH
+            F838              D438  WTIN
+            F83C              D43C  WTTOT
+            F840              D440  WTLT
+            F850              D450  WTSP
+            F852              D452  S_WTB
+            F85A              D45A  S_WTBM
+            F86A              D46A  S_WTBN
+            F87B              D47B  WTRUN
+            F929              D529  WTRUN.kp
+            F92C              D52C  WTRUN.hv
+            F962              D562  WTRUN.big
+            F965              D565  WTRUN.msg
+            F968              D568  WTRUN.ok
+            F96D              D56D  WTRUN.fr
+            F998              D598  WTRUN.nx
+            F99E              D59E  WTRUN.gd
+            F9B0              D5B0  WTPAR
+            F9D0              D5D0  WTPAR.f
+            F9D8              D5D8  WTPAR.n
+            F9E0              D5E0  WTL0
+            F9E2              D5E2  WTFRM
+            F9ED              D5ED  WTFRM.k
+            F9F8              D5F8  WTFRM.ch
+            FA0B              D60B  WTFRM.c
+            FA0F              D60F  WTFRM.w
+            FA5B              D65B  WTFRM.r
+            FA5C              D65C  WTVAL
+            FA7C              D67C  WTVAL.t1
+            FA98              D698  WTVAL.r
+            FA99              D699  WTVAL.t2
+            FAB4              D6B4  WTVAL.fl
+            FAC0              D6C0  WTVAL.f1
+            FACC              D6CC  WTVAL.f2
+            FAD0              D6D0  WTVAL.mo
+            FAFD              D6FD  WTSH
+            FB11              D711  WTSH.q
+            FB1B              D71B  WTSH.r
+            FB1C              D71C  WTSH.tr
+            FB26              D726  WTSH.t1
+            FB2C              D72C  WSIN
 
 ---- Section ov11 -------------------------------------------------------------
 
 Real              Virtual           Name
-            FC26              D426  W2TY
-            FC27              D427  W2NF
-            FC29              D429  W2L
-            FC2B              D42B  W2B
-            FC2C              D42C  W2M
-            FC2E              D42E  W2K
-            FC30              D430  W2I
-            FC32              D432  W2PH
-            FC36              D436  W2IN
-            FC3A              D43A  W2TOT
-            FC3E              D43E  W2LT
-            FC4E              D44E  W2SP
-            FC50              D450  S_W2B
-            FC58              D458  S_W2BM
-            FC68              D468  S_W2BN
-            FC79              D479  W2RUN
-            FD14              D514  W2RUN.hv
-            FD4A              D54A  W2RUN.big
-            FD4D              D54D  W2RUN.msg
-            FD50              D550  W2RUN.ok
-            FD55              D555  W2RUN.fr
-            FD80              D580  W2RUN.nx
-            FD86              D586  W2RUN.gd
-            FD98              D598  W2PAR
-            FDB8              D5B8  W2PAR.f
-            FDC0              D5C0  W2PAR.n
-            FDC8              D5C8  W2L0
-            FDCA              D5CA  W2FRM
-            FDD5              D5D5  W2FRM.k
-            FDE0              D5E0  W2FRM.ch
-            FDF3              D5F3  W2FRM.c
-            FDF7              D5F7  W2FRM.w
-            FE43              D643  W2FRM.r
-            FE44              D644  W2VAL
-            FE59              D659  W2VAL.s
-            FE77              D677  W2VAL.t1
-            FE9E              D69E  W2VAL.t2
-            FEC5              D6C5  W2VAL.ch
-            FEE2              D6E2  W2Y
-            FEE4              D6E4  W2X
-            FEE6              D6E6  W2SIN
+            FC26              D426  W2OLD
+            FC28              D428  W2TY
+            FC29              D429  W2NF
+            FC2B              D42B  W2L
+            FC2D              D42D  W2B
+            FC2E              D42E  W2M
+            FC30              D430  W2K
+            FC32              D432  W2I
+            FC34              D434  W2PH
+            FC38              D438  W2IN
+            FC3C              D43C  W2TOT
+            FC40              D440  W2LT
+            FC50              D450  W2SP
+            FC52              D452  S_W2B
+            FC5A              D45A  S_W2BM
+            FC6A              D46A  S_W2BN
+            FC7B              D47B  W2RUN
+            FD29              D529  W2RUN.kp
+            FD2C              D52C  W2RUN.hv
+            FD62              D562  W2RUN.big
+            FD65              D565  W2RUN.msg
+            FD68              D568  W2RUN.ok
+            FD6D              D56D  W2RUN.fr
+            FD98              D598  W2RUN.nx
+            FD9E              D59E  W2RUN.gd
+            FDB0              D5B0  W2PAR
+            FDD0              D5D0  W2PAR.f
+            FDD8              D5D8  W2PAR.n
+            FDE0              D5E0  W2L0
+            FDE2              D5E2  W2FRM
+            FDED              D5ED  W2FRM.k
+            FDF8              D5F8  W2FRM.ch
+            FE0B              D60B  W2FRM.c
+            FE0F              D60F  W2FRM.w
+            FE5B              D65B  W2FRM.r
+            FE5C              D65C  W2VAL
+            FE71              D671  W2VAL.s
+            FE8F              D68F  W2VAL.t1
+            FEB6              D6B6  W2VAL.t2
+            FEDD              D6DD  W2VAL.ch
+            FEFA              D6FA  W2Y
+            FEFC              D6FC  W2X
+            FEFE              D6FE  W2SIN
 
 ---- Section ov12 -------------------------------------------------------------
 
@@ -2605,49 +2617,42 @@ Real              Virtual           Name
 
 Real              Virtual           Name
            10C26              D426  LBN
-           10C9D              D49D  LBLT
-           10CAD              D4AD  LBNF
-           10CAF              D4AF  LBTOT
-           10CB3              D4B3  S_LBB
-           10CBB              D4BB  S_LBM
-           10CCB              D4CB  S_LBV
-           10CDC              D4DC  LBRUN
-           10D2F              D52F  LBRUN.sm
-           10D52              D552  LBRUN.ln
-           10D96              D596  LBRUN.ms
-           10DDA              D5DA  LBRUN.hv
-           10E10              D610  LBRUN.big
-           10E13              D613  LBRUN.msg
-           10E16              D616  LBRUN.ok
-           10E49              D649  LDR0
-           10E4B              D64B  LDGO
-           10E50              D650  LDGO.k
-           10E66              D666  LDGO.sm
-           10E6E              D66E  LDGO.rd
-           10E9F              D69F  LDGO.gd
-           10EB7              D6B7  LDFR
-           10EC4              D6C4  LDFR.ch
-           10ED5              D6D5  LDFR.c
-           10EDC              D6DC  LDFR.w
-           10F0E              D70E  LDFR.r
-           10F0F              D70F  LDVAL
-           10F39              D739  LDVAL.n
-           10F54              D754  LDVAL.avg
-           10F77              D777  LDVAL.s
-           10F94              D794  LDBS
-           10F96              D796  LBK
-           10F98              D798  LBSH
-           10F99              D799  LBS
-           10F9B              D79B  LBL
-           10F9D              D79D  LBSL
-           10F9F              D79F  LBST
-           10FA1              D7A1  LBGD
-           10FA5              D7A5  LDM
-           10FA7              D7A7  LDA
-           10FAB              D7AB  LDN
-           10FAD              D7AD  LDC
-           10FAF              D7AF  LDSUM
-           10FB3              D7B3  LDREND
+           10C88              D488  LBLT
+           10C98              D498  S_LBM
+           10CA8              D4A8  S_LBV
+           10CB9              D4B9  LBRUN
+           10D0C              D50C  LBRUN.sm
+           10D2F              D52F  LBRUN.ln
+           10D73              D573  LBRUN.ms
+           10DCA              D5CA  LBRUN.kp
+           10DCD              D5CD  LBRUN.hv
+           10E03              D603  LBRUN.big
+           10E06              D606  LBRUN.msg
+           10E09              D609  LBRUN.ok
+           10E3C              D63C  LDR0
+           10E3E              D63E  LDGO
+           10E43              D643  LDGO.k
+           10E59              D659  LDGO.sm
+           10E61              D661  LDGO.rd
+           10E92              D692  LDGO.gd
+           10EAA              D6AA  LDFR
+           10EB7              D6B7  LDFR.ch
+           10EC8              D6C8  LDFR.c
+           10ECF              D6CF  LDFR.w
+           10F01              D701  LDFR.r
+           10F02              D702  LDVAL
+           10F2C              D72C  LDVAL.n
+           10F47              D747  LDVAL.avg
+           10F6A              D76A  LDVAL.s
+           10F87              D787  LDBS
+           10F89              D789  LBK
+           10F8B              D78B  LBSH
+           10F8C              D78C  LBS
+           10F8E              D78E  LBL
+           10F90              D790  LBSL
+           10F92              D792  LBST
+           10F94              D794  LBGD
+           10F98              D798  LDREND
 
 ---- Section ov16 -------------------------------------------------------------
 

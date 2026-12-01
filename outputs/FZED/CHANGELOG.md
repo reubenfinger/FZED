@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## Tables Keep The Voice (next, RH22, trial)
+
+- FZED: **a table made in a voice whose wave another voice shares keeps the voice's envelopes, filter and the rest.** Heard on RH21: a long release was lost after turning on unison 4 + 5th and loading a new table. Unison's layers share the edit voice's wave, so the table went into new memory (as it should, so the layers keep sounding), but the voice was then set up as an empty one (INIT: default envelopes and filter). Now only a voice that really was empty is; WAVETABLE, WAVETABLE 2 and LIBRARY.
+- FZED: LIBRARY's names on line 3 are the table names alone (CLASSIC MORPH ... SUPERSAW), for room; its loader's working memory moved past it in THT.
+- Build: `LUCIFER=file.wav sh build.sh` makes a private build with an 8th LIBRARY table (not published: no licence).
+- Emulator: `keep22.py` (shared wave: new memory, envelopes kept; empty voice: set up as before; all three modules).
+
 ## SAMPLE (next, RH21, trial)
 
 - FZED: **EXT module 9, SAMPLE**: a wavetable from the edit voice's sample, into the first empty voice (the sample's voice kept, as a backup): single cycles taken evenly along the whole sample (chopped or not), each from a rise through zero, resampled to LENGTH; FRAMES / RATE / SMOOTH as WAVETABLE. CC113 PITCH: **AUTO** (the cycle found from the sample: average magnitude difference from its middle, 2 kHz-40 Hz at 36k, the first dip near the deepest, refined between samples; silence or noise gives SAMPLE: NO PITCH) or **KEY** (from the original key and rate). Too big for one sector, it hands over to a second, SMPCUT (sector 61), sharing its settings in the live FX curve table's memory.

@@ -8,6 +8,7 @@ assert len(f) == 45 * 1024
 import os, wave, glob
 TB = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables', '[1-9]-*.WAV')))
 assert len(TB) == 7, TB
+if os.environ.get('LUCIFER'): TB.append(os.environ['LUCIFER'])   # RH22: a private 8th table (build.sh)
 TABSEC = range(64, 64 + 64 * len(TB))     # RH20: the LIBRARY tables (tables/NOTICE.md), one cycle a sector
 for sec in (46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61) + tuple(TABSEC):
     assert set(img[sec * 1024:(sec + 1) * 1024]) <= {0x5a} or img[132 + (sec - 32) // 8] & (1 << (sec % 8)), 'sector %d holds something on the base disk' % sec
