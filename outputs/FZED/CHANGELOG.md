@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## Nineteen Tables (next, RH23, trial)
+
+- FZED: **LIBRARY has 19 tables**, filling the FZED disk to its last sector: the seven, then PPG WAVE 24, PPG WAVE 28, PLEASANT, SPECTRAL, SPECTRAL 3, SINE N, TELEPHONE, RADIUS, VIRAL, VIRUS SA, SOHLER 97 and PISTON HONDA, picked by ear (on the Wavetable Audition page) from wavedit-online's 705 CC0 tables for being unlike the first seven and each other. Each table's name is now kept on the disk after its first cycle and shown as it loads, so the module holds no names.
+- Gills Core 142: LIBRARY's TABLE pot has 19 named steps.
+- Build: a private `LUCIFER=` build now puts LUCIFER in the 19th place.
+- Emulator: `lib20.py` covers tables 17 and 19 (the disk's last sectors).
+
 ## Tables Keep The Voice (next, RH22, trial)
 
 - FZED: **a table made in a voice whose wave another voice shares keeps the voice's envelopes, filter and the rest.** Heard on RH21: a long release was lost after turning on unison 4 + 5th and loading a new table. Unison's layers share the edit voice's wave, so the table went into new memory (as it should, so the layers keep sounding), but the voice was then set up as an empty one (INIT: default envelopes and filter). Now only a voice that really was empty is; WAVETABLE, WAVETABLE 2 and LIBRARY.

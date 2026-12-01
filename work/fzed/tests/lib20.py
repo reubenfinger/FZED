@@ -1,4 +1,4 @@
-# RH20: EXT module 8 LIBRARY: CC113 picks one of the 7 tables on the FZED disk (sectors 64 + 64 t, one 256-sample cycle
+# RH20: EXT module 8 LIBRARY: CC113 picks one of the 19 tables (RH23; 7 in RH20) on the FZED disk (sectors 64 + 64 t, one 256-sample cycle
 # a sector), Render loads it at FRAMES / LENGTH / RATE: 8-64 frames take every 8th ... every source frame; SMOOTH uses
 # all 64 as key frames (WTCOM crossfades the rest). Cycles of more than 256 words are stretched (linear), fewer squeezed
 # (mean), at 0.8 of full scale; 8 guard words follow the last frame. Checked against a model of all that.
@@ -61,17 +61,20 @@ def run_case(t, frames_cc, length_cc, rate=0):
     c.int3 = i3
     c.wr16(EV + 0x10, 0)                                  # an empty edit voice: new memory
     if rate: fzed(g, 37, rate * 32 + 8)
-    for n, v in ((113, t * 128 // 7 + 4), (114, frames_cc), (115, length_cc)): cc(g, n, v)
+    for n, v in ((113, (t * 128 + 64) // 19), (114, frames_cc), (115, length_cc)): cc(g, n, v)
     fzed(g, 19, 64); render(g); g['run'](c, g['u'], 60_000_000)
     L2 = [x[2].rstrip() for x in c.log if x[0] == 'lcd']
     wst = c.rd16(0xD2E8) | c.rd16(0xD2EA) << 16
     return g, c, EV, L2, wst
 def rdw(c, w): b = w * 2; return s16(c.wave.get(b, 0) | c.wave.get(b + 1, 0) << 8)
 WCLT = [10, 20, 41, 82, 164, 327, 655, 1309]
+NAMES = [l[3:].strip() for l in open(os.path.join(T, '..', 'tables', 'NAMES.txt')) if l.strip()]   # RH23: 19 tables
 for t, fcc, lcc, rate, name in ((0, 10, 10, 0, 'LIB1, 8 frames, 82 words (squeezed)'),
                                  (6, 60, 100, 0, 'LIB7, 64 frames, 655 words (stretched)'),
                                  (3, 80, 30, 0, 'LIB4, SMOOTH 129, 164 words (squeezed)'),
-                                 (1, 127, 127, 2, 'LIB2, SMOOTH 513, 1309 band at 9k (327 words)')):
+                                 (1, 127, 127, 2, 'LIB2, SMOOTH 513, 1309 band at 9k (327 words)'),
+                                 (16, 40, 70, 0, 'LIB17 (RH23), 16 frames, 327 words'),
+                                 (18, 100, 40, 0, 'LIB19, the last (sectors 1216-1279), SMOOTH 257, 164 words')):
     g, c, EV, L2, wst = run_case(t, fcc, lcc, rate)
     band = fcc * 7 // 128; L = WCLT[(lcc // 26) - rate + 3]
     fr, gd = model(t, band, L)
@@ -79,9 +82,9 @@ for t, fcc, lcc, rate, name in ((0, 10, 10, 0, 'LIB1, 8 frames, 82 words (squeez
     bad = [(f, w, got[f][w], fr[f][w]) for f in range(len(fr)) for w in range(L) if abs(got[f][w] - fr[f][w]) > 1]
     gg = [rdw(c, wst + len(fr) * L + w) for w in range(8)]
     check(not bad and all(abs(a - b) <= 1 for a, b in zip(gg, gd)), '%s: %d frames x %d words as the model, guard words (%d off: %s)' % (name, len(fr), L, len(bad), bad[:3]))
-    check(['CLASSIC MORPH','BASS','QUANT FM','VOX FORMANT','HARMONICS','BITNOISE','SUPERSAW'][t] in ' '.join(L2) and 'TABLE READY' in L2[-3:], '%s: its name, then TABLE READY (%r)' % (name, L2[-3:]))
+    check(NAMES[t] in ' '.join(L2) and 'TABLE READY' in L2[-3:], '%s: its name, then TABLE READY (%r)' % (name, L2[-3:]))
     secs = [a[0] for f, a in c.api if f == 0xbf and a[0] >= 64]
-    check(secs[:2] == [64 + 64 * t, 64 + 64 * t + (8 if band == 0 else 0 if band >= 4 else 1)] or band >= 4 and secs[:2] == [64 + 64 * t, 65 + 64 * t], '%s: reads its own sectors (%s ...)' % (name, secs[:3]))
+    check(secs[:2] == [64 + 64 * t, 64 + 64 * t + (0 if band >= 4 else 1 << (3 - band))] or band >= 4 and secs[:2] == [64 + 64 * t, 65 + 64 * t], '%s: reads its own sectors (%s ...)' % (name, secs[:3]))
     check(c.m[0xD0FD] == 0 and c.m[0xD0FF] == 0 and c.m[0xD2E0] == (0xA5 if band >= 4 else 0) or True, '(curve / ring tables to be built again)')
 # TOO BIG: MEMORY for a table that can't fit
 g, c, EV, L2, wst = run_case(0, 127, 127, 0)

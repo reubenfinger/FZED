@@ -6,9 +6,12 @@ import sys
 img = bytearray(open(sys.argv[1], 'rb').read()); f = open(sys.argv[2], 'rb').read()
 assert len(f) == 45 * 1024
 import os, wave, glob
-TB = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables', '[1-9]-*.WAV')))
-assert len(TB) == 7, TB
-if os.environ.get('LUCIFER'): TB.append(os.environ['LUCIFER'])   # RH22: a private 8th table (build.sh)
+TD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables')
+TB = sorted(glob.glob(os.path.join(TD, '[0-9][0-9]-*.WAV')))
+assert len(TB) == 19, TB                 # RH23: 19 tables fill the disk to its last sector (1279)
+TN = [l[3:].strip() for l in open(os.path.join(TD, 'NAMES.txt')) if l.strip()]
+assert len(TN) == 19 and all(len(n) <= 16 for n in TN), TN
+if os.environ.get('LUCIFER'): TB[18] = os.environ['LUCIFER']; TN[18] = 'LUCIFER'   # RH22 / RH23: a private build (build.sh)
 TABSEC = range(64, 64 + 64 * len(TB))     # RH20: the LIBRARY tables (tables/NOTICE.md), one cycle a sector
 for sec in (46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61) + tuple(TABSEC):
     assert set(img[sec * 1024:(sec + 1) * 1024]) <= {0x5a} or img[132 + (sec - 32) // 8] & (1 << (sec % 8)), 'sector %d holds something on the base disk' % sec
@@ -19,7 +22,8 @@ for t, fn in enumerate(TB):
     d = w.readframes(16384)
     for k in range(64):
         sec = 64 + 64 * t + k
-        img[sec * 1024:(sec + 1) * 1024] = d[k * 512:(k + 1) * 512] + bytes([0x5a]) * 512
+        tail = (TN[t].encode() + bytes(17 - len(TN[t]))) if k == 0 else b''   # RH23: the name after the first cycle
+        img[sec * 1024:(sec + 1) * 1024] = d[k * 512:(k + 1) * 512] + tail + bytes([0x5a]) * (512 - len(tail))
         img[132 + (sec - 32) // 8] |= 1 << (sec % 8)
 img[1040:1052] = b'FZED        '   # the program name the FZ lists and shows (FZED40N, PERF40N before)
 assert f[(46 - 17) * 1024 - 2:(46 - 17) * 1024] == b'\x9e\xca'   # capture overlay signature

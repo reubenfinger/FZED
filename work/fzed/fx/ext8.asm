@@ -1,7 +1,8 @@
 ; ---------- EXT module 8 (RH20): LIBRARY, disk sector 59 (signature 403Bh). FZED 19 = 64-71.
 ; Loads a wavetable from the FZED disk itself (CC0 tables from wavedit-online, outputs/FZED/tables/NOTICE.md): each is
 ; 64 single cycles of 256 16-bit samples, one cycle to a disk sector from sector 64 (table t: 64 + 64 t).
-;   CC113 TABLE:  7 tables (value x 7 / 128), named at Render (8 in a private build: build.sh LUCIFER=)
+;   CC113 TABLE:  19 tables (value x 19 / 128), named on line 3 as Render loads them (RH23: the name is on the disk
+;                 after the table's first cycle; a private build.sh LUCIFER= build puts LUCIFER in the 19th place)
 ;   CC114 FRAMES: as WAVETABLE: 8, 16, 32, 64 (every 8th, 4th, 2nd, every source frame), then SMOOTH 129 / 257 / 513:
 ;                 all 64 source frames as key frames every 2nd / 4th / 8th frame (WTCOM crossfades between them; its
 ;                 WCPAR is told with WCLIB = A5h), the last key frame the last source frame again
@@ -23,21 +24,7 @@
 LBOLD equ 0xBFF0            ; RH22: the edit voice's mode before WVSH (in THT, past the loader: room)
 
 LBSEC equ 64                ; first table sector
-%ifdef LUCIFER
-LBNT equ 8                  ; RH22: a private build's 8th table (build.sh LUCIFER=): never published
-%else
-LBNT equ 7                  ; tables
-%endif
-LBN: db 'CLASSIC MORPH',0
-     db 'BASS',0, 0,0,0,0,0,0,0,0,0
-     db 'QUANT FM',0, 0,0,0,0,0
-     db 'VOX FORMANT',0, 0,0
-     db 'HARMONICS',0, 0,0,0,0
-     db 'BITNOISE',0, 0,0,0,0,0
-     db 'SUPERSAW',0, 0,0,0,0,0
-%ifdef LUCIFER
-     db 'LUCIFER',0,0,0,0,0,0,0
-%endif
+LBNT equ 19                 ; RH23: tables (their names are on the disk, in each table's first sector after its cycle)
 LBLT: dw 10,20,41,82,164,327,655,1309     ; as WTCOM's WCLT ([band - rate + 3])
 LBNF equ 0xBFF2             ; frames (in THT, past the loader)
 LBTOT equ 0xBFF4            ; dd: words, the 8 guard words included
@@ -49,14 +36,7 @@ LBRUN:              ; si = the edit voice
     mov ah,LBNT
     mul ah
     shl ax,1
-    mov al,ah               ; 0-6
-    push ax
-    mov ah,14               ; (RH22: names of up to 13, for room)
-    mul ah
-    add ax,LBN
-    mov bx,ax
-    call NMSG
-    pop ax
+    mov al,ah               ; 0-18
     mov ah,64
     mul ah
     add ax,LBSEC
@@ -203,7 +183,12 @@ LDGO:
     mov bx,L6004
     call bx
     add sp,8
-    mov ax,[LDM]        ; to WST + m x (spacing x L)
+    cmp word [LDM],0        ; RH23: the first: line 3 shows the table's name, kept after its cycle (D600h)
+    jnz .nn
+    mov bx,0xD600
+    mov ax,NMSG
+    call ax
+.nn: mov ax,[LDM]           ; to WST + m x (spacing x L)
     mul word [RL(LBSL)]
     add ax,[WST]
     adc dx,[WST+2]

@@ -421,7 +421,7 @@ Value     Name
 0000D2E1  WCPS
 0000BFF0  LBOLD
 00000040  LBSEC
-00000007  LBNT
+00000013  LBNT
 0000BFF2  LBNF
 0000BFF4  LBTOT
 0000BFE0  LDM
@@ -2616,43 +2616,43 @@ Real              Virtual           Name
 ---- Section ov15 -------------------------------------------------------------
 
 Real              Virtual           Name
-           10C26              D426  LBN
-           10C88              D488  LBLT
-           10C98              D498  S_LBM
-           10CA8              D4A8  S_LBV
-           10CB9              D4B9  LBRUN
-           10D0C              D50C  LBRUN.sm
-           10D2F              D52F  LBRUN.ln
-           10D73              D573  LBRUN.ms
-           10DCA              D5CA  LBRUN.kp
-           10DCD              D5CD  LBRUN.hv
-           10E03              D603  LBRUN.big
-           10E06              D606  LBRUN.msg
-           10E09              D609  LBRUN.ok
-           10E3C              D63C  LDR0
-           10E3E              D63E  LDGO
-           10E43              D643  LDGO.k
-           10E59              D659  LDGO.sm
-           10E61              D661  LDGO.rd
-           10E92              D692  LDGO.gd
-           10EAA              D6AA  LDFR
-           10EB7              D6B7  LDFR.ch
-           10EC8              D6C8  LDFR.c
-           10ECF              D6CF  LDFR.w
-           10F01              D701  LDFR.r
-           10F02              D702  LDVAL
-           10F2C              D72C  LDVAL.n
-           10F47              D747  LDVAL.avg
-           10F6A              D76A  LDVAL.s
-           10F87              D787  LDBS
-           10F89              D789  LBK
-           10F8B              D78B  LBSH
-           10F8C              D78C  LBS
-           10F8E              D78E  LBL
-           10F90              D790  LBSL
-           10F92              D792  LBST
-           10F94              D794  LBGD
-           10F98              D798  LDREND
+           10C26              D426  LBLT
+           10C36              D436  S_LBM
+           10C46              D446  S_LBV
+           10C57              D457  LBRUN
+           10C9C              D49C  LBRUN.sm
+           10CBF              D4BF  LBRUN.ln
+           10D03              D503  LBRUN.ms
+           10D5A              D55A  LBRUN.kp
+           10D5D              D55D  LBRUN.hv
+           10D93              D593  LBRUN.big
+           10D96              D596  LBRUN.msg
+           10D99              D599  LBRUN.ok
+           10DCC              D5CC  LDR0
+           10DCE              D5CE  LDGO
+           10DD3              D5D3  LDGO.k
+           10DE9              D5E9  LDGO.sm
+           10DF1              D5F1  LDGO.rd
+           10E15              D615  LDGO.nn
+           10E31              D631  LDGO.gd
+           10E49              D649  LDFR
+           10E56              D656  LDFR.ch
+           10E67              D667  LDFR.c
+           10E6E              D66E  LDFR.w
+           10EA0              D6A0  LDFR.r
+           10EA1              D6A1  LDVAL
+           10ECB              D6CB  LDVAL.n
+           10EE6              D6E6  LDVAL.avg
+           10F09              D709  LDVAL.s
+           10F26              D726  LDBS
+           10F28              D728  LBK
+           10F2A              D72A  LBSH
+           10F2B              D72B  LBS
+           10F2D              D72D  LBL
+           10F2F              D72F  LBSL
+           10F31              D731  LBST
+           10F33              D733  LBGD
+           10F37              D737  LDREND
 
 ---- Section ov16 -------------------------------------------------------------
 
