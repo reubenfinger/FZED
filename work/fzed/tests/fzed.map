@@ -414,14 +414,10 @@ Value     Name
 00000147  ADLEN
 0000D330  ADLV
 00008000  ADNEG
-0000D2E2  WCKN
-0000D2DE  WCKS
-0000D2E0  WCLIB
-0000D2E6  WCPK
-0000D2E1  WCPS
 0000BFF0  LBOLD
 00000040  LBSEC
 00000013  LBNT
+0000003F  LBNS
 0000BFF2  LBNF
 0000BFF4  LBTOT
 0000BFE0  LDM
@@ -455,6 +451,11 @@ Value     Name
 0000BF46  SMHI
 0000BF48  SMPS
 0000BF4A  SME
+0000D2E2  WCKN
+0000D2DE  WCKS
+0000D2E0  WCLIB
+0000D2E6  WCPK
+0000D2E1  WCPS
 
 
 ---- Section .text ------------------------------------------------------------
@@ -2507,191 +2508,193 @@ Real              Virtual           Name
 ---- Section ov13 -------------------------------------------------------------
 
 Real              Virtual           Name
-           10402              D402  UNSET
-           10410              D410  UNSET.dt
-           10416              D416  UNBLD
-           1045A              D45A  UNBLD.ct
-           1047E              D47E  UNBLD.bk
-           10484              D484  UNBLD.ve
-           10493              D493  UNBLD.pb
-           104BB              D4BB  UNBLD.ly
-           104FA              D4FA  UNBLD.cp
-           10500              D500  UNBLD.f
-           1050E              D50E  UNBLD.fd
-           10518              D518  UNBLD.ad
-           10549              D549  UNBLD.ce
-           10581              D581  UNBLD.pl
-           105B6              D5B6  UNBLD.m1
-           105B8              D5B8  UNBLD.m2
-           105D1              D5D1  UNBLD.m
-           105D4              D5D4  UNBLD.np
-           105DD              D5DD  UNBLD.r
-           105DE              D5DE  CHMZ
-           105ED              D5ED  UNDTS
-           10602              D602  UNDTS.e
-           1063B              D63B  UNDTS.p
-           1063F              D63F  UNDTS.n
-           10642              D642  UNDTS.r
-           10643              D643  UNOFF
-           10676              D676  UNOFF.r
-           10677              D677  UNDEL
-           1067D              D67D  UNDEL.e
-           1068E              D68E  UNDEL.rm
-           106B7              D6B7  UNDEL.sh
-           106BD              D6BD  UNDEL.s
-           106C8              D6C8  UNDEL.t
-           106E5              D6E5  UNDEL.sd
-           106E8              D6E8  UNDEL.r
-           106E9              D6E9  UNBT
-           106F8              D6F8  UNIT
-           10707              D707  UNIN
-           10716              D716  S_UIN
-           1072E              D72E  UNSM
-           1072F              D72F  UNBW
-           10730              D730  UNDU
-           10731              D731  UNCT
-           10732              D732  UNNW
-           10733              D733  UNPT
-           10734              D734  S_ZM
-           10764              D764  S_UN
-           10774              D774  S_UOF
-           1077F              D77F  S_UBK
-           1078E              D78E  S_UDU
-           10792              D792  S_UNP
+           10426              D426  LBLT
+           10436              D436  S_LBM
+           10446              D446  S_LBV
+           10457              D457  LBRUN
+           104AD              D4AD  LBRUN.sm
+           104D0              D4D0  LBRUN.ln
+           10514              D514  LBRUN.ms
+           1056B              D56B  LBRUN.kp
+           1056E              D56E  LBRUN.hv
+           105A4              D5A4  LBRUN.big
+           105A7              D5A7  LBRUN.msg
+           105AA              D5AA  LBRUN.ok
+           105DD              D5DD  LDR0
+           105DF              D5DF  LDGO
+           105F3              D5F3  LDGO.k
+           10609              D609  LDGO.sm
+           10611              D611  LDGO.rd
+           1062E              D62E  LDGO.ev
+           1064A              D64A  LDGO.gd
+           10662              D662  LDRD
+           10674              D674  LDFR
+           10681              D681  LDFR.ch
+           10692              D692  LDFR.c
+           10699              D699  LDFR.w
+           106CB              D6CB  LDFR.r
+           106CC              D6CC  LDVAL
+           106F6              D6F6  LDVAL.n
+           10711              D711  LDVAL.avg
+           10734              D734  LDVAL.s
+           10751              D751  LDBS
+           10753              D753  LBK
+           10755              D755  LBSH
+           10756              D756  LBS
+           10758              D758  LBL
+           1075A              D75A  LBSL
+           1075C              D75C  LBST
+           1075E              D75E  LBGD
+           10762              D762  LBNM
+           10764              D764  LDREND
 
 ---- Section ov14 -------------------------------------------------------------
 
 Real              Virtual           Name
-           10826              D426  WCN
-           10828              D428  WCSH
-           10829              D429  WCS
-           1082B              D42B  WCL
-           1082D              D42D  WCB
-           1082E              D42E  WCI
-           1082F              D42F  WCTOT
-           10833              D433  WCG
-           10835              D435  WCA
-           10837              D437  WCJ
-           10839              D439  WCW
-           1083B              D43B  WCC
-           1083D              D43D  WCLT
-           1084D              D44D  WCPC
-           1085D              D45D  WCKY
-           10862              D462  S_WCD
-           1086E              D46E  S_WCA
-           1087A              D47A  WCPAR
-           108A1              D4A1  WCPAR.s
-           108A7              D4A7  WCPAR.f
-           108B6              D4B6  WCPAR.n
-           108FF              D4FF  WCFILL
-           10913              D513  WCBACK
-           1092B              D52B  WCBACK.v
-           109C1              D5C1  WCBACK.od
-           109CC              D5CC  WCBACK.ms
-           109F7              D5F7  WCBACK.sn
-           10A07              D607  WCBACK.g0
-           10A1A              D61A  WCFIL
-           10A37              D637  WCFIL.g
-           10A47              D647  WCFIL.j
-           10A59              D659  WCFIL.w
-           10A6E              D66E  WCFIL.c
-           10A9E              D69E  WCFIL.b
-           10ABC              D6BC  WCFIL.sh
-           10AE8              D6E8  WCFIL.nj
-           10AEF              D6EF  WCFIL.ng
-           10AFD              D6FD  WCFIL.r
-           10AFE              D6FE  WCNRM
-           10B04              D704  WCNRM.k
-           10B1B              D71B  WCNRM.p
-           10B21              D721  WCNRM.w
-           10B33              D733  WCNRM.c
-           10B54              D754  WCNRM.m
-           10B63              D763  WCNRM.m1
-           10B67              D767  WCNRM.s
-           10B87              D787  WCNRM.nw
-           10B90              D790  WCNRM.np
-           10BA1              D7A1  WCNRM.r
-           10BA2              D7A2  WCAD
+           10826              D426  SMLT
+           10836              D436  SMKT
+           10866              D466  S_SME
+           10877              D477  S_SMP
+           10888              D488  SMRUN
+           108F1              D4F1  SMRUN.f
+           10902              D502  SMRUN.n
+           10948              D548  SMRUN.m0
+           1094A              D54A  SMRUN.key
+           10970              D570  SMRUN.up
+           1097A              D57A  SMRUN.dn
+           1097C              D57C  SMRUN.d1
+           10984              D584  SMRUN.r0
+           1098D              D58D  SMRUN.k2
+           10995              D595  SMRUN.k1
+           1099C              D59C  SMRUN.pt
+           109A5              D5A5  SMRUN.m
+           109A8              D5A8  SMAUTO
+           109D8              D5D8  SMAUTO.l1
+           10A1E              D61E  SMAUTO.e
+           10A25              D625  SMAUTO.e1
+           10A43              D643  SMAUTO.ps
+           10A56              D656  SMAUTO.t
+           10A85              D685  SMAUTO.s
+           10A95              D695  SMAUTO.a
+           10AB3              D6B3  SMAUTO.b1
+           10ABD              D6BD  SMAUTO.p2
+           10AD1              D6D1  SMAUTO.c2
+           10ADF              D6DF  SMAUTO.c3
+           10B04              D704  SMAUTO.fd
+           10B0A              D70A  SMAUTO.sh
+           10B49              D749  SMAUTO.ok
+           10B4F              D74F  SMAUTO.nx
+           10B66              D766  SMAUTO.pe
+           10B85              D785  SMAUTO.no
 
 ---- Section ov15 -------------------------------------------------------------
 
 Real              Virtual           Name
-           10C26              D426  LBLT
-           10C36              D436  S_LBM
-           10C46              D446  S_LBV
-           10C57              D457  LBRUN
-           10C9C              D49C  LBRUN.sm
-           10CBF              D4BF  LBRUN.ln
-           10D03              D503  LBRUN.ms
-           10D5A              D55A  LBRUN.kp
-           10D5D              D55D  LBRUN.hv
-           10D93              D593  LBRUN.big
-           10D96              D596  LBRUN.msg
-           10D99              D599  LBRUN.ok
-           10DCC              D5CC  LDR0
-           10DCE              D5CE  LDGO
-           10DD3              D5D3  LDGO.k
-           10DE9              D5E9  LDGO.sm
-           10DF1              D5F1  LDGO.rd
-           10E15              D615  LDGO.nn
-           10E31              D631  LDGO.gd
-           10E49              D649  LDFR
-           10E56              D656  LDFR.ch
-           10E67              D667  LDFR.c
-           10E6E              D66E  LDFR.w
-           10EA0              D6A0  LDFR.r
-           10EA1              D6A1  LDVAL
-           10ECB              D6CB  LDVAL.n
-           10EE6              D6E6  LDVAL.avg
-           10F09              D709  LDVAL.s
-           10F26              D726  LDBS
-           10F28              D728  LBK
-           10F2A              D72A  LBSH
-           10F2B              D72B  LBS
-           10F2D              D72D  LBL
-           10F2F              D72F  LBSL
-           10F31              D731  LBST
-           10F33              D733  LBGD
-           10F37              D737  LDREND
+           10C02              D402  UNSET
+           10C10              D410  UNSET.dt
+           10C16              D416  UNBLD
+           10C5A              D45A  UNBLD.ct
+           10C7E              D47E  UNBLD.bk
+           10C84              D484  UNBLD.ve
+           10C93              D493  UNBLD.pb
+           10CBB              D4BB  UNBLD.ly
+           10CFA              D4FA  UNBLD.cp
+           10D00              D500  UNBLD.f
+           10D0E              D50E  UNBLD.fd
+           10D18              D518  UNBLD.ad
+           10D49              D549  UNBLD.ce
+           10D81              D581  UNBLD.pl
+           10DB6              D5B6  UNBLD.m1
+           10DB8              D5B8  UNBLD.m2
+           10DD1              D5D1  UNBLD.m
+           10DD4              D5D4  UNBLD.np
+           10DDD              D5DD  UNBLD.r
+           10DDE              D5DE  CHMZ
+           10DED              D5ED  UNDTS
+           10E02              D602  UNDTS.e
+           10E3B              D63B  UNDTS.p
+           10E3F              D63F  UNDTS.n
+           10E42              D642  UNDTS.r
+           10E43              D643  UNOFF
+           10E76              D676  UNOFF.r
+           10E77              D677  UNDEL
+           10E7D              D67D  UNDEL.e
+           10E8E              D68E  UNDEL.rm
+           10EB7              D6B7  UNDEL.sh
+           10EBD              D6BD  UNDEL.s
+           10EC8              D6C8  UNDEL.t
+           10EE5              D6E5  UNDEL.sd
+           10EE8              D6E8  UNDEL.r
+           10EE9              D6E9  UNBT
+           10EF8              D6F8  UNIT
+           10F07              D707  UNIN
+           10F16              D716  S_UIN
+           10F2E              D72E  UNSM
+           10F2F              D72F  UNBW
+           10F30              D730  UNDU
+           10F31              D731  UNCT
+           10F32              D732  UNNW
+           10F33              D733  UNPT
+           10F34              D734  S_ZM
+           10F64              D764  S_UN
+           10F74              D774  S_UOF
+           10F7F              D77F  S_UBK
+           10F8E              D78E  S_UDU
+           10F92              D792  S_UNP
 
 ---- Section ov16 -------------------------------------------------------------
 
 Real              Virtual           Name
-           11026              D426  SMLT
-           11036              D436  SMKT
-           11066              D466  S_SME
-           11077              D477  S_SMP
-           11088              D488  SMRUN
-           110F1              D4F1  SMRUN.f
-           11102              D502  SMRUN.n
-           11148              D548  SMRUN.m0
-           1114A              D54A  SMRUN.key
-           11170              D570  SMRUN.up
-           1117A              D57A  SMRUN.dn
-           1117C              D57C  SMRUN.d1
-           11184              D584  SMRUN.r0
-           1118D              D58D  SMRUN.k2
-           11195              D595  SMRUN.k1
-           1119C              D59C  SMRUN.pt
-           111A5              D5A5  SMRUN.m
-           111A8              D5A8  SMAUTO
-           111D8              D5D8  SMAUTO.l1
-           1121E              D61E  SMAUTO.e
-           11225              D625  SMAUTO.e1
-           11243              D643  SMAUTO.ps
-           11256              D656  SMAUTO.t
-           11285              D685  SMAUTO.s
-           11295              D695  SMAUTO.a
-           112B3              D6B3  SMAUTO.b1
-           112BD              D6BD  SMAUTO.p2
-           112D1              D6D1  SMAUTO.c2
-           112DF              D6DF  SMAUTO.c3
-           11304              D704  SMAUTO.fd
-           1130A              D70A  SMAUTO.sh
-           11349              D749  SMAUTO.ok
-           1134F              D74F  SMAUTO.nx
-           11366              D766  SMAUTO.pe
-           11385              D785  SMAUTO.no
+           11026              D426  WCN
+           11028              D428  WCSH
+           11029              D429  WCS
+           1102B              D42B  WCL
+           1102D              D42D  WCB
+           1102E              D42E  WCI
+           1102F              D42F  WCTOT
+           11033              D433  WCG
+           11035              D435  WCA
+           11037              D437  WCJ
+           11039              D439  WCW
+           1103B              D43B  WCC
+           1103D              D43D  WCLT
+           1104D              D44D  WCPC
+           1105D              D45D  WCKY
+           11062              D462  S_WCD
+           1106E              D46E  S_WCA
+           1107A              D47A  WCPAR
+           110A1              D4A1  WCPAR.s
+           110A7              D4A7  WCPAR.f
+           110B6              D4B6  WCPAR.n
+           110FF              D4FF  WCFILL
+           11113              D513  WCBACK
+           1112B              D52B  WCBACK.v
+           111C1              D5C1  WCBACK.od
+           111CC              D5CC  WCBACK.ms
+           111F7              D5F7  WCBACK.sn
+           11207              D607  WCBACK.g0
+           1121A              D61A  WCFIL
+           11237              D637  WCFIL.g
+           11247              D647  WCFIL.j
+           11259              D659  WCFIL.w
+           1126E              D66E  WCFIL.c
+           1129E              D69E  WCFIL.b
+           112BC              D6BC  WCFIL.sh
+           112E8              D6E8  WCFIL.nj
+           112EF              D6EF  WCFIL.ng
+           112FD              D6FD  WCFIL.r
+           112FE              D6FE  WCNRM
+           11304              D704  WCNRM.k
+           1131B              D71B  WCNRM.p
+           11321              D721  WCNRM.w
+           11333              D733  WCNRM.c
+           11354              D754  WCNRM.m
+           11363              D763  WCNRM.m1
+           11367              D767  WCNRM.s
+           11387              D787  WCNRM.nw
+           11390              D790  WCNRM.np
+           113A1              D7A1  WCNRM.r
+           113A2              D7A2  WCAD
 
 ---- Section ov17 -------------------------------------------------------------
 

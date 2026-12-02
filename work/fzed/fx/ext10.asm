@@ -1,7 +1,7 @@
 ; ---------- SMPCUT (RH21): disk sector 61 (signature 403Dh), SAMPLE's second half (fx/ext9.asm hands over to it with
 ; OVCALL; its settings are in THT from BF00h): the first empty voice, the table's memory there, that voice made the edit
 ; voice (as NEW VOICE), the key frames cut from the sample (each cycle from a rise through 0, resampled to L), the 8 guard
-; words, then WTCOM (sector 58) sets the voice up. Not an EXT module (no build stamp: FZED 19 module 10 shows BAD MODULE).
+; words, then WTCOM (sector 60) sets the voice up. Not an EXT module (no build stamp: FZED 19 module 10 shows BAD MODULE).
     dw 0x403D
     db 0, 0
     dw 0, 0, 0, 0
@@ -113,7 +113,7 @@ SCGO:
     mov cx,8
     call SMCYC
     push word WCBACK        ; WTCOM sets the voice up and crossfades SMOOTH's frames
-    push word 0x403A
+    push word 0x403C
     jmp OVCALL
 .m: jmp NMSG
 

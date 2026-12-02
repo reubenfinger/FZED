@@ -1,29 +1,36 @@
 # python3 mkimg.py <base FZ disk image> <fzedflat.bin> <out.img>
 # Puts the 39 KB program at sector 17 (byte 17408, sectors 17-56; 44-45 = the capture overlay, 46-49 = the tools
-# overlays, 50 = the wave overlay, 51 = the start-up overlay, 52-56 = EXT modules 1-5, 57 the unison overlay, 58 WTCOM,
-# 59 LIBRARY, 60 SAMPLE, 61 SMPCUT; RH20: the LIBRARY tables at 64-511), marks them used and names the program FZED. Any earlier PERF image works as the base.
+# overlays, 50 = the wave overlay, 51 = the start-up overlay, 52-58 = EXT modules 1-7 (RH24: 57 LIBRARY, 58 SAMPLE),
+# 59 the unison overlay, 60 WTCOM, 61 SMPCUT; 62 free; RH24: 63 the LIBRARY tables' names, the tables at 64-671, two
+# cycles a sector, 672-1279 free), marks them used and names the program FZED. Any earlier PERF image works as the base.
+# Sectors 672-1279 are cleared (RH20-RH23 kept tables there).
 import sys
 img = bytearray(open(sys.argv[1], 'rb').read()); f = open(sys.argv[2], 'rb').read()
 assert len(f) == 45 * 1024
 import os, wave, glob
 TD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables')
 TB = sorted(glob.glob(os.path.join(TD, '[0-9][0-9]-*.WAV')))
-assert len(TB) == 19, TB                 # RH23: 19 tables fill the disk to its last sector (1279)
+assert len(TB) == 19, TB                 # RH23: 19 tables (RH24: half the room they took, two cycles a sector)
 TN = [l[3:].strip() for l in open(os.path.join(TD, 'NAMES.txt')) if l.strip()]
 assert len(TN) == 19 and all(len(n) <= 16 for n in TN), TN
 if os.environ.get('LUCIFER'): TB[18] = os.environ['LUCIFER']; TN[18] = 'LUCIFER'   # RH22 / RH23: a private build (build.sh)
-TABSEC = range(64, 64 + 64 * len(TB))     # RH20: the LIBRARY tables (tables/NOTICE.md), one cycle a sector
+TABSEC = range(63, 64 + 32 * len(TB))     # RH24: the names, then the LIBRARY tables (tables/NOTICE.md), two cycles a sector
 for sec in (46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61) + tuple(TABSEC):
     assert set(img[sec * 1024:(sec + 1) * 1024]) <= {0x5a} or img[132 + (sec - 32) // 8] & (1 << (sec % 8)), 'sector %d holds something on the base disk' % sec
 img[17408:17408 + len(f)] = f
-img[132] = 0xff; img[133] = 0xff; img[134] |= 0xff; img[135] |= 0x3f   # (RH4: 56 = EXT module 5; RH7: 57 = the unison overlay; RH14: 58 = WTCOM; RH20: 59 = LIBRARY; RH21: 60 = SAMPLE, 61 = SMPCUT)
+img[132] = 0xff; img[133] = 0xff; img[134] |= 0xff; img[135] |= 0x3f   # (52-61: EXT modules, the unison overlay, WTCOM, SMPCUT)
+for sec in range(64 + 32 * len(TB), 1280):    # RH24: the room RH20-RH23's one-cycle-a-sector tables took, free again
+    img[sec * 1024:(sec + 1) * 1024] = bytes([0x5a]) * 1024
+    img[132 + (sec - 32) // 8] &= ~(1 << (sec % 8)) & 0xff
+nm = b''.join(n.encode() + bytes(17 - len(n)) for n in TN)    # RH24: sector 63, the names, 17 bytes each (0-ended)
+img[63 * 1024:64 * 1024] = nm + bytes([0x5a]) * (1024 - len(nm))
+img[132 + (63 - 32) // 8] |= 1 << (63 % 8)
 for t, fn in enumerate(TB):
     w = wave.open(fn); assert (w.getnchannels(), w.getsampwidth(), w.getnframes()) == (1, 2, 16384), fn
     d = w.readframes(16384)
-    for k in range(64):
-        sec = 64 + 64 * t + k
-        tail = (TN[t].encode() + bytes(17 - len(TN[t]))) if k == 0 else b''   # RH23: the name after the first cycle
-        img[sec * 1024:(sec + 1) * 1024] = d[k * 512:(k + 1) * 512] + tail + bytes([0x5a]) * (512 - len(tail))
+    for k in range(32):                          # RH24: cycles 2k and 2k + 1 in sector 64 + 32 t + k
+        sec = 64 + 32 * t + k
+        img[sec * 1024:(sec + 1) * 1024] = d[k * 1024:(k + 1) * 1024]
         img[132 + (sec - 32) // 8] |= 1 << (sec % 8)
 img[1040:1052] = b'FZED        '   # the program name the FZ lists and shows (FZED40N, PERF40N before)
 assert f[(46 - 17) * 1024 - 2:(46 - 17) * 1024] == b'\x9e\xca'   # capture overlay signature

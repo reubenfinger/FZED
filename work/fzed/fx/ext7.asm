@@ -1,4 +1,4 @@
-; ---------- WTCOM (RH14): disk sector 58 (signature 403Ah), the back end that WAVETABLE (module 3), WAVETABLE 2
+; ---------- WTCOM (RH14): disk sector 60 (RH24; 58 before) (signature 403Ch), the back end that WAVETABLE (module 3), WAVETABLE 2
 ; (module 4) and ADDITIVE (module 5) share, loaded through OVCALL once their frames are written. Not an EXT module of
 ; its own (its build stamp is 0: FZED 19 module 7 shows BAD MODULE).
 ;
@@ -11,7 +11,7 @@
 ;     cycle of A4 ... A0 at that rate, so each rate down halves the words: WCLT[band - rate + 3]
 ;     (1309 655 327 164 82 41 20 10); the original key is the band's (A4 69 ... A0 21) at every rate, the voice's rate
 ;     is RATE, and its pitch word takes the rounding of the length out (WCPC, 1/256 semitone).
-    dw 0x403A
+    dw 0x403C
     db 0, 0
     dw 0, 0, 0, 0           ; (no build stamp: not a module)
     db 'WTCOM',0
@@ -333,5 +333,5 @@ WCAD:               ; ax = frame -> dx:ax = WST + frame x WCL + WCW
 %error WTCOM reaches the top of its sector
 %endif
     times 0x3BE-($-$$) db 0
-    dw 0x403A
+    dw 0x403C
     times 0x400-($-$$) db 0x5a

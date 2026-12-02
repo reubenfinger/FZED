@@ -112,7 +112,7 @@ ADPT2:              ; WAVETABLE done (or refused, with its message)
     inc word [ADK]
     jmp .fr
 .gd: push word WCFILL       ; RH14: WTCOM scales the key frames, crossfades SMOOTH's, shows ADDITIVE OK
-    push word 0x403A
+    push word 0x403C
     jmp OVCALL
 
 ADADD:              ; ax + bl -> 0-127

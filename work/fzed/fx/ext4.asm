@@ -144,8 +144,8 @@ WTRUN:              ; si = the edit voice (raw CC values are 0-127)
     jmp .fr
 .gd: mov word [WTL],8       ; the 8 guard words after the last frame: its cycle again (WTM is still its place)
     call WTFRM
-    push word WCBACK        ; RH14: WTCOM (sector 58) sets the voice up (and crossfades SMOOTH's frames)
-    push word 0x403A
+    push word WCBACK        ; RH14: WTCOM (sector 60) sets the voice up (and crossfades SMOOTH's frames)
+    push word 0x403C
     jmp OVCALL
 
 WTPAR:              ; RH14: CC114 FRAMES, 7 bands: 8, 16, 32, 64, then 129 / 257 / 513 with key frames every 4 / 8 / 16

@@ -22,7 +22,7 @@ def case(mod, shared, empty=False):
     prev = c.int3
     def i3():
         sp = c.r['sp']; fn = c.rd16(sp); a = [c.rd16(sp + 2 * k) for k in range(1, 5)]
-        if fn == 0xbf and a[0] >= 64:
+        if fn == 0xbf and a[0] >= 63:
             c.m[a[1]:a[1] + 1024] = img[a[0] * 1024:(a[0] + 1) * 1024]; c.r['ax'] = 0; return
         prev()
     c.int3 = i3
@@ -38,7 +38,7 @@ def case(mod, shared, empty=False):
     st1 = c.rd16(EV) | c.rd16(EV + 2) << 16
     kept = [c.m[EV + o] for o in ENV] == [0x21 + k for k in range(len(ENV))]
     return L2, st0, st1, kept, c.rd16(EV + 0x10)
-for mod, name in ((24, 'WAVETABLE'), (32, 'WAVETABLE 2'), (64, 'LIBRARY')):
+for mod, name in ((24, 'WAVETABLE'), (32, 'WAVETABLE 2'), (48, 'LIBRARY')):
     L2, st0, st1, kept, mode = case(mod, True)
     check('TABLE READY' in L2[-3:] and st1 != st0 and kept and mode != 0, '%s, wave shared: new memory (%05X -> %05X), envelopes / filter kept, mode %04X (%r)' % (name, st0, st1, mode, L2[-2:]))
     L2, st0, st1, kept, mode = case(mod, False, empty=True)

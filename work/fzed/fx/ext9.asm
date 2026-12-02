@@ -1,4 +1,4 @@
-; ---------- EXT module 9 (RH21): SAMPLE, disk sector 60 (signature 403Ch). FZED 19 = 72-79.
+; ---------- EXT module 7 (RH21 as module 9; RH24: 7): SAMPLE, disk sector 58 (signature 403Ah). FZED 19 = 56-63.
 ; Makes a wavetable from the edit voice's sample, into the first empty voice (the sample's voice is kept, as a backup):
 ; the frames are single cycles taken evenly from the start of the sample to its end (the range FZED took: GSAVE to AE,
 ; chop slices or not), each starting where the wave rises through 0, resampled to LENGTH. The new voice becomes the
@@ -12,7 +12,7 @@
 ; THT (BE00h-BFFFh: the live FX curve / ring table, free while modules run, marked to be built again) holds the sample
 ; words being read (BE00h-BEFFh) and the settings the two halves share (BF00h-): AUTO and the settings here, then the
 ; frames in SMPCUT (fx/ext10.asm, sector 61), which this module hands over to.
-    dw 0x403C
+    dw 0x403A
     db 1, 2                 ; ABI 1, tool
     dw LOWEND,HIGHEND,LVEND,XTEND
     db 'EXT SAMPLE',0
@@ -335,5 +335,5 @@ SMAUTO:             ; CF=0: SMP = the cycle found; CF=1 none
 %error SAMPLE reaches the top of its sector
 %endif
     times 0x3BE-($-$$) db 0
-    dw 0x403C
+    dw 0x403A
     times 0x400-($-$$) db 0x5a

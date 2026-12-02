@@ -55,7 +55,7 @@ check(c.m[UNN] == 4 and [x[1] for x in a] == [0x11, 0x22, 0x44, 0x88], 'UNISON 4
 cp = [p for _, _, p in a if p != E]
 
 fzed(g, 26, 0); fzed(g, 11, 0); loop()        # another overlay (Voice Pick) in between: the unison overlay comes back from disk
-check(r16(0xd400) != 0x4039, 'another overlay loaded in between (%04X)' % r16(0xd400)); c.m[0x8004] = 0xff
+check(r16(0xd400) != 0x403B, 'another overlay loaded in between (%04X)' % r16(0xd400)); c.m[0x8004] = 0xff
 ev = bytes(c.m[E:E + 0xc0])
 c.log.clear(); fzed(g, 35, 0); loop(); B, a = areas()
 check(c.m[UNN] == 1 and a == [] and all(r16(p + 0x10) == 0 and not any(c.m[p:p + 0xc0]) for p in cp), 'OFF: the areas gone, the copies emptied (%s)' % lcd()[-2:])

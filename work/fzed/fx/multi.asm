@@ -363,8 +363,8 @@ CHSET:              ; FZED41R / RH2 (from CHOPCC in fzed.asm; in the high area a
     mov ah,3
     call SCL
     mov [ZCM],ah
-    push word CHMZ          ; RH7: its LCD message from the unison overlay (disk sector 57), for room
-    push word 0x4039
+    push word CHMZ          ; RH7: its LCD message from the unison overlay (disk sector 59), for room
+    push word 0x403B
     jmp OVCALL
 .c99:     shr al,5
     mov cl,al

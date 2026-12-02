@@ -83,14 +83,14 @@ def plain(sel):
 a, la = plain(False); b, lb = plain(True)
 check(a == b and la == lb, 'FZED 19 = 0 again: the CC112 effect renders the same words as without EXT (%r)' % lb)
 
-# 5. empty slot (module 11 = sector 62, past the program; 57 is RH7's unison overlay, 58 RH14's WTCOM, 59-61 RH20 / RH21's
-# LIBRARY, SAMPLE and SMPCUT): refused, unchanged
+# 5. empty slot (module 11 = sector 62, past the program; RH24: 57-58 LIBRARY and SAMPLE, 59 the unison overlay, 60 WTCOM,
+# 61 SMPCUT): refused, unchanged
 g = boot(); before = words(g)
 cc(g, 115, 64); fzed(g, 19, 88); render(g)
 check(words(g) == before and lcds(g)[-1].rstrip() == 'TOOLS NOT LOADED', 'empty module slot refused (%r), sample unchanged' % lcds(g)[-1])
 g = boot(); before = words(g)
-cc(g, 115, 64); fzed(g, 19, 56); render(g)
-check(words(g) == before and lcds(g)[-1].rstrip() == 'BAD MODULE', 'module 7 (sector 58, WTCOM, no build stamp) refused (%r), sample unchanged' % lcds(g)[-1])
+cc(g, 115, 64); fzed(g, 19, 72); render(g)
+check(words(g) == before and lcds(g)[-1].rstrip() == 'BAD MODULE', 'module 9 (RH24: sector 60, WTCOM, no build stamp) refused (%r), sample unchanged' % lcds(g)[-1])
 
 # 6. a module from another build: refused, unchanged
 def other(flat): o = (52 - 17) * 1024 + 4; flat[o] ^= 1

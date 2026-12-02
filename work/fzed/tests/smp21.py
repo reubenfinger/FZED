@@ -31,7 +31,7 @@ def run(per, pitch_cc, frames_cc, length_cc, key=69, rate=0):
     c.m[EV + 0xb0] = key; c.m[EV + 0xb1] = rate
     for n, v in ((113, pitch_cc), (114, frames_cc), (115, length_cc)): cc(g, n, v)
     before = bytes(c.m[EV:EV + 0xc0])
-    fzed(g, 19, 72); render(g); g['run'](c, g['u'], 80_000_000)
+    fzed(g, 19, 56); render(g); g['run'](c, g['u'], 80_000_000)
     L2 = [x[2].rstrip() for x in c.log if x[0] == 'lcd']
     return g, c, EV, x, L2, before
 d32 = lambda c, a: c.rd16(a) | c.rd16(a + 2) << 16
@@ -78,7 +78,7 @@ g = boot(); c = g['c']; winread(c)
 for w in range(g['S'], g['E']): c.wave[w * 2] = 0; c.wave[w * 2 + 1] = 0
 EV = c.rd16(0xe04)
 for n, v in ((113, 10), (114, 10), (115, 70)): cc(g, n, v)
-fzed(g, 19, 72); render(g); g['run'](c, g['u'], 40_000_000)
+fzed(g, 19, 56); render(g); g['run'](c, g['u'], 40_000_000)
 L2 = [x[2].rstrip() for x in c.log if x[0] == 'lcd']
 check(c.rd16(0xe04) == EV, 'silence: no new voice (%r)' % L2[-3:])
 print('ALL PASS' if ok else 'SOME FAIL')

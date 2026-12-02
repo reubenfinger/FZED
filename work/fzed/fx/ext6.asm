@@ -132,8 +132,8 @@ W2RUN:              ; si = the edit voice (raw CC values are 0-127)
     jmp .fr
 .gd: mov word [W2L],8       ; the 8 guard words after the last frame: its cycle again (W2M is still its place)
     call W2FRM
-    push word WCBACK        ; RH14: WTCOM (sector 58) sets the voice up (and crossfades SMOOTH's frames)
-    push word 0x403A
+    push word WCBACK        ; RH14: WTCOM (sector 60) sets the voice up (and crossfades SMOOTH's frames)
+    push word 0x403C
     jmp OVCALL
 
 W2PAR:              ; RH14: CC114 FRAMES, 7 bands (as WAVETABLE's WTPAR)

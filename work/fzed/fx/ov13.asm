@@ -1,4 +1,4 @@
-; ---------- FZED unison overlay (RH7): disk sector 57 (signature 4039h at D400h and D7BEh), loaded into D400h-D7BFh
+; ---------- FZED unison overlay (RH7): disk sector 59 (RH24; 57 before) (signature 403Bh at D400h and D7BEh), loaded into D400h-D7BFh
 ; through OVCALL. FZED 35 UNISON / 36 DETUNE, and CC97's CHOP message (from CHSET, fx/multi.asm, for room).
 ; FZ calls run on the stack at DBFEh, which reaches down to about D7ECh: keep the top of the sector empty.
 ;
@@ -11,7 +11,7 @@
 ; not synced). RH8: every layer's area output level is cut (the ROM takes it off the amp envelope's level) by UNCT
 ; (RH13: 2 / DUAL 0, 4 16, 8 20) so the stack does not overload the FZ's output. OFF: the areas go, the copies are emptied, back to voice mode. Refused in a bank of your own (BANK ON)
 ; and while recording; this channel's own area in the FZED bank, if any, is replaced.
-    dw 0x4039
+    dw 0x403B
 UNSET:              ; from STRP (fx/tools40.asm): bl = 15 UNISON, 16 DETUNE, 17 RATE (RH14); al = the value
     cmp bl,16
     jb UNBLD
@@ -327,5 +327,5 @@ S_UNP: db 'DUAL: NO PICK',0
 %error unison overlay reaches the top of its sector (keep D7A0h-D7BDh clear for the FZ-call stack margin)
 %endif
     times 0x3BE-($-$$) db 0
-    dw 0x4039
+    dw 0x403B
     times 0x400-($-$$) db 0x5a

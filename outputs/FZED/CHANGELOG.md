@@ -1,8 +1,14 @@
 # FZED Menu Revision
 
+## Library Moves Up (next, RH24, trial)
+
+- FZED: **LIBRARY is EXT module 6 and SAMPLE module 7** (were 8 and 9), so the wavetable tools sit together: WAVETABLE, WAVETABLE 2, ADDITIVE, LIBRARY, SAMPLE. FZED 19: LIBRARY 48-55, SAMPLE 56-63. FZED's own unison and wavetable code moved to sectors 59 and 60, so modules 8 and 9 now show BAD MODULE.
+- FZED: **the LIBRARY tables take half the room**: two cycles to a disk sector (sectors 64-671; their names in sector 63), the same 19 tables, sample for sample. Sectors 672-1279 (about 600 KB) are free again, for future modules such as time stretch, or more tables.
+- Gills Core 143: LIBRARY and SAMPLE named and set up at module 6 and 7.
+
 ## Nineteen Tables (next, RH23, trial)
 
-- FZED: **LIBRARY has 19 tables**, filling the FZED disk to its last sector: the seven, then PPG WAVE 24, PPG WAVE 28, PLEASANT, SPECTRAL, SPECTRAL 3, SINE N, TELEPHONE, RADIUS, VIRAL, VIRUS SA, SOHLER 97 and PISTON HONDA, picked by ear (on the Wavetable Audition page) from wavedit-online's 705 CC0 tables for being unlike the first seven and each other. Each table's name is now kept on the disk after its first cycle and shown as it loads, so the module holds no names.
+- FZED: **LIBRARY has 19 tables**, filling the FZED disk to its last sector (RH24: half of it): the seven, then PPG WAVE 24, PPG WAVE 28, PLEASANT, SPECTRAL, SPECTRAL 3, SINE N, TELEPHONE, RADIUS, VIRAL, VIRUS SA, SOHLER 97 and PISTON HONDA, picked by ear (on the Wavetable Audition page) from wavedit-online's 705 CC0 tables for being unlike the first seven and each other. Each table's name is now kept on the disk after its first cycle and shown as it loads, so the module holds no names.
 - Gills Core 142: LIBRARY's TABLE pot has 19 named steps.
 - Build: a private `LUCIFER=` build now puts LUCIFER in the 19th place.
 - Emulator: `lib20.py` covers tables 17 and 19 (the disk's last sectors).

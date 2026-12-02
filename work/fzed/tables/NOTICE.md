@@ -1,6 +1,6 @@
 # LIBRARY wavetables
 
-FZED's LIBRARY module (EXT module 8) loads these 19 wavetables from the FZED disk (RH23: 12 more, picked by ear from wavedit-online's 705 for being unlike the first seven and each other). Each file is 64 single cycles of
+FZED's LIBRARY module (EXT module 6; 8 before RH24) loads these 19 wavetables from the FZED disk (RH23: 12 more, picked by ear from wavedit-online's 705 for being unlike the first seven and each other). Each file is 64 single cycles of
 256 mono 16-bit samples, as made by WaveEdit.
 
 They come from **wavedit-online** (https://github.com/smpldsnds/wavedit-online, commit
@@ -35,6 +35,6 @@ in wavedit-online and carries no licence, so it is not included (FZED's ADDITIVE
 | 18 SOHLER 97 | 18-SOHLER97.WAV | samples/SOHLER97.WAV | picked by ear from the 705 (RH23) |
 | 19 PISTON HONDA | 19-PISTON_H.WAV | samples/PISTON_H.WAV | picked by ear from the 705 (RH23) |
 
-On the disk: table t (1-19) is at sectors 64 + 64 (t - 1) onwards (to sector 1279, the disk's last), one cycle to a
-sector (its first 512 bytes, the samples little-endian; then, in a table's first sector only, its name, 17 bytes; the rest
-5Ah).
+On the disk (RH24): table t (1-19) is at sectors 64 + 32 (t - 1) onwards (to sector 671), two cycles to a sector
+(cycle 2k in the first 512 bytes, 2k + 1 in the second, the samples little-endian). Sector 63 holds the 19 names, 17 bytes
+each (0-ended), then 5Ah. Sectors 672-1279 are free.
