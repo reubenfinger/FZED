@@ -2660,41 +2660,40 @@ Real              Virtual           Name
            1103D              D43D  WCLT
            1104D              D44D  WCPC
            1105D              D45D  WCKY
-           11062              D462  S_WCD
-           1106E              D46E  S_WCA
-           1107A              D47A  WCPAR
-           110A1              D4A1  WCPAR.s
-           110A7              D4A7  WCPAR.f
-           110B6              D4B6  WCPAR.n
-           110FF              D4FF  WCFILL
-           11113              D513  WCBACK
-           1112B              D52B  WCBACK.v
-           111C1              D5C1  WCBACK.od
-           111CC              D5CC  WCBACK.ms
-           111F7              D5F7  WCBACK.sn
-           11207              D607  WCBACK.g0
-           1121A              D61A  WCFIL
-           11237              D637  WCFIL.g
-           11247              D647  WCFIL.j
-           11259              D659  WCFIL.w
-           1126E              D66E  WCFIL.c
-           1129E              D69E  WCFIL.b
-           112BC              D6BC  WCFIL.sh
-           112E8              D6E8  WCFIL.nj
-           112EF              D6EF  WCFIL.ng
-           112FD              D6FD  WCFIL.r
-           112FE              D6FE  WCNRM
-           11304              D704  WCNRM.k
-           1131B              D71B  WCNRM.p
-           11321              D721  WCNRM.w
-           11333              D733  WCNRM.c
-           11354              D754  WCNRM.m
-           11363              D763  WCNRM.m1
-           11367              D767  WCNRM.s
-           11387              D787  WCNRM.nw
-           11390              D790  WCNRM.np
-           113A1              D7A1  WCNRM.r
-           113A2              D7A2  WCAD
+           11062              D462  S_WCA
+           1106E              D46E  WCPAR
+           11095              D495  WCPAR.s
+           1109B              D49B  WCPAR.f
+           110AA              D4AA  WCPAR.n
+           110F3              D4F3  WCFILL
+           11107              D507  WCBACK
+           1111F              D51F  WCBACK.v
+           111B5              D5B5  WCBACK.od
+           111C0              D5C0  WCBACK.ms
+           111EB              D5EB  WCBACK.sn
+           111FB              D5FB  WCBACK.g0
+           11211              D611  WCFIL
+           1122E              D62E  WCFIL.g
+           1123E              D63E  WCFIL.j
+           11250              D650  WCFIL.w
+           11265              D665  WCFIL.c
+           11295              D695  WCFIL.b
+           112B3              D6B3  WCFIL.sh
+           112DF              D6DF  WCFIL.nj
+           112E6              D6E6  WCFIL.ng
+           112F4              D6F4  WCFIL.r
+           112F5              D6F5  WCNRM
+           112FB              D6FB  WCNRM.k
+           11312              D712  WCNRM.p
+           11318              D718  WCNRM.w
+           1132A              D72A  WCNRM.c
+           1134B              D74B  WCNRM.m
+           1135A              D75A  WCNRM.m1
+           1135E              D75E  WCNRM.s
+           1137E              D77E  WCNRM.nw
+           11387              D787  WCNRM.np
+           11398              D798  WCNRM.r
+           11399              D799  WCAD
 
 ---- Section ov17 -------------------------------------------------------------
 
@@ -2720,4 +2719,11 @@ Real              Virtual           Name
            1165C              D65C  SMCYC.c
            11660              D660  SMCYC.w
            116CB              D6CB  SMCYC.r
+           116CC              D6CC  UNFIX
+           116E3              D6E3  UNFIX.f
+           116F4              D6F4  UNFIX.k
+           116FE              D6FE  UNFIX.e
+           11728              D728  UNFIX.n
+           1172B              D72B  UNFIX.m
+           11731              D731  S_WCD
 

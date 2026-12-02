@@ -198,7 +198,7 @@ The signed controls use raw 64 as neutral; below and above it request opposite d
 
 **Detune** (FZED 36, 0-127; Gills LFO 2 P8) spreads the copies' pitch: the outermost layer is up to about 50 cents from the edit voice (127 = 127/256 of a semitone), the others in between, half up and half down. Detune 0 is a plain stack, louder and fuller but not chorused.
 
-The copies follow the edit voice: FZED copies the edit voice's settings into them in its main loop, so filter, envelope, loop and wavetable-window changes reach every layer and the layers scan a wavetable together. Only their pitch (plus Detune) and name differ. The copies are named as the edit voice; the last two characters of a copy's name hold its detune.
+The copies follow the edit voice: FZED copies the edit voice's settings into them in its main loop, so filter, envelope, loop and wavetable-window changes reach every layer and the layers scan a wavetable together. A table made in the edit voice while unison is on (RH25) moves the whole stack onto the table's keys, intervals kept. Only their pitch (plus Detune) and name differ. The copies are named as the edit voice; the last two characters of a copy's name hold its detune.
 
 **Dual**: pick a voice with Voice Pick (do not select it), then set Unison to DUAL. The second layer is the picked voice instead of a copy, so two different voices play on every note (4 notes at once). The picked voice keeps its own settings and is not detuned or synced, so filter moves reach only the edit voice. With no voice picked, the FZ shows DUAL: NO PICK and nothing changes. Unison 2 never uses a picked voice.
 

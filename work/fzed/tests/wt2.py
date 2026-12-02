@@ -43,7 +43,7 @@ def chaos(k):
         r.append(out(x - 0x8000))
     return r
 c, lcd, fr, EV, sig = make(4, 2)
-check('EXT WAVETABLE 2' in lcd and 'TABLE READY' in lcd and sig == 0x403C, 'FZED 19 = 32: module 4 WAVETABLE 2 from sector 55, then WTCOM (sector 60, %04X) sets the voice up: %s' % (sig, lcd[-3:]))   # RH14
+check('EXT WAVETABLE 2' in lcd and 'TABLE READY' in lcd and sig in (0x403C, 0x403D), 'FZED 19 = 32: module 4 WAVETABLE 2 from sector 55, then WTCOM (sector 60; RH25: SMPCUT 61 last, %04X) sets the voice up: %s' % (sig, lcd[-3:]))   # RH14
 check(all(fr(k) == bytebeat(k) for k in range(F)), 'BYTEBEAT: every frame matches the model')
 check(c.m[EV + 0xb0] == 69 and fr(0) != fr(7), 'original key A4 for 82 words (%d); the frames differ along the sweep' % c.m[EV + 0xb0])
 c, lcd, fr, EV, sig = make(4, 3)
@@ -51,7 +51,7 @@ bad = [k for k in range(F) if fr(k) != chaos(k)]
 check(not bad, 'CHAOS: every frame matches the model (logistic map, r 3.5 to 4)%s' % (' differ: %s' % bad if bad else ''))
 c, lcd, fr, EV, sig = make(4, 0); fm = [fr(k) for k in range(F)]
 c, lcd, fr, EV, sig = make(3, 0); sync0 = fr(0)
-check(sig == 0x403C and fm[0] == sync0, 'FEEDBACK FM frame 1 = WAVETABLE (module 3, sector 54) SYNC frame 1, a plain sine')
+check(sig in (0x403C, 0x403D) and fm[0] == sync0, 'FEEDBACK FM frame 1 = WAVETABLE (module 3, sector 54) SYNC frame 1, a plain sine')
 def h(w, n):
     re_ = sum(x * math.cos(2 * math.pi * n * i / L) for i, x in enumerate(w)); im = sum(x * math.sin(2 * math.pi * n * i / L) for i, x in enumerate(w))
     return math.hypot(re_, im)

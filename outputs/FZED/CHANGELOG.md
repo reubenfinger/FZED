@@ -1,5 +1,10 @@
 # FZED Menu Revision
 
+## Unison Follows The Table (next, RH25, trial)
+
+- FZED: **a table made while unison is on keeps the stack in tune.** A wavetable (WAVETABLE, WAVETABLE 2, ADDITIVE, LIBRARY) sets the voice's original key and key range to the table's, but unison's bank areas kept the old voice's, so every layer was transposed by the difference and SUB / 5TH / OCT layers were pushed out of range or lost. Now the areas follow the table: the same intervals, on the table's keys. DUAL's picked voice keeps its own area.
+- Emulator: `unfix25.py` (4 SUB / OCT / 5TH / 2 with LIBRARY and WAVETABLE, DUAL SUB, unison off).
+
 ## Library Moves Up (next, RH24, trial)
 
 - FZED: **LIBRARY is EXT module 6 and SAMPLE module 7** (were 8 and 9), so the wavetable tools sit together: WAVETABLE, WAVETABLE 2, ADDITIVE, LIBRARY, SAMPLE. FZED 19: LIBRARY 48-55, SAMPLE 56-63. FZED's own unison and wavetable code moved to sectors 59 and 60, so modules 8 and 9 now show BAD MODULE.

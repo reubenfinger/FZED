@@ -245,6 +245,47 @@ SMCYC:              ; cx words of the cycle from SMZ in steps of SMST (16.16, li
     jmp .ch
 .r: ret
 
+UNFIX:              ; RH25, from WTCOM (WCBACK's end; every table): with a unison stack on made from this voice, its
+    cmp byte [UNN],2        ; bank areas follow the voice's new keys. The table sets the voice's original key (45 ...)
+    jb .m                   ; and range (21-93), but the areas kept the old voice's centre and range, so every layer
+    mov si,[UNE]            ; was transposed by the difference and the upper layers (SUB, 5TH ...) clamped or lost.
+    cmp si,[WTV]            ; Each area that is this voice or a copy of it (not DUAL's picked voice): range = the
+    jnz .m                  ; voice's, centre + (new key - layer 1's centre), so the interval stays
+    mov bx,[UNBK]
+    xor di,di
+.f: cmp di,[bx]             ; layer 1 (the edit voice itself): its centre is the old key
+    jae .m
+    push di
+    shl di,1
+    cmp si,[bx+di+0x202]
+    pop di
+    jz .k
+    inc di
+    jmp .f
+.k: mov cl,[si+0xb0]
+    sub cl,[bx+di+0x102]    ; cl = new key - old key
+    xor di,di
+.e: cmp di,[bx]
+    jae .m
+    mov al,[bx+di+0x142]
+    cmp al,[UNCH]
+    jnz .n
+    push di
+    shl di,1
+    mov ax,[bx+di+0x202]
+    pop di
+    cmp ax,[UNSV]
+    jz .n
+    add [bx+di+0x102],cl
+    mov ax,[si+0xae]
+    mov [bx+di+2],al        ; highest key
+    mov [bx+di+0x42],ah     ; lowest key
+.n: inc di
+    jmp .e
+.m: mov bx,S_WCD
+    jmp NMSG
+S_WCD: db 'TABLE READY',0   ; (RH25: from WTCOM, for room)
+
 %if ($-$$) > 0x3B8              ; (the FZ calls' stack reaches down to about D7ECh: D7B8h-D7BDh stays clear)
 %error SMPCUT reaches the top of its sector
 %endif

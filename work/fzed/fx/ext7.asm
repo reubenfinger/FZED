@@ -37,7 +37,6 @@ WCC: dw 0                   ; words in this chunk
 WCLT: dw 10,20,41,82,164,327,655,1309
 WCPC: dw -100,-100,10,10,10,-4,3,0
 WCKY: db 69,57,45,33,21
-S_WCD: db 'TABLE READY',0
 S_WCA: db 'ADDITIVE OK',0
 
 WCPAR:              ; the table's settings: al = FRAMES (raw), ah = LENGTH (raw), and WTRT
@@ -181,8 +180,9 @@ WCBACK:             ; the frames are written: the frames between key frames, the
 .g0: mov [STG],al
     mov byte [STX],0        ; crossfade 0
     mov byte [STZ],0        ; snap off
-    mov bx,S_WCD
-    jmp NMSG
+    push word UNFIX         ; RH25: SMPCUT (sector 61, room) puts unison's layers on the table's keys, then TABLE READY
+    push word 0x403D
+    jmp OVCALL
 
 WCFIL:              ; SMOOTH: frame A + j of each gap = (key A x (S - j) + key A + S x j) / S, in chunks of 64 words
     cmp byte [WCSH],0
