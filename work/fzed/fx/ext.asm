@@ -28,7 +28,10 @@ EXTSEL:             ; parameter 89 with STSEL 19: al = 0-127
 EXTPREP:            ; FXRUN with a module chosen: load sector 51+n (OVCALL refuses in capture, CF=1), then EXTHDR
     mov al,[EXTS]
     add al,51
-    mov ah,0x40
+    cmp al,63
+    jb .s
+    add al,2                ; RH27: modules 12 and up from sector 65 (63 the tables' names, 64 the undo overlay)
+.s: mov ah,0x40
     push word EXTHDR
     push ax
     jmp OVCALL

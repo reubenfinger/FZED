@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## Band Test (next, RH27, trial)
+
+- FZED: **EXT module 12, BAND TEST**: one render makes an inverted copy of the edit voice, picks it and sets Unison to DUAL, so the voice and its inverted copy play together and cancel; moving the edit voice's cutoff lets the band between the two cutoffs through, a band-pass from the FZ's own filters, live and with no CPU. A trial, to hear whether a full BAND mode (centre and width controls) is worth building.
+- FZED: EXT modules 12 and up load from sector 65 on (63 is the tables' names, 64 is kept for the undo overlay).
+- Gills Core 147: EXT MODULE step 12 is BANDTST.
+- Emulator: `band27.py`.
+
 ## Room For What's Next (next, RH26, trial)
 
 - FZED: **Karplus-Strong is removed** (it never gave the physical-modelling sound hoped for; a rendering EXT module could do that better later). CC112's band 94-102 is FILTER now, so the band numbering doesn't move and old settings that chose Karplus-Strong get the filter. Its preset (FX KS PLUCK) is gone from the editor's bank.

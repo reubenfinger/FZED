@@ -918,53 +918,54 @@ Real              Virtual           Name
             7CC0              7CC0  EXTS
             7CC1              7CC1  EXTSEL
             7CD3              7CD3  EXTPREP
-            7CE1              7CE1  EXTHDR
-            7CEB              7CEB  EXTHDR.c
-            7D12              7D12  EXTHDR.tl
-            7D1D              7D1D  EXTHDR.r
-            7D1E              7D1E  EXTHDR.bad
-            7D26              7D26  EXTSTMP
-            7D2E              7D2E  S_EXN
-            7D35              7D35  S_EXB
-            7D40              7D40  DISH
-            7D41              7D41  DISD
-            7D42              7D42  DISP
-            7D43              7D43  DIS4
-            7D44              7D44  DTM
-            7D46              7D46  DAGE
-            7D4A              7D4A  ADP
-            7D4E              7D4E  DISSET
-            7D62              7D62  DISSET.m
-            7D63              7D63  DISAGE
-            7D6F              7D6F  DISAGE.t
-            7D8D              7D8D  DISAGE.r
-            7D8E              7D8E  DISPRM
-            7DF1              7DF1  DISPRM.r
-            7DF2              7DF2  DCOV
-            7E08              7E08  DCOV.r
-            7E09              7E09  GLC
-            7E0B              7E0B  GLT
-            7E0D              7E0D  GLV
-            7E0F              7E0F  GLTM
-            7E11              7E11  GLP
-            7E12              7E12  GLIDX
-            7E46              7E46  GLIDX.up
-            7E51              7E51  GLIDX.n
-            7E55              7E55  GLIDX.j
-            7E55              7E55  GLIDX.s
-            7E5A              7E5A  GLDUE
-            7E74              7E74  GLDUE.b
-            7E80              7E80  SOL
-            7E83              7E83  STSTAT
-            7EAA              7EAA  STSTAT.s
-            7EBF              7EBF  STSTAT.tx
-            7EC3              7EC3  STSTAT.t1
-            7ECD              7ECD  STSTAT.r1
-            7ECE              7ECE  GLSTEP
-            7F09              7F09  GLSTEP.r
-            7F0C              7F0C  NEWTK
-            7F1D              7F1D  NEWTK.l
-            7F45              7F45  LOWEND
+            7CDE              7CDE  EXTPREP.s
+            7CE7              7CE7  EXTHDR
+            7CF1              7CF1  EXTHDR.c
+            7D18              7D18  EXTHDR.tl
+            7D23              7D23  EXTHDR.r
+            7D24              7D24  EXTHDR.bad
+            7D2C              7D2C  EXTSTMP
+            7D34              7D34  S_EXN
+            7D3B              7D3B  S_EXB
+            7D46              7D46  DISH
+            7D47              7D47  DISD
+            7D48              7D48  DISP
+            7D49              7D49  DIS4
+            7D4A              7D4A  DTM
+            7D4C              7D4C  DAGE
+            7D50              7D50  ADP
+            7D54              7D54  DISSET
+            7D68              7D68  DISSET.m
+            7D69              7D69  DISAGE
+            7D75              7D75  DISAGE.t
+            7D93              7D93  DISAGE.r
+            7D94              7D94  DISPRM
+            7DF7              7DF7  DISPRM.r
+            7DF8              7DF8  DCOV
+            7E0E              7E0E  DCOV.r
+            7E0F              7E0F  GLC
+            7E11              7E11  GLT
+            7E13              7E13  GLV
+            7E15              7E15  GLTM
+            7E17              7E17  GLP
+            7E18              7E18  GLIDX
+            7E4C              7E4C  GLIDX.up
+            7E57              7E57  GLIDX.n
+            7E5B              7E5B  GLIDX.j
+            7E5B              7E5B  GLIDX.s
+            7E60              7E60  GLDUE
+            7E7A              7E7A  GLDUE.b
+            7E86              7E86  SOL
+            7E89              7E89  STSTAT
+            7EB0              7EB0  STSTAT.s
+            7EC5              7EC5  STSTAT.tx
+            7EC9              7EC9  STSTAT.t1
+            7ED3              7ED3  STSTAT.r1
+            7ED4              7ED4  GLSTEP
+            7F0F              7F0F  GLSTEP.r
+            7F12              7F12  NEWTK
+            7F23              7F23  NEWTK.l
+            7F4B              7F4B  LOWEND
             8400              8400  FXCC
             8416              8416  FXCC.r0
             8416              8416  FXCC.rg
@@ -2714,4 +2715,34 @@ Real              Virtual           Name
            1198F              D58F  UNASSIGN.r
            11990              D590  RABORT
            1199E              D59E  RABORT.r
+
+---- Section ov19 -------------------------------------------------------------
+
+Real              Virtual           Name
+           12426              D426  BTSRC
+           12428              D428  BTDST
+           1242A              D42A  BTG0
+           1242E              D42E  BTLEN
+           12432              D432  BTNEW
+           12436              D436  BTCP
+           1243A              D43A  S_BTE
+           12449              D449  S_BTF
+           12457              D457  S_BTM
+           12467              D467  S_BTD
+           12475              D475  BTRUN
+           1247F              D47F  BTRUN.m
+           12482              D482  BTRUN.h
+           124AE              D4AE  BTRUN.ok
+           124C2              D4C2  BTRUN.fv
+           124D4              D4D4  BTRUN.got
+           124FE              D4FE  BTRUN.al
+           12516              D516  BTRUN.cl
+           12532              D532  BTRUN.c
+           1254C              D54C  BTRUN.iv
+           12552              D552  BTRUN.in
+           12578              D578  BTRUN.rec
+           125A4              D5A4  BTRUN.lp
+           125DC              D5DC  BTADJ
+           125FF              D5FF  BTADJ.in
+           12614              D614  BTADJ.r
 

@@ -2666,3 +2666,9 @@ section ov17 follows=ov16 vstart=0xD400          ; RH21: SMPCUT, SAMPLE's second
 %include "fx/ext10.asm"
 section ov18 follows=ov17 vstart=0xD400          ; RH26: the exit overlay (ENTER / ESC), sector 62
 %include "fx/ov18.asm"
+section pad63 follows=ov18 vstart=0xD400         ; RH27: sector 63, the LIBRARY tables' names (mkimg.py writes them)
+    times 0x400 db 0x5a
+section pad64 follows=pad63 vstart=0xD400        ; RH27: sector 64, the undo overlay (to come)
+    times 0x400 db 0x5a
+section ov19 follows=pad64 vstart=0xD400          ; RH27: EXT module 12, BAND TEST, sector 65
+%include "fx/ext11.asm"
