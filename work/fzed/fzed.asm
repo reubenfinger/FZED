@@ -250,68 +250,19 @@ keep:
     call CAPMX              ; PERF38M: capture mode off, then MXOFF
     call LVOFF
     mov al,0
-    call MRESTORE
-    call RABORT
-    cmp byte [PREADY],0
-    jz tail2
-    call L61DB
-    cmp byte [KEEPA],0      ; PERF40I: ENTER KEEPS ALL (set from Gills): loops, start / end and play mode stay as edited
-    jnz tail2
-    test byte [STSU],0x80   ; PERF40H: STRETCH on: its loops are kept (not put back from PERF's copy)
-    jnz tail
-    push si
-    lea di,[si+0x14]
-    mov si,BUF
-    mov cx,0x40
-    call MOVB
-    pop si
-    jmp tail
+    jmp short XGO
 done:
     call CAPMX              ; PERF38M: capture mode off, then MXOFF
     call EFREST
     call LVOFF
     mov al,1
-    call MRESTORE
-    call RABORT
-    call UNASSIGN
-    cmp byte [PREADY],0
-    jz tail2
-    call L61DB
-    mov al,1
-    call COPY
-    mov ax,[LSV]
-    mov [si+0x12],ax
-tail:
-    mov ax,[ORIG]
-    mov [si+0x10],ax
-    mov cx,4
-    xor bx,bx
-.r: mov ax,[bx+GSAVE]
-    mov [si+bx+8],ax
-    add bx,2
-    loop .r
-tail2:
-    call LFOOFF
-    cmp byte [PBFIX],0
-    jz .nf
-    mov ax,[PNEG2]
-    mov [0xdfe],ax
-    mov ax,[E00SV]
-    mov [0xe00],ax
-    mov byte [PBFIX],0
-    mov ax,[DFCSV]
-    mov [0xdfc],ax
-.nf:
-    push ds
-    pop es
-    mov byte [0x42c],0
-    call L62D5
-    push word 7
-    push word 0
-    push word 0x57
-    call L6004
-    add sp,6
-    ret
+XGO: call .o                ; RH26: the rest of leaving runs from the exit overlay (fx/ov18.asm, sector 62, for room)
+    jnc .x                  ; (not loaded, e.g. no FZED disk: OVCALL said so; FZED stays, nothing half put back)
+    jmp MAIN.lp
+.x: ret
+.o: push word XRUN
+    push word 0x403E
+    jmp OVCALL
 COPY:
     push si
     lea di,[si+0x14]
@@ -746,22 +697,6 @@ ASSIGN:
     mov [APB],bx
     mov byte [AFL],1
 .s: mov [bx+0x202],si
-.r: ret
-UNASSIGN:
-    cmp byte [AFL],0
-    jz .r
-    mov bx,[APB]
-    mov ax,[ASV]
-    mov [bx+0x202],ax
-    mov byte [AFL],0
-.r: ret
-RABORT:
-    mov al,[RST]
-    cmp al,1
-    jb .r
-    cmp al,3
-    ja .r
-    call ABORT
 .r: ret
 UPOLL:
     in al,0xd2
@@ -2729,3 +2664,5 @@ section ov16 follows=ov15 vstart=0xD400          ; RH14: WTCOM, the wavetables' 
 %include "fx/ext7.asm"
 section ov17 follows=ov16 vstart=0xD400          ; RH21: SMPCUT, SAMPLE's second half, sector 61
 %include "fx/ext10.asm"
+section ov18 follows=ov17 vstart=0xD400          ; RH26: the exit overlay (ENTER / ESC), sector 62
+%include "fx/ov18.asm"

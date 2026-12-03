@@ -87,28 +87,7 @@ FXCC:               ; CC94 ring freq, 95 ring shape, 112 mode, 113 bits, 114 DeF
     cmp byte [LVON],0
     jz .r0
     mov byte [LVDIRTY],1
-.r0: push ax
-    call FXMOF
-    mov bh,al
-    pop ax
-    cmp bh,6
-    jnz .rg
-    cmp bl,94               ; Karplus-Strong: CC94 note, CC95 feedback
-    jnz .k95
-    mov [FXRF],al
-    mov di,S_KN+8
-    call DEC3
-    mov bx,S_KN
-    jmp NMSGD
-.k95: mov [FXRSH],al
-    mov ah,100
-    mul ah
-    mov bl,127
-    div bl
-    mov di,S_KF+8
-    call DEC3
-    mov bx,S_KF
-    jmp NMSGD
+.r0:
 .rg: cmp bl,94
     jnz .c95
     mov [FXRF],al
@@ -368,35 +347,6 @@ FXPAR:              ; all render/live parameters from the CCs; LVLP = fast loop 
     mul cx
     mov [FXGOUT],ax
     call RINGPAR
-    mov bl,[FXRF]           ; Karplus-Strong period (CC94 = note at the original key) and feedback (CC95)
-    xor bh,bh
-    shl bx,1
-    mov ax,[bx+KSPT]
-    call L61DB
-    mov cl,[si+0xb1]
-    and cl,3
-    shr ax,cl
-    cmp ax,2
-    jae .kp
-    mov ax,2
-.kp: mov [KSP],ax
-    mov al,[FXRSH]          ; loop gain 32440 - 2*(127-v)^2: v 127 = 0.99, 100 = 0.95, 64 = 0.75, 0 = 0.01
-    mov ah,127
-    sub ah,al
-    mov al,ah
-    mul al
-    shl ax,1
-    mov dx,32440
-    sub dx,ax
-    mov [KSFB],dx
-    mov ax,32768            ; input gain 4*(1 - loop gain), at most 1 (resonant peaks up to +12 dB)
-    sub ax,dx
-    cmp ax,8192
-    jae .kx
-    shl ax,2
-    jmp .ki
-.kx: mov ax,32767
-.ki: mov [KSIN],ax
     call NXPAR
     call NXPAR2
     call SVPAR
@@ -977,23 +927,8 @@ LVCHK:              ; process (or, in bypass, restore) up to 128 words at LVSEGI
     jnc .go2
     mov [LVN],bx
     jmp .adv
-.go2: mov byte [LVKS],0
-    cmp byte [LVON],2
-    jnz .ks0
-    cmp byte [FXM],6        ; Karplus-Strong: chunk no longer than one period
-    jnz .ks0
-    mov cx,[KSP]
-    inc cx
-    cmp word [LVSL+2],0
-    jnz .ks1
-    cmp [LVSL],cx
-    jbe .ks0                ; segment shorter than a period: copy only
-.ks1: dec cx
-    cmp bx,cx
-    jbe .ks2
-    mov bx,cx
-.ks2: mov byte [LVKS],1
-.ks0: mov [LVN],bx
+.go2:
+.go3: mov [LVN],bx
     add ax,[LVSO]           ; clean source offset of this chunk
     adc dx,[LVSO+2]
     push ax
@@ -1006,12 +941,6 @@ LVCHK:              ; process (or, in bypass, restore) up to 128 words at LVSEGI
     pop ax
     cmp byte [LVON],2       ; bypass: write the clean words back unchanged
     jnz .wr
-    cmp byte [LVKS],0
-    jz .np
-    call LVKSCH
-    jmp .dd
-.np: cmp byte [FXM],6
-    jz .dd                  ; (Karplus-Strong segment too short: left unprocessed)
 .nt7: push ax                 ; decimator / linear crush hold: place in the block, held word (DCQ, fx5k.asm)
     push dx
     call DCQ
@@ -1085,99 +1014,6 @@ LVCHK:              ; process (or, in bypass, restore) up to 128 words at LVSEGI
 .r: push ds
     pop es
     ret
-LVKSCH:             ; Karplus-Strong on LVBUF: y = x + fb * (y[-P] + y[-P-1]) / 2, history read from the voice
-    mov ax,[LVPOS]          ; history start = pos - P - 1, wrapped inside the segment
-    mov dx,[LVPOS+2]
-    sub ax,[KSP]
-    sbb dx,0
-    sub ax,1
-    sbb dx,0
-    jnc .h1
-    add ax,[LVSL]
-    adc dx,[LVSL+2]
-.h1: mov bx,[LVSL]          ; words before the segment end
-    mov cx,[LVSL+2]
-    sub bx,ax
-    sbb cx,dx
-    mov si,[LVN]
-    inc si                  ; n + 1 history words
-    or cx,cx
-    jnz .one
-    cmp bx,si
-    jae .one
-    push si                 ; wraps: part 1 up to the end, part 2 from the start
-    push bx
-    add ax,[LVSD]
-    adc dx,[LVSD+2]
-    mov cx,bx
-    mov di,KSB
-    call LVRDX
-    pop bx
-    pop si
-    sub si,bx
-    shl bx,1
-    lea di,[bx+KSB]
-    mov ax,[LVSD]
-    mov dx,[LVSD+2]
-    mov cx,si
-    call LVRDX
-    jmp .cm
-.one: add ax,[LVSD]
-    adc dx,[LVSD+2]
-    mov cx,si
-    mov di,KSB
-    call LVRDX
-.cm: push es
-    push ds
-    pop es
-    mov si,LVBUF
-    mov bx,KSB
-    mov cx,[LVN]
-.l: mov ax,[bx]
-    sar ax,1
-    mov dx,[bx+2]
-    sar dx,1
-    add ax,dx
-    imul word [KSFB]
-    shl ax,1
-    rcl dx,1
-    push dx
-    mov ax,[si]
-    imul word [KSIN]
-    shl ax,1
-    rcl dx,1
-    mov ax,dx
-    pop dx
-    add dx,ax
-    jno .ok
-    mov dx,0x7fff
-    or ax,ax
-    jns .ok
-    mov dx,0x8000
-.ok: cmp word [FXW],16384
-    jz .st
-    push bx
-    mov ax,dx
-    mov bx,[si]
-    sub ax,bx
-    jo .of
-    imul word [FXW]
-.j: shl ax,1
-    rcl dx,1
-    shl ax,1
-    rcl dx,1
-    add dx,bx
-    pop bx
-.st: mov [si],dx
-    inc si
-    inc si
-    inc bx
-    inc bx
-    loop .l
-    pop es
-    ret
-.of: call MIXOV
-    jmp .j
 LVCPY:              ; making the clean copy, 128 words per main-loop pass (MIDI keeps flowing)
     mov ax,[LVLEN]
     mov dx,[LVLEN+2]
@@ -1404,22 +1240,7 @@ FXONE:              ; render voice si between start and end, in chunks of up to 
     mov [FXLAST],ax
     mov [FXRPI],ax
     mov [FXRPF],ax
-    mov [KSI],ax
     mov [FXTP],ax
-    cmp byte [EXTS],0       ; FZED41B: an EXT module is in D400h: leave it
-    jnz .ch
-    push es                 ; clear the Karplus-Strong history
-    push ds
-    pop es
-    push di
-    push cx
-    mov di,KSB
-    mov cx,1024
-    cld
-    rep stosw
-    pop cx
-    pop di
-    pop es
 .ch: mov ax,si              ; words left in this bank
     neg ax
     shr ax,1
@@ -1903,48 +1724,6 @@ FXLU:               ; Tube2: static curve, then the slew stage, clamp, mix
     jmp .j
 FXSMP:              ; ax = sample -> processed sample
     mov [FXD],ax
-    cmp byte [FXM],6        ; Karplus-Strong (render): 1024-word history ring
-    jnz .nk
-    imul word [KSIN]
-    shl ax,1
-    rcl dx,1
-    mov ax,dx
-    mov bx,[KSI]
-    mov si,bx
-    sub si,[KSP]
-    dec si
-    and si,1023
-    shl si,1
-    mov cx,[si+KSB]
-    sar cx,1
-    inc si
-    inc si
-    and si,2047
-    mov dx,[si+KSB]
-    sar dx,1
-    add ax,0                ; (x in ax)
-    push ax
-    mov ax,cx
-    add ax,dx
-    imul word [KSFB]
-    shl ax,1
-    rcl dx,1
-    pop ax
-    add dx,ax
-    jno .ko
-    mov dx,0x7fff
-    or ax,ax
-    jns .ko
-    mov dx,0x8000
-.ko: shl bx,1
-    mov [bx+KSB],dx
-    shr bx,1
-    inc bx
-    and bx,1023
-    mov [KSI],bx
-    mov ax,dx
-    jmp .mix
-.nk:
     cmp byte [FXM],3        ; linear crush with DeFreq hold
     jnz .np
     add ax,[CHALF]
@@ -2152,8 +1931,6 @@ S_FW: db 'RENDERING',0      ; (FZED41F: dots gone, for room)
 S_L1: db 'LIVE FX ON',0
 S_L0: db 'LIVE FX OFF',0
 S_LP: db 'LIVE: NO POCKEY',0
-S_KN: db 'KS NOTE 000',0
-S_KF: db 'KS FDBK 000%',0
 S_TP: db 'TUBE PAD 000%',0
 S_TA: db 'TUBE AMT 000%',0
 S_LC: db 'LIVE: COPYING',0  ; (FZED41F: dots gone, for room)
@@ -2167,5 +1944,4 @@ S_LV: db 'LIVE: NO VOICE',0
 S_FT: db '000.0S',0         ; (FZED41F: the render time alone, for room)
 %include "fxtab.inc"
 %include "ringtabk.inc"
-%include "kstab.inc"
 %include "sqtab.inc"

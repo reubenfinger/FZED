@@ -20,7 +20,7 @@ FXMOF:              ; al = internal FX mode for CC112 (keeps bx cx dx)
     xor ah,ah
     pop bx
     ret
-FXMT: db 1,5,14,9,10,3,11,12,13,4,7,6,8,2,0   ; PERF38H: 15 bands, 14 = XOVER FUZZ
+FXMT: db 1,5,14,9,10,3,11,12,13,4,7,8,8,2,0   ; PERF38H: 15 bands, 14 = XOVER FUZZ (RH26: band 11, Karplus-Strong, is FILTER)
 
 CRB:                ; crush bits for CC113 value al: 2 + 14 v^2 / 127^2 (most of the travel is 2-9 bits)
     xor ah,ah

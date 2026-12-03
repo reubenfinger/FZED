@@ -33,7 +33,7 @@ P.append(pattern('PT GALLOPFLT',7,24,4,1,110))
 P.append(pattern('PT RAMPPITCH',14,30,3,4,90))
 P.append(pattern('PT BROKEN',13,18,2,3,120))
 # FX (type step order: TAPEHACK, WAVEFOLDER, XOVER FUZZ, RECTIFIER, DECIMATOR, LINEAR CRUSH, BIT MANGLE, ECHO / COMB, POSITION,
-# RING MOD, TUBE2, KARPLUS-STRONG, FILTER, TAPEHACK > POCKEY2, POCKEY2)
+# RING MOD, TUBE2, FILTER (RH26: Karplus-Strong's band), FILTER, TAPEHACK > POCKEY2, POCKEY2)
 def fx(name,t,**kv):
     v={112:(t*128+64)//15};v.update({int(k[1:]):x for k,x in kv.items()});return name,v,{}
 P.append(fx('FX TAPE SOFT',0,c115=26,c116=110,c117=100,c114=0))
@@ -41,7 +41,6 @@ P.append(fx('FX TAPEDRIVE',0,c115=64,c116=90,c117=127,c114=0))
 P.append(fx('FX FOLD',1,c115=50,c116=100,c117=127,c114=0))
 P.append(fx('FX TUBE',10,c115=60,c116=80,c117=127,c114=0))
 P.append(fx('FX RING LOW',9,c94=20,c95=0,c117=100,c114=0))
-P.append(fx('FX KS PLUCK',11,c94=60,c95=100,c117=127,c114=0))
 # LFO 1
 def lfo(name,wave,rate,pitch,amp,flt,res=0):
     return name,{50:wave,73:rate,53:pitch,54:amp,55:flt,56:res},{}

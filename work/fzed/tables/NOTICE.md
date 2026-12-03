@@ -35,6 +35,6 @@ in wavedit-online and carries no licence, so it is not included (FZED's ADDITIVE
 | 18 SOHLER 97 | 18-SOHLER97.WAV | samples/SOHLER97.WAV | picked by ear from the 705 (RH23) |
 | 19 PISTON HONDA | 19-PISTON_H.WAV | samples/PISTON_H.WAV | picked by ear from the 705 (RH23) |
 
-On the disk (RH24): table t (1-19) is at sectors 64 + 32 (t - 1) onwards (to sector 671), two cycles to a sector
+On the disk (RH24; RH26 from sector 80): table t (1-19) is at sectors 80 + 32 (t - 1) onwards (to sector 687), two cycles to a sector
 (cycle 2k in the first 512 bytes, 2k + 1 in the second, the samples little-endian). Sector 63 holds the 19 names, 17 bytes
-each (0-ended), then 5Ah. Sectors 672-1279 are free.
+each (0-ended), then 5Ah. Sectors 64-79 and 688-1279 are free.

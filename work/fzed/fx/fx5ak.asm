@@ -44,7 +44,7 @@ FMNAME:             ; PERF38I, FXCC CC112: al = FXMOF value -> 'FX name' padded 
     mov bx,FMBUF
     jmp NMSGD
 .r: ret
-S_FMN: db 'POCKEY2',0,'TAPEHACK',0,'TAPE>POCKEY',0,'LINEAR CRUSH',0,'RING MOD',0,'WAVEFOLDER',0,'KARPLUS-STRG',0
+S_FMN: db 'POCKEY2',0,'TAPEHACK',0,'TAPE>POCKEY',0,'LINEAR CRUSH',0,'RING MOD',0,'WAVEFOLDER',0,0
        db 'TUBE2',0,'FILTER',0,'RECTIFIER',0,'DECIMATOR',0,'BIT MANGLE',0,'ECHO / COMB',0,'POSITION',0,'XOVER FUZZ',0
 
 ECHOF:              ; PERF38I, main loop after DISPATCH: al = value. CC echo in decimal 'C=ccc vvv' ('P=ppp vvv' for CC11,

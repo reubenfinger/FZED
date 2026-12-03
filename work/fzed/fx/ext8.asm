@@ -1,6 +1,6 @@
 ; ---------- EXT module 6 (RH20 as module 8; RH24: 6): LIBRARY, disk sector 57 (signature 4039h). FZED 19 = 48-55.
 ; Loads a wavetable from the FZED disk itself (CC0 tables from wavedit-online, outputs/FZED/tables/NOTICE.md): each is
-; 64 single cycles of 256 16-bit samples, RH24: two cycles to a disk sector from sector 64 (table t: 64 + 32 t; cycle
+; 64 single cycles of 256 16-bit samples, RH24: two cycles to a disk sector from sector 80 (RH26; table t: 80 + 32 t; cycle
 ; 2k + 1 in the sector's second half).
 ;   CC113 TABLE:  19 tables (value x 19 / 128), named on line 3 as Render loads them (RH24: the names are in sector 63,
 ;                 17 bytes each; a private build.sh LUCIFER= build puts LUCIFER in the 19th place)
@@ -24,7 +24,7 @@
     jmp near LBRUN          ; +23h
 LBOLD equ 0xBFF0            ; RH22: the edit voice's mode before WVSH (in THT, past the loader: room)
 
-LBSEC equ 64                ; first table sector
+LBSEC equ 80                ; first table sector (RH26; 64 before: 64-79 free for modules / overlays)
 LBNT equ 19                 ; RH23: tables (RH24: their names in sector 63)
 LBNS equ 63                 ; RH24: the names' sector
 LBLT: dw 10,20,41,82,164,327,655,1309     ; as WTCOM's WCLT ([band - rate + 3])

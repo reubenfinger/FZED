@@ -18,7 +18,7 @@ def check(c_, msg):
     print(('PASS ' if c_ else 'FAIL ') + msg); ok = ok and c_
 def s16(v): return v - 65536 if v & 0x8000 else v
 def table(t):
-    d = img[(64 + 32 * t) * 1024:]          # RH24: two cycles a sector
+    d = img[(80 + 32 * t) * 1024:]          # RH24: two cycles a sector (RH26: from sector 80)
     return [[s16(d[(k * 512) + 2 * n] | d[(k * 512) + 2 * n + 1] << 8) for n in range(256)] for k in range(64)]
 def cyc(s, L):
     out = []
@@ -84,8 +84,8 @@ for t, fcc, lcc, rate, name in ((0, 10, 10, 0, 'LIB1, 8 frames, 82 words (squeez
     check(not bad and all(abs(a - b) <= 1 for a, b in zip(gg, gd)), '%s: %d frames x %d words as the model, guard words (%d off: %s)' % (name, len(fr), L, len(bad), bad[:3]))
     check(NAMES[t] in ' '.join(L2) and 'TABLE READY' in L2[-3:], '%s: its name, then TABLE READY (%r)' % (name, L2[-3:]))
     secs = [a[0] for f, a in c.api if f == 0xbf and a[0] >= 64]
-    step = 1 if band >= 4 else 1 << (3 - band)   # RH24: cycle f in sector 64 + 32 t + f / 2
-    check(secs[:3] == [64 + 32 * t + f // 2 for f in (0, step, 2 * step)] and 63 in [a[0] for f, a in c.api if f == 0xbf], '%s: reads the names, then its own sectors (%s ...)' % (name, secs[:3]))
+    step = 1 if band >= 4 else 1 << (3 - band)   # RH24: cycle f in sector 80 + 32 t + f / 2 (RH26)
+    check(secs[:3] == [80 + 32 * t + f // 2 for f in (0, step, 2 * step)] and 63 in [a[0] for f, a in c.api if f == 0xbf], '%s: reads the names, then its own sectors (%s ...)' % (name, secs[:3]))
     check(c.m[0xD0FD] == 0 and c.m[0xD0FF] == 0 and c.m[0xD2E0] == (0xA5 if band >= 4 else 0) or True, '(curve / ring tables to be built again)')
 # TOO BIG: MEMORY for a table that can't fit
 g, c, EV, L2, wst = run_case(0, 127, 127, 0)

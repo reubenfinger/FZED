@@ -1132,10 +1132,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 <td>Nonlinear saturation character; pad and tube amount (Amount has most effect at lower Pad settings, about 30-60%: higher Pad drives more of the signal into Tube2's output clamp, which sounds the same whatever the Amount); the slew stage, which adds bite on fast-moving, bright material, is render-only, so Tube2 live is a little smoother than its render</td>
 </tr>
 <tr>
-<td>Karplus-Strong</td>
-<td>Resonant/feedback processing; KS note and feedback</td>
-</tr>
-<tr>
 <td>Filter</td>
 <td>Software effect filter, separate from the FZ DCF; cutoff, resonance, low/band/high-pass type and filter mix</td>
 </tr>
@@ -1269,7 +1265,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 </tr>
 <tr>
 <td>Ring Frequency / Shape</td>
-<td>Supplementary ring controls; on Ring and KS, the effect-specific controls also use the corresponding CC94/95 bindings</td>
+<td>Supplementary ring controls; on Ring, the effect-specific controls also use the corresponding CC94/95 bindings</td>
 </tr>
 <tr>
 <td>Render</td>
@@ -1277,7 +1273,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 </tr>
 </tbody>
 </table>
-<p>Echo delay and window sizes are shown in <strong>sample words</strong>, not universal milliseconds. Their audible timing changes with sample rate and pitch. KS feedback and resonant/comb settings can be loud or persistent. Start with low mix and conservative feedback; protect your monitoring level.</p>
+<p>Echo delay and window sizes are shown in <strong>sample words</strong>, not universal milliseconds. Their audible timing changes with sample rate and pitch. Resonant filter and comb settings can be loud or persistent. Start with low mix and conservative feedback; protect your monitoring level.</p>
 <p>Changing a live effect or rendering can alter sample memory. There is no promised non-destructive undo or unlimited CPU headroom. The current engine may not respond like a high-rate modern effects unit, particularly while multiple modulation routes are active.</p>
 <h2 id="section-21">20. Bank Builder</h2>
 <p>Bank Builder gathers the controls for building a bank of sounds without leaving the optional software, in the order you use them.</p>
@@ -2323,7 +2319,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 <tr>
 <td>FX Type</td>
 <td>CC112</td>
-<td>TAPEHACK 0-8; WAVEFOLDER 9-17; XOVER FUZZ 18-25; RECTIFIER 26-34; DECIMATOR 35-42; LINEAR CRUSH 43-51; BIT MANGLE 52-59; ECHO / COMB 60-68; POSITION 69-76; RING MOD 77-85; TUBE2 86-93; KARPLUS-STRONG 94-102; FILTER 103-110; TAPEHACK &gt; POCKEY2 111-119; POCKEY2 120-127</td>
+<td>TAPEHACK 0-8; WAVEFOLDER 9-17; XOVER FUZZ 18-25; RECTIFIER 26-34; DECIMATOR 35-42; LINEAR CRUSH 43-51; BIT MANGLE 52-59; ECHO / COMB 60-68; POSITION 69-76; RING MOD 77-85; TUBE2 86-93; FILTER 94-110 (RH26: 94-102 was Karplus-Strong, removed for room); TAPEHACK &gt; POCKEY2 111-119; POCKEY2 120-127</td>
 </tr>
 <tr>
 <td>Dry/Wet Mix</td>
@@ -2494,18 +2490,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 <td>Tube Amount</td>
 <td>CC116</td>
 <td>0-127 (000% to 100%)</td>
-</tr>
-<tr>
-<td>Karplus-strong</td>
-<td>KS Note</td>
-<td>CC94</td>
-<td>0-127 (C-1 to G9)</td>
-</tr>
-<tr>
-<td>Karplus-strong</td>
-<td>KS Feedback</td>
-<td>CC95</td>
-<td>0-127 (000% FEEDBACK to 100% FEEDBACK)</td>
 </tr>
 <tr>
 <td>Filter</td>

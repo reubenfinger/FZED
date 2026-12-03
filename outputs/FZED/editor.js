@@ -72,7 +72,7 @@ function cancelQueue(){queue=[];if(timer!==null)clearTimeout(timer);timer=null;}
 // ---- Expected FZ screen: what FZED shows for the messages the editor sends or receives (16 x 8 characters),
 // worked out from the messages, not read back from the FZ (see fzEcho for the line layout).
 const fzLines=['FZED','','','','','','',''],fzSt={psel:0,mux:null,rate:0,len:4,gain:0,trig:64,state:'IDLE ',fx:1,live:false,cap:null};
-const fzFxNames=['TAPEHACK','WAVEFOLDER','XOVER FUZZ','RECTIFIER','DECIMATOR','LINEAR CRUSH','BIT MANGLE','ECHO / COMB','POSITION','RING MOD','TUBE2','KARPLUS-STRG','FILTER','TAPE>POCKEY','POCKEY2'];
+const fzFxNames=['TAPEHACK','WAVEFOLDER','XOVER FUZZ','RECTIFIER','DECIMATOR','LINEAR CRUSH','BIT MANGLE','ECHO / COMB','POSITION','RING MOD','TUBE2','FILTER','FILTER','TAPE>POCKEY','POCKEY2'];
 const d3=n=>String(Math.max(0,Math.min(999,n))).padStart(3,'0');
 function fzLine(i,text){fzLines[i]=String(text).slice(0,16);}
 function fzRecord(){
@@ -82,7 +82,7 @@ function fzRecord(){
 }
 // FZ SCREEN: what FZED draws, as its emulator shows. Line 3 is FZED's message line, line 4 its C=ccc vvv / P=ppp vvv echo
 // (FZED leaves the echo out when a control's message is a paced one: FX values, capture and chord settings). Lines 5-6: record.
-const fzFxMode=[1,5,14,9,10,3,11,12,13,4,7,6,8,2,0],fzFxBy=['POCKEY2','TAPEHACK','TAPE>POCKEY','LINEAR CRUSH','RING MOD','WAVEFOLDER','KARPLUS-STRG','TUBE2','FILTER','RECTIFIER','DECIMATOR','BIT MANGLE','ECHO / COMB','POSITION','XOVER FUZZ'];
+const fzFxMode=[1,5,14,9,10,3,11,12,13,4,7,8,8,2,0],fzFxBy=['POCKEY2','TAPEHACK','TAPE>POCKEY','LINEAR CRUSH','RING MOD','WAVEFOLDER','KARPLUS-STRG','TUBE2','FILTER','RECTIFIER','DECIMATOR','BIT MANGLE','ECHO / COMB','POSITION','XOVER FUZZ'];
 const fzRingT=[3,3,4,4,4,5,5,5,6,6,7,7,8,8,9,10,10,11,12,13,14,15,16,17,18,20,21,23,25,27,29,31,33,36,38,41,44,48,51,55,59,64,69,74,79,85,92,99,106,114,123,132,142,153,165,177,190,205,220,237,255,274,295,317,341,367,395,425,457,492,529,569,612,658,708,762,819,881,948,1020,1097,1180,1269,1365,1469,1580,1699,1828,1966,2115,2275,2447,2633,2832,3046,3277,3525,3792,4079,4387,4719,5077,5461,5874,6319,6797,7312,7865,8460,9101,9789,10530,11328,12185,13107,14099,15166,16314,17549,18878,20306,21843,23497,25275,27188,29246,31460,33841];
 const fzCapMs=[10,20,30,50,75,100,150,200,300,500,750,1000,1500,2000,3000,4000],fzHold='x1x2x4x82s4s8sRC',fzSync='FSEQH124',fzChord='ORIGOCTS5+8 MAJ MIN MAJ7MIN75-8-WIDE',fzVel='SAMRNDFALRIS';
 const fzStag=[0,1,2,3,4,6,8,10,15,20,25,30,40,60,90,120],fzFade=[0,1,2,4,8,16,24,32];

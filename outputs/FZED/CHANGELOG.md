@@ -1,5 +1,14 @@
 # FZED Menu Revision
 
+## Room For What's Next (next, RH26, trial)
+
+- FZED: **Karplus-Strong is removed** (it never gave the physical-modelling sound hoped for; a rendering EXT module could do that better later). CC112's band 94-102 is FILTER now, so the band numbering doesn't move and old settings that chose Karplus-Strong get the filter. Its preset (FX KS PLUCK) is gone from the editor's bank.
+- FZED: **ENTER / ESC run from a disk overlay** (sector 62): what they put back runs once a session, so it no longer sits in memory. If the overlay can't be read (another disk in the drive), FZED stays and says TOOLS NOT LOADED, with nothing half put back; ENTER / ESC again once the FZED disk is back.
+- FZED: the LIBRARY tables start at sector 80 (64 before), keeping sectors 64-79 free for modules and overlays (time stretch). EXT module 11 is the exit overlay's sector: BAD MODULE.
+- Room: about 1.2 KB of FZED's resident code free again (the high area about 1,000 bytes, the low about 190), for LFO 3, more matrix destinations and per-note matrix at note start.
+- Gills Core 146: CC112's band 94-102 named FILTER; KS NOTE / KS FEEDBACK gone.
+- Emulator: `esc26.py` (ESC through the overlay, and with it missing).
+
 ## Unison Follows The Table (next, RH25, trial)
 
 - FZED: **a table made while unison is on keeps the stack in tune.** A wavetable (WAVETABLE, WAVETABLE 2, ADDITIVE, LIBRARY) sets the voice's original key and key range to the table's, but unison's bank areas kept the old voice's, so every layer was transposed by the difference and SUB / 5TH / OCT layers were pushed out of range or lost. Now the areas follow the table: the same intervals, on the table's keys. DUAL's picked voice keeps its own area.

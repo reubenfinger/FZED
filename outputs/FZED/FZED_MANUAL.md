@@ -510,7 +510,6 @@ Delete Unused and Normalise are separate FX-page commands, not parameters of the
 | Position | Reorder sample windows; reverse, stutter or scramble, plus window size |
 | Ring Mod | Multiply by a modulation waveform; ring frequency and sine/square shape |
 | Tube2 | Nonlinear saturation character; pad and tube amount (Amount has most effect at lower Pad settings, about 30-60%: higher Pad drives more of the signal into Tube2's output clamp, which sounds the same whatever the Amount); the slew stage, which adds bite on fast-moving, bright material, is render-only, so Tube2 live is a little smoother than its render |
-| Karplus-Strong | Resonant/feedback processing; KS note and feedback |
 | Filter | Software effect filter, separate from the FZ DCF; cutoff, resonance, low/band/high-pass type and filter mix |
 | TapeHack > Pockey2 | Combined processing chain; render-only live setting |
 | Pockey2 | Resolution/frequency-reduction character; render-only live setting; two effect controls unused |
@@ -572,10 +571,10 @@ Send FZED 20-23 as CC10 = 88, CC11 = 20 (or 21, 22, 23), then CC10 = 89, CC11 = 
 | Tape Input / Output | Drive and output gains for applicable algorithms; extreme drive can clip strongly |
 | Dry/Wet Mix | Balance/control for the effect result, with algorithm-specific behaviour |
 | Live FX | Enable incremental processing where supported; may not work above 9 kHz, although short samples may work; unavailable for render-only modes |
-| Ring Frequency / Shape | Supplementary ring controls; on Ring and KS, the effect-specific controls also use the corresponding CC94/95 bindings |
+| Ring Frequency / Shape | Supplementary ring controls; on Ring, the effect-specific controls also use the corresponding CC94/95 bindings |
 | Render | More reliable than Live FX, but destructively processes the sample; save an untouched copy first |
 
-Echo delay and window sizes are shown in **sample words**, not universal milliseconds. Their audible timing changes with sample rate and pitch. KS feedback and resonant/comb settings can be loud or persistent. Start with low mix and conservative feedback; protect your monitoring level.
+Echo delay and window sizes are shown in **sample words**, not universal milliseconds. Their audible timing changes with sample rate and pitch. Resonant filter and comb settings can be loud or persistent. Start with low mix and conservative feedback; protect your monitoring level.
 
 Changing a live effect or rendering can alter sample memory. There is no promised non-destructive undo or unlimited CPU headroom. The current engine may not respond like a high-rate modern effects unit, particularly while multiple modulation routes are active.
 
@@ -894,7 +893,7 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 
 | Control | Message | Values |
 | --- | --- | --- |
-| FX Type | CC112 | TAPEHACK 0-8; WAVEFOLDER 9-17; XOVER FUZZ 18-25; RECTIFIER 26-34; DECIMATOR 35-42; LINEAR CRUSH 43-51; BIT MANGLE 52-59; ECHO / COMB 60-68; POSITION 69-76; RING MOD 77-85; TUBE2 86-93; KARPLUS-STRONG 94-102; FILTER 103-110; TAPEHACK > POCKEY2 111-119; POCKEY2 120-127 |
+| FX Type | CC112 | TAPEHACK 0-8; WAVEFOLDER 9-17; XOVER FUZZ 18-25; RECTIFIER 26-34; DECIMATOR 35-42; LINEAR CRUSH 43-51; BIT MANGLE 52-59; ECHO / COMB 60-68; POSITION 69-76; RING MOD 77-85; TUBE2 86-93; FILTER 94-110 (RH26: 94-102 was Karplus-Strong, removed for room); TAPEHACK > POCKEY2 111-119; POCKEY2 120-127 |
 | Dry/Wet Mix | CC117 | 0-127 (WET 000% to WET 100%) |
 | Live FX | CC119 | LIVE OFF 0-63; LIVE ON 64-127 |
 | Render | CC118 | REARM 0-63; INACTIVE 64-119; RENDER 120-127 |
@@ -927,8 +926,6 @@ Effect parameters, by effect (in FX Type order):
 | Ring Mod | Ring Shape | CC95 | SINE 0-63; SQUARE 64-127 |
 | Tube2 | Tube Pad | CC115 | 0-127 (000% to 100%; 127 = no pad) |
 | Tube2 | Tube Amount | CC116 | 0-127 (000% to 100%) |
-| Karplus-strong | KS Note | CC94 | 0-127 (C-1 to G9) |
-| Karplus-strong | KS Feedback | CC95 | 0-127 (000% FEEDBACK to 100% FEEDBACK) |
 | Filter | Filter Type | CC94 | LOW-PASS 0-42; BAND-PASS 43-85; HIGH-PASS 86-127 |
 | Filter | Cutoff | CC115 | 0-127 (CUTOFF 000 to CUTOFF 127) |
 | Filter | Resonance | CC116 | 0-127 (RESONANCE 000 to RESONANCE 127) |
