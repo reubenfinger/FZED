@@ -206,7 +206,7 @@ The copies follow the edit voice: FZED copies the edit voice's settings into the
 
 **Glide in MONO.** Glide moves the FZ's pitch bend, which the FZ passes on to its generators one at a time, so with 8 layers on one note you can hear them slide one after another. UNISON 4, a faster glide or some Detune makes it less obvious.
 
-**Off** removes the areas, empties the copies and goes back to voice mode on the edit voice. The edit voice and a dual voice are left as they were. Unison is refused in a bank of your own (UNISON:BANK ON) and while recording; this channel's own area in the FZED bank, if it has one, is replaced. With fewer empty voices than layers, fewer layers are made. Save the copies as voices only if you want them; Unison Off empties them.
+**Off** removes the areas, empties the copies and goes back to voice mode on the edit voice. The edit voice and a dual voice are left as they were. Unison is refused in a bank of your own (UNISON:BANK ON) and while armed or recording (silently; a kept take does not count, RH27a); this channel's own area in the FZED bank, if it has one, is replaced. With fewer empty voices than layers, fewer layers are made. Save the copies as voices only if you want them; Unison Off empties them.
 
 ## 11. Controllers
 
@@ -672,7 +672,7 @@ Use the FZ's Enter/ESC workflow to accept and leave the FZED optional software a
 | FX/wave/loop changes refused | Many are intentionally blocked during capture |
 | Live FX ineffective above 9 kHz | Try a shorter sample or a lower rate; short high-rate samples may work. Render is more reliable, but destructive: use a saved copy |
 | A second take plays silent or very quiet | Fixed in RH1: a new recording now resets the voice's loops to the new take. On older builds, use a new voice for each take after Stretch or CHOP |
-| Unison does nothing | Unison needs an edit voice with sound, empty voices for its copies, no bank of your own (BANK ON) and no recording; a pot within one band (for example 40 to 50) changes nothing |
+| Unison does nothing | Unison needs an edit voice with sound, empty voices for its copies, no bank of your own (BANK ON) and not armed or recording (before RH27a it also did nothing after any take was kept: update); a pot within one band (for example 40 to 50) changes nothing |
 | Need to recover a valuable sample | Reload a backup; processing and recording do not provide guaranteed undo |
 
 Do not treat successful menu or MIDI tests as proof of an audible hardware result. For a new sound path, use one change at a time, a known-good sounding voice, and a verified clean exit. Keep a known-working FZED optional-software disk and backups of your samples available as a fallback.

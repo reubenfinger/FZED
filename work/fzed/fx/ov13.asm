@@ -51,17 +51,18 @@ UNBLD:
     jz .ct
     mov cl,20
 .ct: mov [UNCT],cl
+    mov bx,S_UBK
     cmp byte [BKON],0
-    jnz .bk
-    cmp byte [RST],0
-    jnz .r
+    jnz .nm
+    mov al,[RST]            ; RH28: refused only while armed / recording (1-3), as everywhere else: 4 (a take kept),
+    dec al                  ; 5 and 6 are not busy (RH7-RH27 refused any of them, silently: no Unison after recording)
+    cmp al,3                ; (still silent while recording: no room left in this sector for a message)
+    jb .r
     call L61DB
+    mov bx,S_VE
     cmp word [si+0x10],0
     jnz .ve
-    mov bx,S_VE
-    jmp NMSG
-.bk: mov bx,S_UBK
-    jmp NMSG
+.nm: jmp NMSG
 .ve: mov [UNE],si
     call PBFIND
     jnc .pb

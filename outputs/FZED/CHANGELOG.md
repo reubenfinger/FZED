@@ -1,5 +1,10 @@
 # FZED Menu Revision
 
+## Unison After Recording (next, RH27a, trial)
+
+- FZED: **fix: Unison (DUAL included) did nothing after you had recorded.** It was refused whenever FZED's record state was not idle, and after a take is kept that state stays at DONE, so once you had sampled anything every Unison setting was ignored, with no message (RH7-RH27). It is now refused only while armed or recording, as everything else is. This also stopped BAND TEST's DUAL.
+- Emulator: `band27.py BUILD 4` (a take kept: DUAL builds) and `band27.py BUILD 2` (recording: refused).
+
 ## Band Test (next, RH27, trial)
 
 - FZED: **EXT module 12, BAND TEST**: one render makes an inverted copy of the edit voice, picks it and sets Unison to DUAL, so the voice and its inverted copy play together and cancel; moving the edit voice's cutoff lets the band between the two cutoffs through, a band-pass from the FZ's own filters, live and with no CPU. A trial, to hear whether a full BAND mode (centre and width controls) is worth building.
