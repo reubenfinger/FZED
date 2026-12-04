@@ -259,7 +259,12 @@ done:
 XGO: call .o                ; RH26: the rest of leaving runs from the exit overlay (fx/ov18.asm, sector 62, for room)
     jnc .x                  ; (not loaded, e.g. no FZED disk: OVCALL said so; FZED stays, nothing half put back)
     jmp MAIN.lp
-.x: ret
+.x: cmp word [UVS],0        ; RH28: then the UNDO copy goes (after the voice is put back: deleting it can move memory)
+    jz .y
+    push word UDROP
+    push word 0x4040
+    jmp OVCALL
+.y: ret
 .o: push word XRUN
     push word 0x403E
     jmp OVCALL
@@ -2615,11 +2620,13 @@ LVEND:
 %endif
     times 0x800-($-$$) db 0x5a
 section xt follows=lv vstart=0xDC00
-%include "fx/svfi.asm"
 %include "fx/matrix2i.asm"
 %include "fx/portai.asm"
 %include "fx/fx2h.asm"
 %include "fx/fx3i.asm"
+%include "fx/lfo3.asm"                          ; RH29: LFO 3
+%include "fx/echofb.asm"                        ; RH30: echo / comb feedback
+%include "fx/svft.inc"                          ; RH28b: the filter overlay's cutoff table (fx/ov21.asm)
 %include "fx/fx5xi.asm"
 %include "fx/capr3u.asm"
 %include "fx/dis3.asm"
@@ -2668,7 +2675,11 @@ section ov18 follows=ov17 vstart=0xD400          ; RH26: the exit overlay (ENTER
 %include "fx/ov18.asm"
 section pad63 follows=ov18 vstart=0xD400         ; RH27: sector 63, the LIBRARY tables' names (mkimg.py writes them)
     times 0x400 db 0x5a
-section pad64 follows=pad63 vstart=0xD400        ; RH27: sector 64, the undo overlay (to come)
-    times 0x400 db 0x5a
-section ov19 follows=pad64 vstart=0xD400          ; RH27: EXT module 12, BAND TEST, sector 65
+section ov20 follows=pad63 vstart=0xD400         ; RH28: sector 64, the undo overlay (A/B)
+%include "fx/ov20.asm"
+section ov19 follows=ov20 vstart=0xD400          ; RH27: EXT module 12, BAND TEST, sector 65
 %include "fx/ext11.asm"
+section pad66 follows=ov19 vstart=0xD400         ; RH28b: sectors 66-68, EXT modules 13-15 (none yet)
+    times 0xC00 db 0x5a
+section ov21 follows=pad66 vstart=0xD400         ; RH28b: sector 69, the filter (render only)
+%include "fx/ov21.asm"

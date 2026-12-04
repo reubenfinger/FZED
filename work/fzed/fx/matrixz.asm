@@ -223,7 +223,6 @@ MXCAP:              ; user sent a CC that is a slow matrix destination: it becom
     cmp byte [MXQ],0
     jnz .r
     mov dl,[cs:LASTCC]
-    call SVUNMAP
     xor bx,bx
 .f: cmp dl,[cs:bx+SLOWCC]
     jz .h
@@ -725,7 +724,10 @@ MXREC:              ; bx = record
     jz .sn
     or dl,dl
     jz .sn
-    cmp al,4
+    cmp al,14               ; RH29: LFO 3 is a source here: it runs
+    jb .l4
+    mov byte [MXL3N],1
+.l4: cmp al,4
     jz .lf
     cmp al,5
     jnz .nl
@@ -848,7 +850,6 @@ MXREC:              ; bx = record
 .wf: mov [bx+MXL-8],al
     mov bx,[MXD0]
     mov bl,[cs:bx+SLOWCC-8]
-    call SVMAPCC
     mov [cs:LASTCC],bl
     call MXAPPLY
 .snx: inc word [MXD0]
@@ -919,7 +920,6 @@ MXOFF:              ; leaving: matrix offsets off, slow destinations back to the
     push ax
     mov bx,[MXD0]
     mov bl,[cs:bx+SLOWCC-8]
-    call SVMAPCC
     mov [cs:LASTCC],bl
     pop ax
     call MXAPPLY

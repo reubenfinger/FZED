@@ -109,7 +109,6 @@ MINIT:              ; startup: record 0 = the FZ's edit voice, voice mode
 ; (from fx/matrixz.asm)
 MXINIT:             ; startup
     call PINIT
-    call SVINIT
     mov al,[0xbe0]          ; follow the FZ's own event queues from now on
     mov [IQP],al
     mov al,[0xde8]
@@ -156,10 +155,6 @@ PINIT:
     loop .c
     mov al,64
     jmp PSETT
-; (from fx/svfi.asm)
-SVINIT:
-    call SVRESET
-    jmp SVCLR
 ; (from fx/fxkz.asm)
 FXINIT:
     mov byte [FXMODE],5      ; TapeHack (PERF38C order)

@@ -380,6 +380,19 @@ UNCH: db 0                  ; its MIDI channel (its areas in the bank)
 UNSV: dw 0                  ; DUAL: layer 2's own voice (not a copy: not synced), else 0
 UNBK: dw 0                  ; its bank
 UNE: dw 0                   ; the edit voice the stack was made from (kept here: the overlay is reloaded from disk)
+UVS: dw 0                   ; RH28 undo (fx/ov20.asm, sector 64): the UNDO copy's voice, 0 none
+USRC: dw 0                  ; the voice it was taken from
+UOFF: dd 0                  ; the range's first word, from the start of that voice's memory area (voice +0)
+UAB: db 0                   ; 0 the edit voice plays the render, 1 what it was before
+UWRN: db 0                  ; 1 = NO UNDO: MEMORY said: the next Render / Normalise goes ahead without one
+UARM: db 0                  ; FZED 38 A/B pressed (>= 120): again only after < 64
+UPRO: push word UPREP       ; RH28: the undo copy before Render (CF=1: don't render)
+    push word 0x4040
+    jmp OVCALL
+UPCH: jc .n                 ; RH28: after UPREPN, on to the routine and overlay left on the stack (Normalise), or not
+    jmp OVCALL
+.n: add sp,4
+    ret
 UNSYNC:             ; RH7, main loop (after GLSTEP): each copy layer = the edit voice again but for its name, whose
     cmp byte [UNN],2        ; last word holds its detune (fine steps: the unison overlay works them out), added to its
     jb .r                   ; pitch (semitones x 256 + fine)
@@ -536,7 +549,7 @@ LFOALL:             ; LFO 2 for every voice record that has a destination (bank 
     pop ax
     mov [CURCH],al
     pop word [CURV]
-    ret
+    jmp LFO3RUN             ; RH29: then LFO 3 (fx/lfo3.asm)
 S_BE: db 'BANK 0 EMPTY',0
 S_NARM: db 'NOT ARMED',0     ; PERF40N: (moved from the low code for room)
 S_NEVF: db 'NO EMPTY VOICE',0

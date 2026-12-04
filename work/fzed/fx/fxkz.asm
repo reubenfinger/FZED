@@ -215,7 +215,18 @@ DEC3:               ; al (0-255) -> three digits at [di]
     inc di
     jmp DEC2
 FXRUN:
-    cmp byte [LVON],2       ; FZED41D: live FX on: Render keeps what they give, one even sweep (fx3i.asm)
+    cmp byte [EXTS],1       ; RH28: first the undo copy (fx/ov20.asm; EXT tools, modules 2 up, make none: EQ does)
+    ja .nu
+    mov al,[LVON]
+    push ax
+    call UPRO
+    pop ax
+    jnc .u2
+    ret
+.u2: cmp al,2               ; live FX were on: UPREP put the clean words back (the copy is what you had before them);
+    jnz .nu                 ; Render runs them again and keeps what they give
+    jmp FXREN2
+.nu: cmp byte [LVON],2       ; FZED41D: live FX on: Render keeps what they give, one even sweep (fx3i.asm)
     jz FXREN2.on
     call LVOFF              ; render works on the original sample
     mov bx,S_FW
@@ -349,7 +360,6 @@ FXPAR:              ; all render/live parameters from the CCs; LVLP = fast loop 
     call RINGPAR
     call NXPAR
     call NXPAR2
-    call SVPAR
     mov bl,[FXM]
     xor bh,bh
     shl bx,1
@@ -358,9 +368,9 @@ FXPAR:              ; all render/live parameters from the CCs; LVLP = fast loop 
     jz .w
     mov ax,[bx+LPM]
 .w: mov [LVLP],ax
-    ret
-LPW: dw 0,FXLT,FXLT,FXLKW,FXLR,FXLT,1,FXLV7,SVLV,FXLXW,FXLDW,FXLBW,FXLEW,FXLQW
-LPM: dw 0,FXLTM,FXLTM,FXLKM,FXLRM,FXLTM,1,FXLV7M,SVLV,FXLX,FXLD,FXLB,FXLE,FXLQ
+    jmp ECFBPAR             ; RH30: the feedback echo's own loop (fx/echofb.asm)
+LPW: dw 0,FXLT,FXLT,FXLKW,FXLR,FXLT,1,FXLV7,0,FXLXW,FXLDW,FXLBW,FXLEW,FXLQW
+LPM: dw 0,FXLTM,FXLTM,FXLKM,FXLRM,FXLTM,1,FXLV7M,0,FXLX,FXLD,FXLB,FXLE,FXLQ
 RINGPAR:            ; carrier step (16.16 per sample) from CC94 and the voice rate, locked to the active loop; RTAB shape
     call L61DB
     mov bl,[FXRF]
@@ -868,9 +878,7 @@ LVRUN:              ; main loop: copy step, or re-render 128 words: chunks chase
     mov [LVPOS],ax
     mov ax,[LVCPOS+2]
     mov [LVPOS+2],ax
-    mov byte [SVSTR],1      ; filter state: chase stream
     call LVCHK
-    mov byte [SVSTR],0
     mov al,[LVSEGI]
     mov [LVCSG],al
     mov ax,[LVPOS]
@@ -881,9 +889,7 @@ LVRUN:              ; main loop: copy step, or re-render 128 words: chunks chase
     mov [LVSEGI],al
     pop word [LVPOS+2]
     pop word [LVPOS]
-    cmp byte [SVSKD],0      ; filter chase found its chunk done: sweep instead
-    jz .r
-    mov byte [SVSKD],0
+    jmp .r                  ; (RH28b: no live filter, so the chase never hands over to the sweep)
 .sw: call LVCHK             ; sweep cursor (counts towards bypass being complete)
     cmp byte [LVON],3
     jnz .r
@@ -919,14 +925,10 @@ LVCHK:              ; process (or, in bypass, restore) up to 128 words at LVSEGI
     cmp bx,128
     jbe .nn
 .big: mov bx,128
-.nn: call SVSWN             ; filter sweep: stop at a loop end
-    or bx,bx
+.nn: or bx,bx
     jnz .go
 .nx: jmp .next
-.go: call SVSKIP            ; filter: chunk already done with these settings
-    jnc .go2
-    mov [LVN],bx
-    jmp .adv
+.go:
 .go2:
 .go3: mov [LVN],bx
     add ax,[LVSO]           ; clean source offset of this chunk
@@ -985,20 +987,17 @@ LVCHK:              ; process (or, in bypass, restore) up to 128 words at LVSEGI
     mov byte [LVDS],1
     jmp .wr
 .dv: mov byte [LVDV],1
-.wr: call SVNOWR            ; filter sweep, first time round a loop: run through only
-    jc .adv
+.wr:
     mov ax,[LVSD]          ; write over the voice / slice
     mov dx,[LVSD+2]
     add ax,[LVPOS]
     adc dx,[LVPOS+2]
     mov cx,[LVN]
     call LVWR
-    call SVMARK
 .adv: mov ax,[LVN]
     mov [LVNN],ax
     add [LVPOS],ax
     adc word [LVPOS+2],0
-    call SVSWADV
     jmp .r
 .next: xor ax,ax
     mov [LVPOS],ax
@@ -1230,7 +1229,9 @@ THENT:              ; TapeHack / wavefolder curve entry: cx = k (|x| = 64k) -> a
 FXONE:              ; render voice si between start and end, in chunks of up to 256 words inside one bank
     cmp byte [FXM],8
     jnz .nsv
-    jmp SVRONE              ; filter: its own render (loop seam settled)
+    push word SVGO          ; filter: its own render (loop seam settled), RH28b from its overlay (fx/ov21.asm, sector 69)
+    push word 0x4045
+    jmp OVCALL
 .nsv: call NSETUP
     jc .x
     xor ax,ax
@@ -1930,7 +1931,7 @@ S_FX: db 'MIX 100%',0
 S_FW: db 'RENDERING',0      ; (FZED41F: dots gone, for room)
 S_L1: db 'LIVE FX ON',0
 S_L0: db 'LIVE FX OFF',0
-S_LP: db 'LIVE: NO POCKEY',0
+S_LP: db 'RENDER ONLY',0      ; RH28b: Pockey2 and FILTER (LIVE: NO POCKEY before)
 S_TP: db 'TUBE PAD 000%',0
 S_TA: db 'TUBE AMT 000%',0
 S_LC: db 'LIVE: COPYING',0  ; (FZED41F: dots gone, for room)

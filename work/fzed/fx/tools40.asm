@@ -158,12 +158,21 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     jz .fx                  ; 34 RENDER FX; RH7: 35 UNISON, 36 DETUNE
     jb .a1
     cmp bl,18
-    jae .s10
+    jae .s38
     push word UNSET          ; RH7: 35 UNISON, 36 DETUNE; RH14: 37 RATE (the unison overlay, disk sector 59)
     push word 0x403B
     jmp OVCALL
 .a1: cmp bl,10
     jae .dis
+    jmp short .s10
+.s38: jnz .s39                ; RH28: 38 A/B (the undo overlay, disk sector 64)
+    push word UABCC
+    push word 0x4040
+    jmp OVCALL
+.s39: cmp bl,23               ; RH29: 39-43 LFO 3 (as CC89-93, LFO 2's)
+    ja .s10
+    add bl,89-19
+    jmp LF3CC
 .s10: cmp byte [STSEL],11     ; PERF40H: 11 voice pick, 12 voice select, 13 exit: tools overlay 3
     jb .s
     cmp byte [STSEL],16     ; PERF40L: 16-18 (next, order, skew) are STRETCH too

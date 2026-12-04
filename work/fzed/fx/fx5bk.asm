@@ -1,7 +1,10 @@
 ; PERF38H part in the main section after the matrix (see fx5.asm)
 ; ---- echo: CC114 >= 64 = three reflections at D, 13D/7, 23D/7 (D/2 + D2/4 + D3/4, read from the clean copy)
 ECPREP2:
-    cmp byte [FXDF],64
+    call ECFBQ              ; RH30: with feedback, what the echo wrote (fx/echofb.asm)
+    jz .ff
+    jmp ECPREPF
+.ff: cmp byte [FXDF],64
     jae .m
     jmp ECPREP
 .m: push bp
@@ -137,7 +140,7 @@ LCDCHK:             ; write one waiting line if it is time
 
 PATSRC:             ; MXSRC sources 12 and up (ah = 0)
     cmp al,13
-    ja .z
+    ja .l3
     mov cl,al
     mov al,[PV]
     cmp cl,13
@@ -145,6 +148,13 @@ PATSRC:             ; MXSRC sources 12 and up (ah = 0)
     sub ax,127
 .r: ret
 .z: xor ax,ax
+    ret
+.l3: mov cl,al              ; RH29: 14 LFO 3, 15 LFO 3 unipolar (fx/lfo3.asm)
+    mov ax,[LF3RAW]
+    cmp cl,14
+    jz .r
+    add ax,127
+    shr ax,1
     ret
 
 PATPAR:             ; PERF parameters 8 pattern, 9 rate, 87 smoothing (al = value)
@@ -184,19 +194,6 @@ ZCOK:               ; PERF38I, ZCNEAR: ZF=1 only for a zero crossing at dx:ax wi
     or sp,sp
     ret
 
-SVMCHK2:            ; PERF38I, SVPAR: the filter map is cleared once when the filter is left or re-entered, not on every
-    mov al,1                ; parameter update of another effect (that also restarted the sweep each time)
-    cmp byte [FXM],8
-    jnz .n
-    dec ax
-.n: xchg al,[SVMOFF]
-    cmp al,[SVMOFF]
-    jz .s
-    jmp SVMAPCHK.clr        ; filter <-> other effect
-.s: or al,al
-    jnz .r                  ; another effect, already cleared
-    jmp SVMAPCHK            ; filter: as before
-.r: ret
 
 GAPENT:             ; |x| = 64k: crossover (x - T) * 32767 / (32767 - T) morphing to fuzz (GAPA * |x| / T, clipped at
                     ; GAPA) as CC116 rises

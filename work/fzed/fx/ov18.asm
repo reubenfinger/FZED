@@ -52,6 +52,7 @@ XT1:
     loop .r
 XT2:
     call LFOOFF
+    call LF3OFF             ; RH29: LFO 3 too
     cmp byte [PBFIX],0
     jz .nf
     mov ax,[PNEG2]

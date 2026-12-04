@@ -18,7 +18,7 @@ const pageDescriptions = {
  lfo2:'LFO 2 can modulate a direct destination and a second Mod Matrix destination. Warble attempts to emulate tape warble. Set Mode to MIDI Clock to use clock divisions; otherwise Rate / Division sets free-running speed.',
  record:'Norm Filter at RATE CUT follows the recording rate: 36 kHz has no anti-aliasing filter; 18, 9, and 4.5 kHz use an appropriate filter slope. Override the cutoff to retain filtering with a higher cutoff and more grit.',
  chop:'Chop divides a sample into slices. Pattern is a rhythmic sequence of steps that can trigger or modulate sound; select a pattern, set its rate (free ms/step or MIDI-clock division), and route it where wanted in the Mod Matrix.',
- fx:'P1 selects the effect, P6 sets dry/wet, and P10 renders. Pockey2 is render-only; TapeHack > Pockey2 runs only its TapeHack stage live. Filter is mainly for Render. CC94 matrix routings are audible only with Ring Mod, Karplus-Strong, or Filter.'
+ fx:'P1 selects the effect, P6 sets dry/wet, and P10 renders. Pockey2 is render-only; TapeHack > Pockey2 runs only its TapeHack stage live. Filter and Pockey2 are render-only. CC94 matrix routings are audible only with Ring Mod, Karplus-Strong, or Filter.'
 };
 const STORAGE = 'fz-perf38x-editor-v1';
 const fxOrder = [1,5,14,9,10,3,11,12,13,4,7,6,8,2,0];
@@ -123,7 +123,7 @@ function fzEcho(cc,v){
  else if(cc===117)quiet(`MIX ${d3(pct(v))}%`);
  else if(cc===94){if(fzSt.fx===6)quiet(`KS NOTE ${d3(v)}`);else{const n=String(Math.floor(fzRingT[v]*10/16)).padStart(5,'0');quiet(`RING ${n.slice(0,4)}.${n[4]}HZ`);}}
  else if(cc===95)quiet(fzSt.fx===6?`KS FDBK ${d3(pct(v))}%`:v>=64?'RING SQUARE':'RING SINE');
- else if(cc===119){if(v>=64){msg(fzSt.fx===0?'LIVE: NO POCKEY':'LIVE FX ON');fzSt.live=fzSt.fx!==0;}else if(fzSt.live){fzSt.live=false;msg('LIVE FX OFF');}}
+ else if(cc===119){if(v>=64){msg(fzSt.fx===0||fzSt.fx===8?'RENDER ONLY':'LIVE FX ON');fzSt.live=fzSt.fx!==0&&fzSt.fx!==8;}else if(fzSt.live){fzSt.live=false;msg('LIVE FX OFF');}}
  else if(cc===14){quiet(v<15?'VOICE MODE':`BANK ${Math.floor(v*9/128)}`);}
  else if(cc===15){if(v<32)quiet('VOICE ADDED');else if(v>=96)quiet(`CH${String(state.channel+1).padStart(2,'0')} CLEARED`);else return drawFz();}  // 32-95 re-arms quietly
  else if(cc===111||cc===9)echo=false;   // preset wave: FZED draws no echo for these
@@ -444,7 +444,7 @@ function render(){
  if(state.group==='fx'){
   const raw=state.values['cc:112']??0,variant=fxVariant(raw),selected=profile.controls.find(d=>d.group==='fx'&&d.variant===variant&&d.slot===0),effectName=selected?.values[raw]??'';
   for(const code of [100,101]){const d=profile.controls.find(c=>c.group==='fx'&&c.variant===variant&&c.code===code);if(!d)continue;const [commandRaw,label]=actionOptions(d)[0],command=button(label,'play',()=>action(d,commandRaw,label));const learn=button('','radio',()=>{learning=mapKey(d,commandRaw);document.querySelectorAll('.learn').forEach(x=>x.classList.remove('learning'));learn.classList.add('learning');status(`MIDI Learn · move a control for ${label}`);},`Learn ${label}`);learn.className='learn';$('extraActions').append(command,learn);}
-  if(['FILTER','POCKEY2','TAPEHACK > POCKEY2'].includes(effectName))$('extraActions').append(node('p',{class:'fx-mode-note'},effectName==='FILTER'?'Filter is primarily a Render effect; Live FX is available.':effectName==='POCKEY2'?'Pockey2 runs as a Render effect.':'Live processing runs the TapeHack stage only; bits and DeFreq take effect on Render.'));
+  if(['FILTER','POCKEY2','TAPEHACK > POCKEY2'].includes(effectName))$('extraActions').append(node('p',{class:'fx-mode-note'},effectName==='FILTER'?'Filter is render-only (RH28b): Live FX is refused with RENDER ONLY.':effectName==='POCKEY2'?'Pockey2 runs as a Render effect.':'Live processing runs the TapeHack stage only; bits and DeFreq take effect on Render.'));
  }
  $('diagram').hidden=!['adsr','envelope'].includes(state.group);updateControls();icons();
 }

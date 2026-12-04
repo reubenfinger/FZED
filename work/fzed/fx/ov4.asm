@@ -116,7 +116,13 @@ NORMCC:             ; CC101 >= 120: normalise the voice between its start and en
     jb .ok
     cmp al,3
     jbe .r                  ; not while recording
-.ok: call LVOFF              ; PERF38I: live FX released first (its clean copy would undo the normalise)
+.ok: push word .n2         ; RH28: first the undo copy (the undo overlay, sector 64, over this one), then back here
+    push word 0x4030
+    push word UPCH
+    push word UPREPN
+    push word 0x4040
+    jmp OVCALL
+.n2: call LVOFF              ; PERF38I: live FX released first (its clean copy would undo the normalise)
     call L61DB
     mov bx,S_NB
     call NMSG

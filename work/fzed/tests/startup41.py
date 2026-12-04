@@ -59,7 +59,7 @@ for evmode, name in ((0x1d7, 'voice in the edit buffer'), (0, 'empty edit voice'
     check(not diffs, '%s: RAM after start-up the same (%d bytes differ%s)' % (name, len(diffs), (': ' + ' '.join('%04X' % a for a in diffs[:12])) if diffs else ''))
     # call numbers and arguments, code addresses aside (return addresses and string pointers moved; the strings are
     # compared through the LCD lines)
-    sig = lambda c: [(x[0], tuple(None if 0x6000 <= v < 0xF000 else v for v in x[1][:3])) for x in c.api if x[0] != 0xbf]
+    sig = lambda c: [(x[0], tuple(None if 0x6000 <= v < 0xF000 else v for v in x[1][:3])) for x in c.api if x[0] not in (0xbf, 6)]   # RH29: and the main loop's key polls (fn 6), whose number in a fixed run depends on the loop's speed
     check(sig(o) == sig(n), '%s: the same %d ROM calls in the same order' % (name, len(sig(n))))
     olcd = [x for x in o.log if x[0] == 'lcd']; nlcd = [x for x in n.log if x[0] == 'lcd']
     check(olcd == nlcd, '%s: the same LCD lines %r' % (name, [x[2] for x in nlcd][:4]))

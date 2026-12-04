@@ -174,6 +174,10 @@ When Mode is set to Free, Note Retrigger or either Slow mode, Rate / Division se
 
 **Destination 2 reserves matrix route 10:** it sets that route's source to LFO 2 and changes its destination. Editing route 10 directly changes the same routing. It is not an eleventh matrix slot. The browser shares the local state between these controls.
 
+### LFO 3 (RH29)
+
+**LFO 3** is a second LFO 2 with its own settings: **FZED 39 RATE, 40 DEPTH, 41 SHAPE, 42 DESTINATION, 43 MODE** take the same values and do the same as CC89-93 (rate / division, depth, shape, destination, FREE / FREE SLOW / RETRIGGER / RETRIGGER SLOW / MIDI CLOCK). On the Gills (Core 149) it is a second view of the LFO 2 page: turn the encoder, and the pots are where LFO 2's are (P1 rate, P2 shape, P5 mode, P6 destination, P7 depth). There is one LFO 3 for FZED, on the voice being edited (in bank mode, the voice the CCs are editing); it has no delay or fade-in. It is also a matrix source: **14 LFO 3** and **15 LFO 3 UNIPOLAR** (before its depth, as LFO 2's), so it can reach any matrix destination; with its own destination OFF it runs for the matrix alone. Given the same destination as LFO 2, it only feeds the matrix (two LFOs writing one place would fight). Leaving FZED takes its effect off.
+
 ## 10. Key / Velocity
 
 These controls change how a sound responds across the keyboard and to playing strength.
@@ -253,7 +257,8 @@ There are ten routes. In the FZED browser editor, select Source, then Destinatio
 | Breath / CC3 / Foot | CC2, CC3, CC4 respectively |
 | Pattern | Rhythmic pattern signal |
 | Pattern + | Pattern-derived positive/ramping signal |
-| Remaining Off bands | Reserved/off, not extra active sources |
+| LFO 3 | Bipolar LFO 3 signal (RH29; value 112-119) |
+| LFO 3 Unipolar | One-sided LFO 3 signal (RH29; 120-127) |
 
 ### Destinations
 
@@ -267,8 +272,8 @@ There are ten routes. In the FZED browser editor, select Source, then Destinatio
 | Loop Start / Capture Length | Loop start normally; capture duration while capture runs |
 | Loop End / Capture Rate | Loop end normally; capture rate while capture runs |
 | LFO2 Rate / Depth | Modulate the second LFO itself |
-| FX Mix / Resonance | Effect mix, or the filter effect's corresponding resonance control |
-| FX Parameter / Cutoff | Effect parameter, or filter effect cutoff |
+| FX Mix | Effect mix (RH28b: no longer the filter's resonance: the filter is render-only) |
+| FX Parameter | Effect parameter (RH28b: no longer the filter's cutoff) |
 
 Amount is signed, with raw 64 neutral. The display uses -64 to +63 as controller units, not semitones, milliseconds or a universal percentage. Several routes can influence a target, so begin with one route and small amounts. Avoid self-modulation or overlapping routes until the basic result is understood.
 
@@ -489,6 +494,8 @@ Common controls are effect selection, resolution/crush, frequency reduction, two
 
 Delete Unused and Normalise are separate FX-page commands, not parameters of the selected effect. They change sample data. Each command can be used from its on-screen button or learned to a CC; learned command triggers require the separate MIDI actions confirmation described above.
 
+**Undo and A/B (RH28).** Before Render (CC118, FZED 34 RENDER FX, and EXT EQ) or Normalise changes the edit voice, FZED copies the words it will change into the first empty voice, named **UNDO**. **FZED 38 A/B** (120 or more; below 64 to press it again) swaps the edit voice's words with the UNDO copy's, so you hear what it was before (**A/B: BEFORE**) or the render again (**A/B: RENDER**), as often as you like. On the Gills (Core 148): hold **SHIFT** and turn the **RENDER** pot up past 120; each turn up (or each new SHIFT) is one swap. Each new Render or Normalise replaces the copy with one of the sound as it is then, and leaving FZED (ENTER or ESC) deletes it: what the edit voice holds then is what you keep. With live FX on, the copy is the clean sound (before the live FX), and Render keeps what you hear as before. EXT tools (BACKUP, the wavetables, LIBRARY, SAMPLE, BAND TEST) make no copy. The copy takes as much memory as the part of the voice rendered, and a voice slot; with no empty voice or not enough memory the FZ shows **NO UNDO: MEMORY** and nothing is done: press again to go ahead without an undo. A/B shows **NO UNDO** when there is no copy, a different voice is being edited, or the voice's memory has changed so the copy no longer fits it. A/B works on the edit voice's own words, so its loops, start and end stay as they are.
+
 ### Live FX And Sample Rate
 
 **Live FX may not work reliably on samples above 9 kHz.** Treat 9 kHz and 4.5 kHz as the practical starting points for live processing, not a guarantee that every effect or workload will succeed. At 18 kHz or 36 kHz the processing may not keep up or may have no useful audible result.
@@ -500,19 +507,19 @@ Delete Unused and Normalise are separate FX-page commands, not parameters of the
 | Effect | Purpose and principal controls |
 | --- | --- |
 | TapeHack | Coloured nonlinear sample processing; input drive and output level |
-| Wavefolder | Fold the waveform for added harmonics; fold drive and output |
+| Wavefolder | Fold the waveform for added harmonics; fold drive and output. **Fold Bias** (RH31, CC114 64-127, after Mutable Instruments' folders): an offset folded with the sound brings in even harmonics, a hollower, more Buchla-like tone; what the bias alone folds to is taken off again, so silence stays silent |
 | Xover Fuzz | Crossover dead-zone/fuzz character; threshold and crossover-to-fuzz blend. At the crossover end the threshold is a dead zone, so material quieter than it drops out; at the fuzz end it is the clip point, so a lower threshold gives more fuzz and quiet material is never silenced |
 | Rectifier | Partial/full half- or full-wave rectification; rectify and DC trim |
 | Decimator | Sample-and-hold style coarsening; hold in sample words; second effect control unused |
 | Linear Crush | Reduce effective amplitude resolution; bits control; frequency reduction (DeFreq) works live and on render; two effect controls unused |
 | Bit Mangle | XOR masks applied to high and low sample bits; intentionally abrupt/digital results |
-| Echo / Comb | Delayed/reflected sample combination; delay in words, signed gain; one echo or three reflections |
+| Echo / Comb | Delayed/reflected sample combination; delay in words, signed gain; one echo or three reflections. **Feedback** (RH30): CC113 above 0 feeds each echo back in, so with ONE ECHO the repeats die away (long delays) or ring as a tuned resonator (short delays: the pitch follows the keyboard); CC116 is then the feedback amount (+ or −; near ±100% it sustains), CC113 the damping (each round trip loses more top: bright metal at 1, string or pipe further up). A soft limiter squeezes the level 3 : 1 above −6 dB instead of clipping. Live and Render; Render keeps it exactly. Turn the mix down for a resonance on top of the dry sound |
 | Position | Reorder sample windows; reverse, stutter or scramble, plus window size |
 | Ring Mod | Multiply by a modulation waveform; ring frequency and sine/square shape |
 | Tube2 | Nonlinear saturation character; pad and tube amount (Amount has most effect at lower Pad settings, about 30-60%: higher Pad drives more of the signal into Tube2's output clamp, which sounds the same whatever the Amount); the slew stage, which adds bite on fast-moving, bright material, is render-only, so Tube2 live is a little smoother than its render |
-| Filter | Software effect filter, separate from the FZ DCF; cutoff, resonance, low/band/high-pass type and filter mix |
+| Filter | Software effect filter, separate from the FZ DCF; cutoff, resonance, low/band/high-pass type and filter mix. **Render-only** (RH28b): it was too slow to be useful live, and it now loads from the FZED disk when you render (sector 69), which freed room for LFO 3. Live FX on shows RENDER ONLY |
 | TapeHack > Pockey2 | Combined processing chain; render-only live setting |
-| Pockey2 | Resolution/frequency-reduction character; render-only live setting; two effect controls unused |
+| Pockey2 | Resolution/frequency-reduction character; render-only (Live FX on shows RENDER ONLY); two effect controls unused |
 
 ### EXT Disk Modules
 
@@ -900,6 +907,7 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 | Render | CC118 | REARM 0-63; INACTIVE 64-119; RENDER 120-127 |
 | Delete Unused (button) | CC100 | REARM 0-63; INACTIVE 64-119; DELETE UNUSED 120-127 |
 | Normalise (button) | CC101 | REARM 0-63; INACTIVE 64-119; NORMALISE 120-127 |
+| A/B (undo) | FZED 38 | REARM 0-63; A/B 120-127: swap the edit voice with the UNDO copy (Gills: SHIFT + RENDER) |
 
 Effect parameters, by effect (in FX Type order):
 
@@ -909,6 +917,7 @@ Effect parameters, by effect (in FX Type order):
 | Tapehack | Tape Output | CC116 | 0-127 (-INF DB to -0.7 DB) |
 | Wavefolder | Fold Drive | CC115 | 0-127 (-INF DB to +20.0 DB) |
 | Wavefolder | Fold Output | CC116 | 0-127 (-INF DB to -0.7 DB) |
+| Wavefolder | Fold Bias | CC114 | 0-63 BIAS OFF (as before); 64-127 a bias of 0 to about half scale before the fold (RH31) |
 | Xover Fuzz | Xover Threshold | CC115 | 0-127 (THRESHOLD 000% to THRESHOLD 098%) |
 | Xover Fuzz | Xover > Fuzz | CC116 | 0-127 (CROSSOVER to FUZZ) |
 | Rectifier | Rectify | CC115 | OFF 0-3; PART HALF-WAVE 4-59; HALF-WAVE 60-67; PART FULL-WAVE 68-123; FULL-WAVE 124-127 |
@@ -918,6 +927,7 @@ Effect parameters, by effect (in FX Type order):
 | Linear Crush | Defreq | CC114 | 0-127 (DEFREQ CC 000 to DEFREQ CC 127) |
 | Bit Mangle | Mangle High Bits | CC115 | 0-127 (XOR 0000 to XOR FE00) |
 | Bit Mangle | Mangle Low Bits | CC116 | 0-127 (XOR 0000 to XOR 01FC) |
+| Echo / Comb | Feedback / Damping | CC113 | 0 FEEDBACK OFF (one echo of the clean sound, as before); 1-127 FEEDBACK with damping 1 (bright) to 127 (dark); ONE ECHO only (RH30) |
 | Echo / Comb | Echo Taps | CC114 | ONE ECHO 0-63; 3 REFLECTIONS 64-127 |
 | Echo / Comb | Echo Delay | CC115 | 0-127 (DELAY 001 WORDS to DELAY 8002 WORDS) |
 | Echo / Comb | Echo Gain | CC116 | 0-127 (-100% to +100%) |

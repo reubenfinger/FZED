@@ -1,5 +1,34 @@
 # FZED Menu Revision
 
+## Fold Bias (next, RH31, trial)
+
+- FZED: **WAVEFOLDER bias** on CC114 (unused by the wavefolder before): 0-63 off, 64-127 a bias of 0 to about half scale before the fold; out = fold(x + b) - fold(b), so silence stays silent. Live and Render.
+- Gills Core 149: P3 on the FX page is FOLD BIAS for WAVEFOLDER.
+- Emulator: `wfb31.py`.
+
+## Comb Feedback (next, RH30, trial)
+
+- FZED: **ECHO / COMB feedback.** CC113 (unused by echo before) above 0, with ONE ECHO: each echo is fed back (from what the echo has already written), damped by CC113 (a two-word average in the loop, 0 to a half), the amount CC116 (x 31/32), with a 3 : 1 soft limiter above -6 dB. Short delays ring as a resonator tracking the keyboard; long ones repeat and die away. CC113 = 0 is the plain echo, unchanged.
+- Gills Core 149: P2 on the FX page is FEEDBACK/DAMP for ECHO / COMB.
+- Emulator: `echofb30.py` (renders against a model, word for word).
+
+## LFO 3 (next, RH29, trial)
+
+- FZED: **LFO 3**, a second LFO 2 (FZED 39-43 as CC89-93), on the voice being edited, and matrix sources 14 LFO 3 / 15 LFO 3 UNIPOLAR. The same code as LFO 2, with LFO 3's settings swapped in after LFO 2 runs.
+- Gills Core 149: LFO 3 is a second view of the LFO 2 page; DISINTEGRATE a third view of the FX page (HISS, DECAY, DROPOUTS, EVEN AGEING, MIX, LIVE, RENDER); FZED parameters get pickup / peek memory as CCs have; matrix sources named.
+- Emulator: `lfo3_29.py`.
+
+## Room For LFO 3 (next, RH28b, trial)
+
+- FZED: **FILTER is render-only.** Its render is unchanged word for word, loaded from the FZED disk when you render (the filter overlay, sector 69); its live engine, the chase / sweep map and its matrix mapping (FX mix -> resonance, FX parameter -> cutoff) are gone, freeing about 1.7 KB of the code sectors for LFO 3. Live FX on with FILTER or Pockey2 shows RENDER ONLY (LIVE: NO POCKEY before).
+- Emulator: `filt28b.py` (renders compared with RH28's).
+
+## Undo (next, RH28, trial)
+
+- FZED: **Undo with A/B.** Render, RENDER FX, EXT EQ and Normalise first copy the words they change into a voice named UNDO (the undo overlay, disk sector 64). **FZED 38 A/B** (>= 120, again after < 64) swaps the edit voice and the copy: A/B: BEFORE / A/B: RENDER. A new Render or Normalise replaces the copy; leaving FZED deletes it (ESC keeps the render). No empty voice or memory: NO UNDO: MEMORY and nothing done; the next press goes ahead. With live FX on the copy is the clean sound.
+- Gills Core 148: hold SHIFT and turn RENDER up past 120 for A/B.
+- Emulator: `undo28.py`.
+
 ## Unison After Recording (next, RH27a, trial)
 
 - FZED: **fix: Unison (DUAL included) did nothing after you had recorded.** It was refused whenever FZED's record state was not idle, and after a take is kept that state stays at DONE, so once you had sampled anything every Unison setting was ignored, with no message (RH7-RH27). It is now refused only while armed or recording, as everything else is. This also stopped BAND TEST's DUAL.
