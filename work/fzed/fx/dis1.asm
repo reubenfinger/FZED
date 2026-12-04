@@ -32,7 +32,9 @@ DISAGE:             ; LVRUN, every pass: live on, every 4096 timer units (about 
     jnz .r
     call DCOV               ; FZED41D: EVEN AGEING (fx/dis2.asm)
     jc .r
-.t: call DTICK              ; (capture's driver enters here)
+.t: cmp byte [DISEN],0      ; RH32: off: no ageing either
+    jz .r
+    call DTICK              ; (capture's driver enters here)
     jc .r
     mov al,[DISD]
     mul al
@@ -46,6 +48,10 @@ DISAGE:             ; LVRUN, every pass: live on, every 4096 timer units (about 
 
 DISPRM:             ; DISCH: the chunk's settings. ZF=1: new and no hiss, nothing to do. Else dx:ax = LVPOS, bp = dulling k, DTH / DU / DQ /
                     ; DDR set.
+    cmp byte [DISEN],0      ; RH32: DISINTEGRATE OFF (FZED 44, the default): nothing (ZF=1)
+    jnz .on
+    ret
+.on:
     mov ax,[LVN]            ; FZED41D: words through the stage, for EVEN AGEING. FZED41E: counted 2^(EVEN AGEING / 16)
     mov cl,[DIS4]           ; times over, so 1-15 allows one ageing step per time round the sample, 16-31 two, ... 112-127
     shr cl,4                ; 128 (DISAGE's timer still limits it to one step each 40 ms)

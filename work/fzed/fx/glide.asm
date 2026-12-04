@@ -62,7 +62,7 @@ GLDUE:              ; CF=1 if less than one cycle of the frame (3 x LWL timer un
 ; 0-63) to MIDI OUT as CC3 on channel 16 (the ROM's MIDI call ORs in the basic channel: 16 stays 16), each only when it
 ; changes. For the Gills (Core 123): its RECORD page shows them. The ROM's internal copy of the message is taken back
 ; out of its queue (write pointer 0BE0h put back), so only MIDI OUT sends it and the FZ itself never acts on it.
-SOL: db 0xff,0xff,0xff      ; last sent: state, rate, slices (FFh: send)
+SOL: db 0xff,0xff,0xff,0xff,0xff   ; last sent: state, rate, slices, RH32 gain, trigger (FFh: send)
 STSTAT:             ; main loop, then on into GLSTEP
     cmp byte [STOUT],64
     jb GLSTEP
@@ -76,6 +76,14 @@ STSTAT:             ; main loop, then on into GLSTEP
     mov al,[NBND]
     and al,63
     or al,64
+    call .s
+    mov al,[0x4d8]          ; RH32: input gain: 8 = 0 dB, 9 = -20 dB
+    and al,1
+    or al,8
+    call .s
+    mov al,[0x4d6]          ; RH32: auto-trigger level (as the FZ shows it, T000-T254): 32 + T / 8, so 32-63
+    shr al,3
+    or al,32
     call .s
     jmp SOTEXT              ; FZED41P: then the FZ's last message as text (fx/multi.asm), then GLSTEP
 .s: inc bx

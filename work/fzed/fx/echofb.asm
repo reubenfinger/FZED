@@ -1,7 +1,7 @@
 ; ---------- RH30: ECHO / COMB with feedback. CC113 (unused by echo before) 0 = as before (one echo of the clean sound);
 ; 1-127 with ONE ECHO (CC114 < 64) = FEEDBACK: y = x + g' (a + d (b - a)), a = y[n - D] and b = y[n - D - 1] from what
 ; the echo has already written (this chunk's own output once it is D words in), so the echoes repeat and die away, or
-; at short delays ring as a tuned resonator. CC116 is the feedback (g' = g x 31/32: never quite runs away); CC113 is
+; at short delays ring as a tuned resonator. CC116 is the feedback (g' = g x 127/128, RH32; 31/32 in RH30-RH31: never quite runs away); CC113 is
 ; the damping d = 0 .. 0.5 (1 bright .. 127 dark: each round trip loses more top, as a string or a pipe). Soft limit:
 ; above -6 dB the level is squeezed 3 : 1 instead of clipping (a full-scale echo on a full-scale sound just reaches full
 ; scale). Live and Render (Render runs the live engine for echo). 3 REFLECTIONS (CC114 >= 64) ignores CC113.
@@ -25,7 +25,7 @@ ECFBPAR:            ; FXPAR's end: the feedback echo's loop and settings
     jz .r
     mov ax,[EG]
     mov dx,ax
-    sar dx,5
+    sar dx,7                ; RH32: x 127/128 (31/32 before): longer rings; the soft limit keeps it in range
     sub ax,dx
     mov [EGF],ax
     mov al,[FXREZ]
@@ -119,8 +119,10 @@ FXLFB:              ; echo with feedback: es:si = cx words (the chunk), TBUF fro
 .k: xor ax,dx
     sub ax,dx
     shl ax,1
+    cmp word [FXW],16384    ; RH32: fully wet: no call
+    jz .w
     call MIXW
-    mov [es:si],ax
+.w: mov [es:si],ax
     add si,2
     loop .l
     ret
@@ -142,7 +144,7 @@ WFPAR:              ; ECFBPAR's start: the wavefolder with a bias gets its own l
     mov [WFB],ax
     mov word [LVLP],FXLWB
 .r: ret
-FXLWB:              ; wavefolder with bias: es:si = cx words
+FXLWB:              ; wavefolder with bias: es:si = cx words. RH32: the fold inline (as FXLT), no call per word
     push cx
     mov ax,[WFB]
     call THS                ; fold(b), this chunk (the table may have been rebuilt)
@@ -153,16 +155,35 @@ FXLWB:              ; wavefolder with bias: es:si = cx words
     add ax,[WFB]
     jno .n
     mov ax,0x7fff
-.n: push cx
-    call THS
-    pop cx
+.n: cwd                     ; |x + b|, sign in bp
+    mov bp,dx
+    xor ax,dx
+    sub ax,dx
+    mov bx,ax
+    shr bx,5
+    and bx,0xfffe
+    and ax,63
+    mov di,[bx+THT+2]
+    sub di,[bx+THT]
+    imul di
+    shl ax,1
+    rcl dx,1
+    shl ax,1
+    rcl dx,1
+    mov al,ah
+    mov ah,dl
+    add ax,[bx+THT]
+    xor ax,bp
+    sub ax,bp
     sub ax,[FBB]
     jno .m
     mov ax,0x7fff           ; (overflowed: the true result has the other sign)
     js .m
     mov ax,0x8000
-.m: call MIXW
-    mov [es:si],ax
+.m: cmp word [FXW],16384
+    jz .w
+    call MIXW
+.w: mov [es:si],ax
     add si,2
     loop .l
     ret

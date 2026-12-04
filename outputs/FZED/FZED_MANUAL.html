@@ -392,6 +392,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 </table>
 <p>When Mode is set to Free, Note Retrigger or either Slow mode, Rate / Division sets the free-running speed. In MIDI Clock mode, it selects 4 bars, 2 bars, 1 bar, half, quarter, eighth or sixteenth. MIDI clock must actually reach the FZ. Enabling a clock label does not generate clock in the browser.</p>
 <p><strong>Destination 2 reserves matrix route 10:</strong> it sets that route's source to LFO 2 and changes its destination. Editing route 10 directly changes the same routing. It is not an eleventh matrix slot. The browser shares the local state between these controls.</p>
+<h3>Disintegration on / off (RH32)</h3>
+<p><strong>FZED 44 DISINTEGRATE</strong>: OFF 0-63 (the default when FZED starts), ON 64-127. HISS, DECAY, DROPOUTS and EVEN AGEING (FZED 20-23) keep their values either way; while it is off, live FX and capture leave the sound alone and it does not age. On the Gills (Core 150) it is P5 of the DISINTEGRATE view (FX page, third view); FX EXT P6-P9 no longer send disintegration.</p>
 <h3>LFO 3 (RH29)</h3>
 <p><strong>LFO 3</strong> is a second LFO 2 with its own settings: <strong>FZED 39 RATE, 40 DEPTH, 41 SHAPE, 42 DESTINATION, 43 MODE</strong> take the same values and do the same as CC89-93 (rate / division, depth, shape, destination, FREE / FREE SLOW / RETRIGGER / RETRIGGER SLOW / MIDI CLOCK). On the Gills (Core 149) it is a second view of the LFO 2 page: turn the encoder, and the pots are where LFO 2's are (P1 rate, P2 shape, P5 mode, P6 destination, P7 depth). There is one LFO 3 for FZED, on the voice being edited (in bank mode, the voice the CCs are editing); it has no delay or fade-in. It is also a matrix source: <strong>14 LFO 3</strong> and <strong>15 LFO 3 UNIPOLAR</strong> (before its depth, as LFO 2's), so it can reach any matrix destination; with its own destination OFF it runs for the matrix alone. Given the same destination as LFO 2, it only feeds the matrix (two LFOs writing one place would fight). Leaving FZED takes its effect off.</p>
 <h2 id="section-11">10. Key / Velocity</h2>
@@ -2092,7 +2094,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 <tr>
 <td>Status Out</td>
 <td>FZED 24</td>
-<td>OFF 0-63; ON 64-127 (sends CC3 on channel 16: 0-6 record state IDLE, ARMED, WAIT, REC, DONE, USED, NO MEMORY; 16-19 rate 36K, 18K, 9K, 4.5K; 64 + slice count)</td>
+<td>OFF 0-63; ON 64-127 (sends CC3 on channel 16: 0-6 record state IDLE, ARMED, WAIT, REC, DONE, USED, NO MEMORY; RH32: 8 / 9 input gain 0 dB / -20 dB; 16-19 rate 36K, 18K, 9K, 4.5K; RH32: 32-63 trigger level, 32 + T / 8; 64 + slice count. Gills Core 150 or later needed from RH32)</td>
 </tr>
 <tr>
 <td>Render FX</td>
@@ -2403,7 +2405,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 <td>Wavefolder</td>
 <td>Fold Bias</td>
 <td>CC114</td>
-<td>0-63 BIAS OFF (as before); 64-127 a bias of 0 to about half scale before the fold (RH31)</td>
+<td>0-63 BIAS OFF (as before); 64-127 a bias of 0 to about half scale before the fold (RH31). The FZ shows F BIAS nnn (RH32)</td>
 </tr>
 <tr>
 <td>Xover Fuzz</td>
@@ -2463,13 +2465,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 <td>Echo / Comb</td>
 <td>Feedback / Damping</td>
 <td>CC113</td>
-<td>0 FEEDBACK OFF (one echo of the clean sound, as before); 1-127 FEEDBACK with damping 1 (bright) to 127 (dark); ONE ECHO only (RH30)</td>
+<td>0 FEEDBACK OFF (one echo of the clean sound, as before); 1-127 FEEDBACK with damping 1 (bright) to 127 (dark); ONE ECHO only (RH30). The FZ shows FEEDBK nnn (RH32)</td>
 </tr>
 <tr>
 <td>Echo / Comb</td>
 <td>Echo Taps</td>
 <td>CC114</td>
-<td>ONE ECHO 0-63; 3 REFLECTIONS 64-127</td>
+<td>ONE ECHO 0-63; 3 REFLECTIONS 64-127 (the FZ shows TAPS nnn, RH32)</td>
 </tr>
 <tr>
 <td>Echo / Comb</td>

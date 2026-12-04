@@ -12,6 +12,12 @@ LF2T: times 0x1e db 0       ; LFO 2's live block while LFO 3's is in
 LF3RAW: dw 0                ; LFO 3 before its depth (matrix source)
 MXL3: db 0                  ; a matrix slot uses LFO 3 (this pass)
 MXL3N: db 0                 ; (being found this pass)
+DISEN: db 0                 ; RH32: DISINTEGRATE on (FZED 44 >= 64); off at FZED's start
+DISCAPG:            ; RH32: capture's DISCP0: the take through disintegration only when it is on
+    cmp byte [DISEN],0
+    jz .r
+    jmp DISCAP
+.r: ret
 
 LF3IN:              ; LFO 2's block out to LF2T, LFO 3's in (MIDI clock timing kept)
     pusha

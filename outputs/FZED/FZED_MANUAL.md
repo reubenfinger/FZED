@@ -174,6 +174,10 @@ When Mode is set to Free, Note Retrigger or either Slow mode, Rate / Division se
 
 **Destination 2 reserves matrix route 10:** it sets that route's source to LFO 2 and changes its destination. Editing route 10 directly changes the same routing. It is not an eleventh matrix slot. The browser shares the local state between these controls.
 
+### Disintegration on / off (RH32)
+
+**FZED 44 DISINTEGRATE**: OFF 0-63 (the default when FZED starts), ON 64-127. HISS, DECAY, DROPOUTS and EVEN AGEING (FZED 20-23) keep their values either way; while it is off, live FX and capture leave the sound alone and it does not age. On the Gills (Core 150) it is P5 of the DISINTEGRATE view (FX page, third view); FX EXT P6-P9 no longer send disintegration.
+
 ### LFO 3 (RH29)
 
 **LFO 3** is a second LFO 2 with its own settings: **FZED 39 RATE, 40 DEPTH, 41 SHAPE, 42 DESTINATION, 43 MODE** take the same values and do the same as CC89-93 (rate / division, depth, shape, destination, FREE / FREE SLOW / RETRIGGER / RETRIGGER SLOW / MIDI CLOCK). On the Gills (Core 149) it is a second view of the LFO 2 page: turn the encoder, and the pots are where LFO 2's are (P1 rate, P2 shape, P5 mode, P6 destination, P7 depth). There is one LFO 3 for FZED, on the voice being edited (in bank mode, the voice the CCs are editing); it has no delay or fade-in. It is also a matrix source: **14 LFO 3** and **15 LFO 3 UNIPOLAR** (before its depth, as LFO 2's), so it can reach any matrix destination; with its own destination OFF it runs for the matrix alone. Given the same destination as LFO 2, it only feeds the matrix (two LFOs writing one place would fight). Leaving FZED takes its effect off.
@@ -843,7 +847,7 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 | Record Start | CC107 | INACTIVE 0-63; TRIGGER 64-127 |
 | Record Auto | CC108 | INACTIVE 0-63; TRIGGER 64-127 |
 | Record Stop | CC109 | INACTIVE 0-63; TRIGGER 64-127 |
-| Status Out | FZED 24 | OFF 0-63; ON 64-127 (sends CC3 on channel 16: 0-6 record state IDLE, ARMED, WAIT, REC, DONE, USED, NO MEMORY; 16-19 rate 36K, 18K, 9K, 4.5K; 64 + slice count) |
+| Status Out | FZED 24 | OFF 0-63; ON 64-127 (sends CC3 on channel 16: 0-6 record state IDLE, ARMED, WAIT, REC, DONE, USED, NO MEMORY; RH32: 8 / 9 input gain 0 dB / -20 dB; 16-19 rate 36K, 18K, 9K, 4.5K; RH32: 32-63 trigger level, 32 + T / 8; 64 + slice count. Gills Core 150 or later needed from RH32) |
 | Render FX | FZED 34 | below 64 arms, 120-127 renders the FX Type effect, whatever EXT module is chosen (the module stays chosen) |
 | Exit FZED | FZED 14, then FZED 13 | FZED 13 = 0-63 leaves as ESC (edits put back). To leave as ENTER, first set FZED 14 to what is kept (0-42 the sound edits, 43-85 all of the edit voice, 86-127 everything, bank voices too), then FZED 13 = 64-127 |
 
@@ -917,7 +921,7 @@ Effect parameters, by effect (in FX Type order):
 | Tapehack | Tape Output | CC116 | 0-127 (-INF DB to -0.7 DB) |
 | Wavefolder | Fold Drive | CC115 | 0-127 (-INF DB to +20.0 DB) |
 | Wavefolder | Fold Output | CC116 | 0-127 (-INF DB to -0.7 DB) |
-| Wavefolder | Fold Bias | CC114 | 0-63 BIAS OFF (as before); 64-127 a bias of 0 to about half scale before the fold (RH31) |
+| Wavefolder | Fold Bias | CC114 | 0-63 BIAS OFF (as before); 64-127 a bias of 0 to about half scale before the fold (RH31). The FZ shows F BIAS nnn (RH32) |
 | Xover Fuzz | Xover Threshold | CC115 | 0-127 (THRESHOLD 000% to THRESHOLD 098%) |
 | Xover Fuzz | Xover > Fuzz | CC116 | 0-127 (CROSSOVER to FUZZ) |
 | Rectifier | Rectify | CC115 | OFF 0-3; PART HALF-WAVE 4-59; HALF-WAVE 60-67; PART FULL-WAVE 68-123; FULL-WAVE 124-127 |
@@ -927,8 +931,8 @@ Effect parameters, by effect (in FX Type order):
 | Linear Crush | Defreq | CC114 | 0-127 (DEFREQ CC 000 to DEFREQ CC 127) |
 | Bit Mangle | Mangle High Bits | CC115 | 0-127 (XOR 0000 to XOR FE00) |
 | Bit Mangle | Mangle Low Bits | CC116 | 0-127 (XOR 0000 to XOR 01FC) |
-| Echo / Comb | Feedback / Damping | CC113 | 0 FEEDBACK OFF (one echo of the clean sound, as before); 1-127 FEEDBACK with damping 1 (bright) to 127 (dark); ONE ECHO only (RH30) |
-| Echo / Comb | Echo Taps | CC114 | ONE ECHO 0-63; 3 REFLECTIONS 64-127 |
+| Echo / Comb | Feedback / Damping | CC113 | 0 FEEDBACK OFF (one echo of the clean sound, as before); 1-127 FEEDBACK with damping 1 (bright) to 127 (dark); ONE ECHO only (RH30). The FZ shows FEEDBK nnn (RH32) |
+| Echo / Comb | Echo Taps | CC114 | ONE ECHO 0-63; 3 REFLECTIONS 64-127 (the FZ shows TAPS nnn, RH32) |
 | Echo / Comb | Echo Delay | CC115 | 0-127 (DELAY 001 WORDS to DELAY 8002 WORDS) |
 | Echo / Comb | Echo Gain | CC116 | 0-127 (-100% to +100%) |
 | Position | Position Type | CC115 | REVERSE 0-42; STUTTER 43-85; SCRAMBLE 86-127 |

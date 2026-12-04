@@ -21,7 +21,7 @@ def model(x, v115, v116, v113):
             r = 32767 if r > 32767 else (-32768 if r < -32768 else r)
             y.append(r)
         return y
-    EGF = EG - (EG >> 5); EDMP = v113 * 129
+    EGF = EG - (EG >> 7); EDMP = v113 * 129   # RH32: x 127/128 (31/32 before)
     for n, xv in enumerate(x):
         a = y[n - D] if n >= D else 0
         b = y[n - D - 1] if n >= D + 1 else 0

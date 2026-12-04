@@ -146,7 +146,8 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     ret
 .so: mov [STOUT],al          ; FZED41K: 24 STATUS OUT (fx/glide.asm); everything sent again
     or word [SOL],byte -1
-    or byte [SOL+2],-1
+    or word [SOL+2],byte -1
+    or byte [SOL+4],-1
     ret
 .dis: jmp DISSET
 .fx: push word [EXTS]         ; RH6: 34 RENDER FX: Render, as CC118, but the CC112 effect whatever EXT module is chosen
@@ -170,9 +171,15 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     push word 0x4040
     jmp OVCALL
 .s39: cmp bl,23               ; RH29: 39-43 LFO 3 (as CC89-93, LFO 2's)
-    ja .s10
+    ja .s44
     add bl,89-19
     jmp LF3CC
+.s44: cmp bl,24               ; RH32: 44 DISINTEGRATE OFF 0-63 / ON 64-127 (HISS, DECAY, DROPOUTS, EVEN AGEING keep their values)
+    jnz .s10
+    shl al,2                ; (bit 6 of the value, 64-127: on)
+    sbb al,al
+    mov [DISEN],al
+    ret
 .s10: cmp byte [STSEL],11     ; PERF40H: 11 voice pick, 12 voice select, 13 exit: tools overlay 3
     jb .s
     cmp byte [STSEL],16     ; PERF40L: 16-18 (next, order, skew) are STRETCH too

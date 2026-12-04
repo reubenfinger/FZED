@@ -130,8 +130,15 @@ FXCC:               ; CC94 ring freq, 95 ring shape, 112 mode, 113 bits, 114 DeF
     jnz .m1
     call FXMOF
     jmp FMNAME              ; PERF38I: packed names (fx5ai.asm)
-.m1: cmp bl,1
+.m1: push ax                ; RH32: cl = the effect CC112 picks now (FXM is only set at the next pass)
+    call FXMOF
+    mov cl,al
+    pop ax
+    cmp bl,1
     jnz .m2
+    mov bx,S_FBK            ; RH32: ECHO / COMB's CC113 is FEEDBACK, not BITS
+    cmp cl,12
+    jz .m2n
     call FXBITS
     mov di,S_FR+5
     call DEC2
@@ -139,9 +146,17 @@ FXCC:               ; CC94 ring freq, 95 ring shape, 112 mode, 113 bits, 114 DeF
     jmp NMSGD
 .m2: cmp bl,2
     jnz .m3
-    mov di,S_FD+7
-    call DEC3
     mov bx,S_FD
+    cmp cl,5                ; RH32: WAVEFOLDER's CC114 is FOLD BIAS, ECHO / COMB's the taps, not DEFREQ
+    jnz .m2e
+    mov bx,S_FBI
+.m2e: cmp cl,12
+    jnz .m2n
+    mov bx,S_ETP
+.m2n: lea di,[bx+7]
+    push bx
+    call DEC3
+    pop bx
     jmp NMSGD
 .m3: cmp bl,3
     jnz .m4
@@ -1925,6 +1940,9 @@ FXOST: dw 53498,26749,13375,6687
 FXFTT: dw 54772,27386,13693,6846
 S_FR: db 'BITS 12',0
 S_FD: db 'DEFREQ 000',0
+S_FBK: db 'FEEDBK 000',0      ; RH32 (as S_FD: the number at +7)
+S_FBI: db 'F BIAS 000',0
+S_ETP: db 'TAPS   000',0
 S_FI: db 'INPUT x010 ',0     ; (+10 is written: keep one space)
 S_FO: db 'OUTPUT 100%',0
 S_FX: db 'MIX 100%',0

@@ -1,5 +1,14 @@
 # FZED Menu Revision
 
+## Fixes After RH31 Tests (next, RH32, trial)
+
+- FZED: **DISINTEGRATE ON / OFF** (FZED 44, off at start): disintegration only acts when it is on, so stray HISS / DECAY / DROPOUTS values no longer act unbidden.
+- FZED: STATUS OUT also sends the **input gain** (CC3 8 / 9) and **trigger level** (CC3 32-63). Needs Gills Core 150.
+- FZED: ECHO / COMB feedback raised to x 127/128 (was 31/32): longer rings; the soft limiter keeps it in range. Feedback and fold bias loops made cheaper (fold inline, no mix call when fully wet), for less tearing live.
+- FZED: the FZ (and STATUS OUT) message for P2 / P3 now names what the control does: **FEEDBK nnn** for ECHO / COMB's CC113 and **TAPS nnn** for its CC114, **F BIAS nnn** for the WAVEFOLDER's CC114 (BITS and DEFREQ before).
+- Gills Core 150: LFO 3's values shown properly on the OLED; SHIFT + RENDER shows RENDER = A/B (UNDO); DISINTEGRATE view P5 ON / OFF, FX EXT P6-P9 freed; the RECORD page's top line shows state, rate, gain and trigger.
+- Emulator: `dis32.py`.
+
 ## Fold Bias (next, RH31, trial)
 
 - FZED: **WAVEFOLDER bias** on CC114 (unused by the wavefolder before): 0-63 off, 64-127 a bias of 0 to about half scale before the fold; out = fold(x + b) - fold(b), so silence stays silent. Live and Render.

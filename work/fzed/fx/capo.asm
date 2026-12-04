@@ -294,7 +294,7 @@ CAPRUN:             ; one main-loop pass
 DISCP0:             ; FZED41C: disintegration ages; once it is no longer new, DISCAP (capr2z.asm) works on the take
     call DISAGE.t
     cmp byte [DAGE+3],0
-    jnz DISCAP
+    jnz DISCAPG             ; RH32: (only with DISINTEGRATE on: fx/lfo3.asm)
     ret
 DISRW:              ; FZED41C, from DISCAP (capr2z.asm): the 64 words at dx:ax through the stage, in place
     push ax
