@@ -39,7 +39,7 @@ The button sends **FZED 45 MIDI SEND**; the FZ shows MIDI SEND... and then MIDI 
 **Send voice to FZ** (sidebar) puts a file into the FZ as a new voice, the first empty one, over the same two MIDI cables. Choose:
 
 - an **FZED voice file** (`.fzedv`, from Get voice from FZ): it comes back exactly as it was, settings, start, end and loops included; or
-- a **sound file** (WAV, AIFF, MP3, FLAC ... whatever your browser can open): it is mixed to mono and converted to the FZ rate you choose (36, 18, 9 or 4.5 kHz; 18 kHz is offered first). Its name becomes the voice's name (12 characters). Its other settings (envelopes, filter, play mode ...) are copied from the FZ's edit voice, so choose a voice that holds a sound on the FZ first; start, end and every loop are set to the whole sample.
+- a **sound file** (WAV, AIFF, MP3, FLAC ... whatever your browser can open): it is mixed to mono and converted to the FZ rate you choose (36, 18, 9 or 4.5 kHz; 18 kHz is offered first). Its name becomes the voice's name (12 characters). Its other settings (envelopes, filter, play mode ...) are copied from the FZ's edit voice, or, if that is empty, from the first voice that holds a sound (RH35); start, end and every loop are set to the whole sample.
 
 The FZ shows MIDI RECEIVE... and then MIDI RECEIVE: Vnn; the editor says which voice it became. It moves about 2,300 bytes a second (a 1-second 18 kHz sound takes about 16 seconds). Every message is checked and answered: a damaged or lost one is simply sent again. Live FX turn off while it receives. Not while recording; no memory or no empty voice is reported. Cancel in the editor leaves what arrived as an unfinished voice; the next send replaces it.
 

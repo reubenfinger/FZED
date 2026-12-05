@@ -1,5 +1,13 @@
 # FZED Menu Revision
 
+## Send Voice Template (next, RH35)
+
+- FZED: MIDI RECEIVE of a sound file: when the edit voice is empty, the first voice that holds a sound gives the settings (refused only when none does). Only the receive overlay (sector 70) changed.
+
+## Get Voice Diagnostic (next, RH34b, editor only)
+
+- Editor: Get voice from FZ keeps a record of what arrived (each FZED message's kind and length, gaps in the numbering, damaged messages in hex, any other MIDI on that input) and offers **Save diagnostic** when it stops or finishes; when messages are missing it also offers a WAV with silence where they were. The FZ image is unchanged from RH34.
+
 ## Fast MIDI Receive (next, RH34, trial)
 
 - FZED: **MIDI RECEIVE**: FZED's System Exclusive from the editor (F0 7D 46 5A 11 header, 12 data of 35 words, 13 end) becomes a new voice, the first empty one, allocated as BACKUP / undo do. An FZED voice file keeps its record (start, end and loops moved with its area); a sound file takes the edit voice's settings, its own rate and name, and start / end / loops on the whole sample. Every message is answered on MIDI OUT (go on / again from / no memory / recording / done, the voice number), so damaged or lost messages are sent again. The collector sits in FZED's MIDI reader (only FZED's messages are kept); the rest is a new overlay, sector 70 (the code on disk is 54 KB).

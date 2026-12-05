@@ -53,7 +53,10 @@ function split(bs){const m=[];let cur=null;for(const b of bs){if(b===0xf0)cur=[b
  for(const m of bad)await page.evaluate(b=>window.__midi.receive(b),m);
  await page.waitForTimeout(200);
  const info2=await page.locator('#dumpInfo').innerText();
- check(/missing or damaged/.test(info2)&&!/Save WAV/.test(info2),'a damaged message: reported, nothing to save ('+info2.replace(/\n/g,' | ')+')');
+ check(/missing or damaged/.test(info2)&&!/Save WAV\s*Save FZED/i.test(info2)&&/Save diagnostic/i.test(info2),'a damaged message: reported; a gapped WAV and the diagnostic offered ('+info2.replace(/\n/g,' | ')+')');
+ const [dl3]=await Promise.all([page.waitForEvent('download'),page.locator('#dumpInfo button',{hasText:'Save diagnostic'}).click()]);
+ const diag=fs.readFileSync(await dl3.path(),'utf8');
+ check(/1 × checksum \(type 2, 121 bytes\)/.test(diag)&&/damaged messages/.test(diag),'the diagnostic names the damaged message:\n'+diag.split('\n').slice(0,14).join('\n'));
  check(errors.length===0,'no page errors '+JSON.stringify(errors));
  await browser.close();server.close();console.log(ok?'ALL PASS':'SOME FAIL');process.exit(ok?0:1);
 })();

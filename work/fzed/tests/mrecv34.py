@@ -115,6 +115,14 @@ v = nv[0] if nv else EV; a0 = d32(v) & 0x1fffff
 check(st == 4 and len(nv) == 1 and [g['wv'](a0 + k) for k in range(N2)] == w2, 'sound file: V%02d holds its %d words (status %r; a damaged message sent again: %d)' % (q or 0, N2, st, stats.get('resent', 0)))
 check(mv(8) == 0 and mv(0xc) == N2 - 1 and all(mv(0x14 + 8 * k) == 0 and mv(0x18 + 8 * k) == N2 - 1 for k in range(8)), 'start / end / every loop on the whole sample')
 check(c.m[v + 0xb1] == 2 and bytes(c.m[v + 0xb2:v + 0xbe]) == b'MY WAV      ' and bytes(c.m[v + 0x10:v + 0x14]) == bytes(c.m[EV + 0x10:EV + 0x14]) and bytes(c.m[v + 0x54:v + 0xb0]) == bytes(c.m[EV + 0x54:EV + 0xb0]), 'rate 9K and name from the file, the rest from the edit voice')
+# 2b. RH35: the edit voice empty: the first voice that holds a sound is the template
+sv = bytes(c.m[EV + 0x10:EV + 0x12]); c.m[EV + 0x10] = c.m[EV + 0x11] = 0
+first = [v for v in slots if c.rd16(v + 0x10)][0]
+used0 = [v for v in slots if c.rd16(v + 0x10)]
+(st, q), stats = send(w2[:200], r2, False)
+nv = [v for v in slots if c.rd16(v + 0x10) and v not in used0]
+check(st == 4 and len(nv) == 1 and bytes(c.m[nv[0] + 0x54:nv[0] + 0xb0]) == bytes(c.m[first + 0x54:first + 0xb0]), 'edit voice empty: V%02d made, settings from V%02d (status %r)' % (q or 0, (first - 0x2288) // 0xc0 + 1, st))
+c.m[EV + 0x10:EV + 0x12] = sv
 # 3. refused while recording; no memory
 c.m[0x8010] = 2; feed(header(100, r2, False)); r = wait_reply(3_000_000); c.m[0x8010] = 0
 check(r and r[0][0] == 3, 'refused while recording (%r)' % r)

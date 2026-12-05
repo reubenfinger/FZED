@@ -90,10 +90,16 @@ MRH:                ; header
     call L61DB
     test byte [THT+5],1
     jnz .rg
-    mov bl,6                ; no record given: the edit voice is the template
-    cmp word [si+0x10],0
-    jz .rp
-    jmp short .fv
+    cmp word [si+0x10],0    ; no record given: the edit voice is the template; RH35: if it is empty, the first
+    jnz .fv                 ; voice that holds a sound
+    mov si,0x2288
+    mov cx,64
+.t: cmp word [si+0x10],0
+    jnz .fv
+    add si,0xc0
+    loop .t
+    mov bl,6                ; (no voice holds a sound)
+    jmp short .rp
 .rg: mov si,LVBUF
 .fv: mov di,0x2288          ; the first empty voice
     mov cx,64

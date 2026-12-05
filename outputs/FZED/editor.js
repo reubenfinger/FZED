@@ -655,24 +655,36 @@ function fzWav(words,rate){const n=words.length,b=new ArrayBuffer(44+n*2),v=new 
 function fzVoiceFile(rec,words){const b=new ArrayBuffer(8+0xc0+4+words.length*2),v=new DataView(b),u=new Uint8Array(b);u.set([...'FZEDVOX1'].map(c=>c.charCodeAt(0)),0);u.set(rec,8);v.setUint32(8+0xc0,words.length,true);for(let i=0;i<words.length;i++)v.setInt16(12+0xc0+i*2,words[i],true);return new Blob([b],{type:'application/octet-stream'});}
 function fzSave(blob,name){const url=URL.createObjectURL(blob);node('a',{href:url,download:name}).click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function dumpShow(text,progress=null,actions=[]){const box=$('dumpInfo');if(!box)return;box.hidden=false;box.replaceChildren(node('span',{},text));if(progress!==null){const p=node('progress',{max:'1'});p.value=progress;box.append(p);}if(actions.length){const row=node('div',{class:'dump-actions'});row.append(...actions);box.append(row);}icons();}
-function dumpWatch(ms,text){clearTimeout(dump.timer);dump.timer=setTimeout(()=>{if(dump.on){dump.on=false;dumpShow(text);status(text);}},ms);}
+function dumpWatch(ms,text){clearTimeout(dump.timer);dump.timer=setTimeout(()=>{if(dump.on){dump.on=false;dumpShow(text,null,dump.diag?[dumpDiagButton()]:[]);status(text);}},ms);}
+// RH34b: a record of what arrived during a Get voice, to save as a text file (which messages were damaged, how, and what
+// else came in on that input meanwhile)
+function hex(a,max=400){return Array.from(a.slice(0,max),b=>b.toString(16).padStart(2,'0')).join(' ')+(a.length>max?` … (${a.length} bytes)`:'');}
+function dumpDiagIn(data){const d=dump.diag,t=performance.now()-d.t0;d.events++;
+ if(data[0]===0xf0&&data[1]===0x7d&&data[2]===0x46&&data[3]===0x5a){const r=fzDumpParse(data),k=r.error?`${r.error} (type ${data[4]}, ${data.length} bytes)`:`type ${r.type} ok, ${data.length} bytes`;d.kinds[k]=(d.kinds[k]||0)+1;d.lens[data.length]=(d.lens[data.length]||0)+1;
+  if(r.type===2&&!r.error){if(d.lastQ!==null&&r.q!==d.lastQ+1&&d.gaps.length<40)d.gaps.push(`${t.toFixed(0)} ms: after ${d.lastQ} came ${r.q}`);d.lastQ=r.q;d.good++;}
+  if(r.error&&d.bad.length<12){d.bad.push(`${t.toFixed(0)} ms, ${r.error}, ${data.length} bytes (a good data message is 121): ${hex(data)}`);}
+  if(r.error&&d.bad.length>=12)d.moreBad++;}
+ else{const k=data[0]===0xf0?`other System Exclusive (${data.length} bytes): ${hex(data,24)}`:`status ${data[0].toString(16)}`;d.other[k]=(d.other[k]||0)+1;}}
+function dumpDiagText(){const d=dump.diag;if(!d)return'';const L=[`FZED Get voice diagnostic · ${new Date().toISOString()}`,`input: ${$('inputPort').selectedOptions[0]?.textContent||'?'}`,`MIDI events on that input during the receive: ${d.events}`,`header: ${dump.n?dump.n+' words, '+Math.ceil(dump.n/49)+' data messages expected':'not received'}`,`data messages received intact: ${d.good}`,'','FZED messages by kind:',...Object.entries(d.kinds).map(([k,v])=>`  ${v} × ${k}`),'','FZED message lengths:',...Object.entries(d.lens).map(([k,v])=>`  ${k} bytes: ${v}`),'','other MIDI on that input meanwhile:',...(Object.keys(d.other).length?Object.entries(d.other).map(([k,v])=>`  ${v} × ${k}`):['  none']),'','gaps in the numbering (first 40):',...(d.gaps.length?d.gaps.map(x=>'  '+x):['  none']),'','damaged messages (first 12, bytes in hex):',...(d.bad.length?d.bad.map(x=>'  '+x):['  none']),d.moreBad?`  … and ${d.moreBad} more`:''];return L.join('\n');}
+function dumpDiagButton(){return button('Save diagnostic','file-text',()=>fzSave(new Blob([dumpDiagText()],{type:'text/plain'}),'FZED_get_voice_diagnostic.txt'));}
 function fzDump(m){
  if(m[4]===0x21){putReply(m[5],m[6]|m[7]<<7);return;}
  if(!dump.on){monitorLog([0xf0,0x7d,0x46,0x5a,m[4]]);return;}
  const r=fzDumpParse(m);
  if(r.error){dump.errors.push(r.error);dumpWatch(4000,'Receive stopped: no more data from the FZ');return;}
  if(r.type===1){Object.assign(dump,{n:r.words,rec:r.rec,words:new Int16Array(r.words),next:0,lost:0,t0:performance.now(),errors:[]});monitorLog([0xf0,0x7d,0x46,0x5a,1]);dumpShow(`Receiving ${r.words} words…`,0);dumpWatch(4000,'Receive stopped: no more data from the FZ');return;}
- if(!dump.words){dumpWatch(4000,'Receive stopped: no header from the FZ');return;}
+ if(!dump.words){clearTimeout(dump.timer);dump.timer=setTimeout(()=>{if(dump.on){dump.on=false;const t='Receive stopped: no header from the FZ. Save the diagnostic and send it to me';dumpShow(t,null,[dumpDiagButton()]);status(t);}},4000);return;}
  if(r.type===2){if(r.q!==dump.next)dump.lost+=Math.max(1,r.q-dump.next);dump.next=r.q+1;const at=r.q*49;for(let i=0;i<49&&at+i<dump.n;i++)dump.words[at+i]=r.w[i];
   const done=Math.min(1,dump.next*49/dump.n),secs=(performance.now()-dump.t0)/1000,left=done>0?secs*(1-done)/done:0;
   if(r.q%8===0)dumpShow(`Receiving ${Math.round(done*100)}% · ${Math.ceil(left)} s left`,done);dumpWatch(4000,'Receive stopped: no more data from the FZ');return;}
  if(r.type===3){clearTimeout(dump.timer);dump.on=false;monitorLog([0xf0,0x7d,0x46,0x5a,3]);
   if(r.cancelled){dumpShow('Cancelled on the FZ');status('MIDI SEND cancelled');return;}
   const bad=dump.lost+dump.errors.length+(r.count*49<dump.n?1:0);
-  if(bad){const t=`${Math.max(1,dump.lost,dump.errors.length)} message(s) missing or damaged: nothing saved. Try again, with nothing else sending on that MIDI cable`;dumpShow(t);status(t);return;}
+  if(bad){const t=`${Math.max(1,dump.lost,dump.errors.length)} of ${Math.ceil(dump.n/49)} message(s) missing or damaged. Save the diagnostic and send it to me; the WAV below has silence where they were.`;const info=fzVoiceInfo(dump.rec,dump.n),base=(info.name.replace(/[^A-Za-z0-9_-]+/g,'_')||'FZ_VOICE')+'_GAPS';
+   dumpShow(t,null,[dumpDiagButton(),button('Save WAV (with gaps)','download',()=>fzSave(fzWav(dump.words.slice(info.start,info.end+1),info.rate),base+'.wav'))]);status(t);return;}
   const info=fzVoiceInfo(dump.rec,dump.n),words=dump.words,rec=Uint8Array.from(dump.rec),secs=((performance.now()-dump.t0)/1000).toFixed(1);
   const base=info.name.replace(/[^A-Za-z0-9_-]+/g,'_')||'FZ_VOICE',trimmed=words.slice(info.start,info.end+1);
-  dumpShow(`${info.name} · ${(trimmed.length/info.rate).toFixed(2)} s at ${info.rate/1000} kHz · received in ${secs} s`,null,[button('Save WAV','download',()=>fzSave(fzWav(trimmed,info.rate),base+'.wav')),button('Save FZED voice','save',()=>fzSave(fzVoiceFile(rec,words),base+'.fzedv'))]);
+  dumpShow(`${info.name} · ${(trimmed.length/info.rate).toFixed(2)} s at ${info.rate/1000} kHz · received in ${secs} s`,null,[button('Save WAV','download',()=>fzSave(fzWav(trimmed,info.rate),base+'.wav')),button('Save FZED voice','save',()=>fzSave(fzVoiceFile(rec,words),base+'.fzedv')),dumpDiagButton()]);
   status(`Voice received: ${info.name}`);}
 }
 async function sysexReady(why){  // System Exclusive access, an input from the FZ and an enabled output (true when all there)
@@ -685,7 +697,7 @@ async function sysexReady(why){  // System Exclusive access, an input from the F
 async function getVoice(){
  try{
   if(!await sysexReady('the editor asks the FZ to send'))return;
-  Object.assign(dump,{on:true,words:null,errors:[],lost:0});
+  Object.assign(dump,{on:true,words:null,errors:[],lost:0,n:0,diag:{t0:performance.now(),events:0,kinds:{},lens:{},other:{},gaps:[],bad:[],moreBad:0,good:0,lastQ:null}});
   dumpShow('Asking the FZ (FZED 45 MIDI SEND)…',0);
   enqueue([...mux(45,0),...mux(45,127)],'MIDI SEND');
   dumpWatch(4000,'No answer from the FZ: check its MIDI OUT goes to the chosen input, and that FZED is RH33 or later');
@@ -697,7 +709,7 @@ async function getVoice(){
 // q = next wanted; 1 again from q; 2 no memory; 3 recording; 4 done, q = voice; 5 bad header; 6 edit voice empty).
 // Two data messages ahead at most (the FZED reader drops a backlog of 200 bytes).
 const put={on:false};
-const PUT_ERR={2:'No memory or no empty voice on the FZ',3:'The FZ is recording: try again when it is done',5:'The FZ did not take the header: try again',6:'Sound files take their settings from the FZ\'s edit voice: choose a voice that holds a sound on the FZ first'};
+const PUT_ERR={2:'No memory or no empty voice on the FZ',3:'The FZ is recording: try again when it is done',5:'The FZ did not take the header: try again',6:'Sound files take their settings from a voice on the FZ, and none holds a sound yet: record or load one first'};
 function fzPack(bytes){const out=[];for(let k=0;k<bytes.length;k+=7){const g=bytes.slice(k,k+7);while(g.length<7)g.push(0);out.push(g.reduce((t,b,i)=>t|((b>>7)&1)<<i,0));for(const b of g)out.push(b&0x7f);}return out;}
 function fzMsg(t,body){return[0xf0,0x7d,0x46,0x5a,t,...body,body.reduce((a,b)=>a+b,0)&0x7f,0xf7];}
 function putHeader(n,rec,given){const r=[...rec];while(r.length<0xc4)r.push(0);return fzMsg(0x11,[1,given?1:0,n&0x7f,n>>7&0x7f,n>>14&0x7f,...fzPack(r)]);}
@@ -816,7 +828,7 @@ function monitorLog(data,dir='IN '){
  $('monitor').textContent=monitorLines.join('\n');
 }
 function listening(input){const v=$('inputPort').value;if(v!=='*')return input.id===v;const out=access?.outputs?.get?.($('outputPort').value);return !(out&&out.name&&out.name===input.name);}  // All inputs: every port but the FZ interface's own
-function incoming(input,data){if(!listening(input)||data.length<1)return;if(data[0]===0xf0&&data[1]===0x7d&&data[2]===0x46&&data[3]===0x5a){fzDump(data);return;}monitorLog(data);const type=data[0]&0xf0,ch=data[0]&15;
+function incoming(input,data){if(!listening(input)||data.length<1)return;if(dump.on&&dump.diag)dumpDiagIn(data);if(data[0]===0xf0&&data[1]===0x7d&&data[2]===0x46&&data[3]===0x5a){fzDump(data);return;}monitorLog(data);const type=data[0]&0xf0,ch=data[0]&15;
  if(type===0xb0&&data.length>=3){
   if(slMode()){if(!learning)slCc(data[1],data[2]);return;}
   if($('followMode').value!=='off')fzObserve(data);  // Remote SL: every CC from the SL, on whatever channel it sends
