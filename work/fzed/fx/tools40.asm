@@ -175,11 +175,14 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     add bl,89-19
     jmp LF3CC
 .s44: cmp bl,24               ; RH32: 44 DISINTEGRATE OFF 0-63 / ON 64-127 (HISS, DECAY, DROPOUTS, EVEN AGEING keep their values)
-    jnz .s10
+    jnz .s45
     shl al,2                ; (bit 6 of the value, 64-127: on)
     sbb al,al
     mov [DISEN],al
     ret
+.s45: cmp bl,25               ; RH33: 45 MIDI SEND (fx/mdump.asm)
+    jnz .s10
+    jmp MDCC
 .s10: cmp byte [STSEL],11     ; PERF40H: 11 voice pick, 12 voice select, 13 exit: tools overlay 3
     jb .s
     cmp byte [STSEL],16     ; PERF40L: 16-18 (next, order, skew) are STRETCH too

@@ -2630,6 +2630,7 @@ section xt follows=lv vstart=0xDC00
 %include "fx/fx5xi.asm"
 %include "fx/capr3u.asm"
 %include "fx/dis3.asm"
+%include "fx/mdump.asm"                        ; RH33: fast MIDI SEND
 XTEND:
 %if ($-$$) > 0x1000
 %error code sectors 40-43 full

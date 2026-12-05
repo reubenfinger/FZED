@@ -64,6 +64,13 @@ GLDUE:              ; CF=1 if less than one cycle of the frame (3 x LWL timer un
 ; out of its queue (write pointer 0BE0h put back), so only MIDI OUT sends it and the FZ itself never acts on it.
 SOL: db 0xff,0xff,0xff,0xff,0xff   ; last sent: state, rate, slices, RH32 gain, trigger (FFh: send)
 STSTAT:             ; main loop, then on into GLSTEP
+    cmp byte [MDS],0        ; RH33: MIDI SEND going: it has MIDI OUT (STATUS OUT waits, also while its last
+    jz .ns                  ; messages are still in the FZ's queue: STATUS OUT writes to the 8251 itself)
+    call MDRUN
+.wt: jmp GLSTEP
+.ns: mov al,[0xada]
+    cmp al,[0xadc]
+    jnz .wt
     cmp byte [STOUT],64
     jb GLSTEP
     mov bx,SOL

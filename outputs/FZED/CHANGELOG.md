@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## Fast MIDI Send (next, RH33, trial)
+
+- FZED: **FZED 45 MIDI SEND** sends the edit voice (its settings and its memory area) to MIDI OUT as FZED's own System Exclusive (F0 7D 46 5A ...): 7 data bytes in 8 MIDI bytes, numbered and checksummed messages, no reply to wait for; about 2,400 data bytes a second in the emulator (the FZ's own MIDI dump: under 1,400). In the background, through the FZ's own interrupt-driven MIDI OUT queue (whole messages only), so the FZ keeps playing; STATUS OUT waits. Refused while recording; a second press cancels.
+- Editor: **Get voice from FZ** asks for it (FZED 45), receives it and saves a WAV (start .. end, at the voice's rate) or an FZED voice file (.fzedv). Asks for System Exclusive access only then.
+- From the ROM (Ghidra): the FZ's own MIDI dump sends 64 bytes as 128 nibbles and waits for a reply after each, and stops the FZ while it runs (work/ghidra/FZ1_ROM_midi_dump.md).
+- Emulator: `mdump33.py`; editor: `test_mdump.cjs` (fed the emulator's bytes).
+
 ## Fixes After RH31 Tests (next, RH32, trial)
 
 - FZED: **DISINTEGRATE ON / OFF** (FZED 44, off at start): disintegration only acts when it is on, so stray HISS / DECAY / DROPOUTS values no longer act unbidden.

@@ -28,6 +28,12 @@ Use a MIDI interface whose output reaches the FZ's MIDI input. If you want to pl
 
 Use a browser with Web MIDI support, such as Chrome or Edge. Grant MIDI access when requested. If opening the HTML file does not provide MIDI access, open the editor through localhost. Avoid sending the same notes through two parallel MIDI routes.
 
+### Getting A Voice From The FZ (RH33)
+
+**Get voice from FZ** (sidebar) copies the FZ's edit voice into the editor over MIDI, and saves it as a **WAV** (the sample from its start to its end, at its own rate) or an **FZED voice file** (`.fzedv`: the voice's settings and its whole memory area, for loading back later). It needs a second MIDI cable: the FZ's MIDI OUT to the editor's chosen input, as well as the editor's output to the FZ. The first time, the browser asks to allow System Exclusive messages: allow it.
+
+The button sends **FZED 45 MIDI SEND**; the FZ shows MIDI SEND... and then MIDI SEND: DONE. It sends FZED's own System Exclusive: 7 data bytes in every 8 MIDI bytes and no reply to wait for, about 2,400 bytes a second, nearly twice the FZ's own MIDI dump (a 1-second 36 kHz sample takes about 30 seconds; at 9 kHz, under 8). It runs in the background, so the FZ keeps playing while it sends. STATUS OUT waits until it is done; notes from the FZ's own keyboard still go out, between the messages. Not while recording is armed or running. Pressing it again (FZED 45 below 64, then 120-127) while it sends cancels it. Every message is numbered and checksummed: if one goes missing or is damaged, the editor saves nothing and says so; try again, with nothing else sending on that MIDI cable.
+
 ### Follow Controls From MIDI
 
 **Follow** has three choices. **Off** keeps the existing MIDI Learn behavior. **Display only** follows incoming controls without sending those changes back to the FZ; use this when your controller already reaches the FZ directly. **Follow and forward** updates the editor and passes each incoming CC to the FZ once; use this when the controller reaches the computer but is not otherwise connected to the FZ. Output must be enabled for forwarding, and input and output must be separate MIDI ports.
@@ -848,6 +854,7 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 | Record Auto | CC108 | INACTIVE 0-63; TRIGGER 64-127 |
 | Record Stop | CC109 | INACTIVE 0-63; TRIGGER 64-127 |
 | Status Out | FZED 24 | OFF 0-63; ON 64-127 (sends CC3 on channel 16: 0-6 record state IDLE, ARMED, WAIT, REC, DONE, USED, NO MEMORY; RH32: 8 / 9 input gain 0 dB / -20 dB; 16-19 rate 36K, 18K, 9K, 4.5K; RH32: 32-63 trigger level, 32 + T / 8; 64 + slice count. Gills Core 150 or later needed from RH32) |
+| MIDI Send | FZED 45 | below 64 arms; 120-127 sends the edit voice to MIDI OUT as FZED System Exclusive (again while sending: cancel). See Getting A Voice From The FZ (RH33) |
 | Render FX | FZED 34 | below 64 arms, 120-127 renders the FX Type effect, whatever EXT module is chosen (the module stays chosen) |
 | Exit FZED | FZED 14, then FZED 13 | FZED 13 = 0-63 leaves as ESC (edits put back). To leave as ENTER, first set FZED 14 to what is kept (0-42 the sound edits, 43-85 all of the edit voice, 86-127 everything, bank voices too), then FZED 13 = 64-127 |
 
