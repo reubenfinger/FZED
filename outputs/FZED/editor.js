@@ -657,6 +657,7 @@ function fzSave(blob,name){const url=URL.createObjectURL(blob);node('a',{href:ur
 function dumpShow(text,progress=null,actions=[]){const box=$('dumpInfo');if(!box)return;box.hidden=false;box.replaceChildren(node('span',{},text));if(progress!==null){const p=node('progress',{max:'1'});p.value=progress;box.append(p);}if(actions.length){const row=node('div',{class:'dump-actions'});row.append(...actions);box.append(row);}icons();}
 function dumpWatch(ms,text){clearTimeout(dump.timer);dump.timer=setTimeout(()=>{if(dump.on){dump.on=false;dumpShow(text);status(text);}},ms);}
 function fzDump(m){
+ if(m[4]===0x21){putReply(m[5],m[6]|m[7]<<7);return;}
  if(!dump.on){monitorLog([0xf0,0x7d,0x46,0x5a,m[4]]);return;}
  const r=fzDumpParse(m);
  if(r.error){dump.errors.push(r.error);dumpWatch(4000,'Receive stopped: no more data from the FZ');return;}
@@ -674,17 +675,81 @@ function fzDump(m){
   dumpShow(`${info.name} · ${(trimmed.length/info.rate).toFixed(2)} s at ${info.rate/1000} kHz · received in ${secs} s`,null,[button('Save WAV','download',()=>fzSave(fzWav(trimmed,info.rate),base+'.wav')),button('Save FZED voice','save',()=>fzSave(fzVoiceFile(rec,words),base+'.fzedv'))]);
   status(`Voice received: ${info.name}`);}
 }
+async function sysexReady(why){  // System Exclusive access, an input from the FZ and an enabled output (true when all there)
+ if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');
+ if(!access||!access.sysexEnabled){if(access)for(const i of access.inputs.values())i.onmidimessage=null;const keepIn=$('inputPort').value,keepOut=$('outputPort').value;access=await navigator.requestMIDIAccess({sysex:true});fillPorts();if(keepIn)$('inputPort').value=keepIn;if(keepOut)$('outputPort').value=keepOut;access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};}
+ if(!$('inputPort').value){const t='Choose the MIDI input the FZ\'s MIDI OUT is connected to';status(t);dumpShow(t);return false;}
+ if(!armed||!output()){const t='Enable MIDI output first: '+why;status(t);dumpShow(t);return false;}
+ return true;
+}
 async function getVoice(){
  try{
-  if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');
-  if(!access||!access.sysexEnabled){if(access)for(const i of access.inputs.values())i.onmidimessage=null;const keepIn=$('inputPort').value,keepOut=$('outputPort').value;access=await navigator.requestMIDIAccess({sysex:true});fillPorts();if(keepIn)$('inputPort').value=keepIn;if(keepOut)$('outputPort').value=keepOut;access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};}
-  if(!$('inputPort').value){status('Choose the MIDI input the FZ\'s MIDI OUT is connected to');dumpShow('Choose the MIDI input the FZ\'s MIDI OUT is connected to');return;}
-  if(!armed||!output()){status('Enable MIDI output first: the editor asks the FZ to send');dumpShow('Enable MIDI output first');return;}
+  if(!await sysexReady('the editor asks the FZ to send'))return;
   Object.assign(dump,{on:true,words:null,errors:[],lost:0});
   dumpShow('Asking the FZ (FZED 45 MIDI SEND)…',0);
   enqueue([...mux(45,0),...mux(45,127)],'MIDI SEND');
   dumpWatch(4000,'No answer from the FZ: check its MIDI OUT goes to the chosen input, and that FZED is RH33 or later');
  }catch(e){status(e.message);dumpShow(e.message);}
+}
+// ---- RH34 FAST MIDI RECEIVE: the editor sends a voice to the FZ (a new voice, the first empty one): an FZED voice file
+// as it was, or any sound file the browser can open (mono, resampled to the chosen FZ rate; the FZ's edit voice gives
+// the other settings). F0 7D 46 5A 11 header / 12 data (35 words) / 13 end; the FZ answers each with 21 s q (0 go on,
+// q = next wanted; 1 again from q; 2 no memory; 3 recording; 4 done, q = voice; 5 bad header; 6 edit voice empty).
+// Two data messages ahead at most (the FZED reader drops a backlog of 200 bytes).
+const put={on:false};
+const PUT_ERR={2:'No memory or no empty voice on the FZ',3:'The FZ is recording: try again when it is done',5:'The FZ did not take the header: try again',6:'Sound files take their settings from the FZ\'s edit voice: choose a voice that holds a sound on the FZ first'};
+function fzPack(bytes){const out=[];for(let k=0;k<bytes.length;k+=7){const g=bytes.slice(k,k+7);while(g.length<7)g.push(0);out.push(g.reduce((t,b,i)=>t|((b>>7)&1)<<i,0));for(const b of g)out.push(b&0x7f);}return out;}
+function fzMsg(t,body){return[0xf0,0x7d,0x46,0x5a,t,...body,body.reduce((a,b)=>a+b,0)&0x7f,0xf7];}
+function putHeader(n,rec,given){const r=[...rec];while(r.length<0xc4)r.push(0);return fzMsg(0x11,[1,given?1:0,n&0x7f,n>>7&0x7f,n>>14&0x7f,...fzPack(r)]);}
+function putData(q,words,at){const b=[];for(let i=0;i<35;i++){const w=at+i<words.length?words[at+i]&0xffff:0;b.push(w&0xff,w>>8);}return fzMsg(0x12,[q&0x7f,q>>7,...fzPack(b)]);}
+function putShow(extra=[]){const done=put.n?Math.min(1,put.base/put.n):0,secs=(performance.now()-put.t0)/1000,left=done>0?secs*(1-done)/done:0;dumpShow(`Sending ${put.name} to the FZ: ${Math.round(done*100)}%${done>0?` · ${Math.ceil(left)} s left`:''}`,done,[button('Cancel','x',()=>putStop('Cancelled: the FZ keeps what arrived as an unfinished voice until the next send'))]);}
+function putStop(text){put.on=false;clearTimeout(put.timer);dumpShow(text);status(text);}
+function putSend(bytes){output()?.send(bytes);}
+function putPump(){  // keep two data messages in flight
+ if(!put.on||put.stage!=='data')return;
+ while(put.next<put.n&&put.next<put.base+2){putSend(putData(put.next,put.words,put.next*35));put.next++;}
+ if(put.base>=put.n&&put.stage==='data'){put.stage='end';putSend(fzMsg(0x13,[put.n&0x7f,put.n>>7]));}
+ putArm();
+}
+function putArm(){clearTimeout(put.timer);put.timer=setTimeout(()=>{if(!put.on)return;if(++put.tries>8){putStop('No answer from the FZ: check both MIDI cables, and that FZED is RH34 or later');return;}
+ if(put.stage==='header'){putSend(put.header);putArm();}else if(put.stage==='end'){putSend(fzMsg(0x13,[put.n&0x7f,put.n>>7]));putArm();}else{put.next=put.base;putPump();}},put.stage==='header'?6000:1500);}
+function putReply(s,q){
+ if(!put.on)return;put.tries=0;
+ if(s===4){put.on=false;clearTimeout(put.timer);const secs=((performance.now()-put.t0)/1000).toFixed(1);dumpShow(`${put.name} is V${String(q).padStart(2,'0')} on the FZ · sent in ${secs} s`);status(`Voice sent: V${String(q).padStart(2,'0')}`);return;}
+ if(PUT_ERR[s]){if(s===5&&put.stage==='header'&&put.hdrTries++<2){putSend(put.header);putArm();return;}putStop(PUT_ERR[s]);return;}
+ if(put.stage==='header'){if(s===0){put.stage='data';put.t0=performance.now();putPump();putShow();}return;}
+ if(s===0){if(q>put.base){put.base=q;if(put.base%16===0||put.base>=put.n)putShow();}putPump();return;}
+ if(s===1){put.base=Math.max(put.base,q);put.next=put.base;if(put.stage==='end')put.stage='data';putPump();}
+}
+async function fzReadSound(file,rate){  // any file the browser decodes, mono, at the FZ rate
+ const ctx=new OfflineAudioContext(1,1,rate),buf=await ctx.decodeAudioData(await file.arrayBuffer());
+ const n=buf.length,words=new Int16Array(n);
+ for(let i=0;i<n;i++){let v=0;for(let c=0;c<buf.numberOfChannels;c++)v+=buf.getChannelData(c)[i];v/=buf.numberOfChannels;words[i]=Math.max(-32768,Math.min(32767,Math.round(v*32767)));}
+ return words;
+}
+function fzName(file){return(file.name.replace(/\.[^.]*$/,'').toUpperCase().replace(/[^A-Z0-9 \-+.]/g,' ').slice(0,12)).padEnd(12,' ');}
+async function putVoice(file,rateCode){
+ try{
+  if(!await sysexReady('the editor sends to the FZ'))return;
+  let words,rec,given,name;
+  const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  if(String.fromCharCode(...head)==='FZEDVOX1'){const b=new DataView(await file.arrayBuffer());rec=Array.from(new Uint8Array(b.buffer,8,0xc0));const n=b.getUint32(8+0xc0,true);words=new Int16Array(n);for(let i=0;i<n;i++)words[i]=b.getInt16(12+0xc0+i*2,true);given=true;name=fzVoiceInfo(rec,n).name;}
+  else{const rate=FZ_RATES[rateCode];dumpShow(`Reading ${file.name}…`);words=await fzReadSound(file,rate);rec=new Array(0xc0).fill(0);rec[0xb1]=rateCode;const nm=fzName(file);for(let i=0;i<12;i++)rec[0xb2+i]=nm.charCodeAt(i);given=false;name=nm.trim()||'SOUND';}
+  if(!words.length){putStop('That file holds no sound');return;}
+  if(words.length>=0x1fff00){putStop('Too long for the FZ');return;}
+  Object.assign(put,{on:true,stage:'header',name,words,n:Math.ceil(words.length/35),base:0,next:0,tries:0,hdrTries:0,t0:performance.now()});
+  put.header=putHeader(words.length,rec,given);
+  dumpShow(`Sending ${name}: waiting for the FZ…`,0);putSend(put.header);putArm();
+ }catch(e){putStop('Could not send: '+e.message);}
+}
+function sendVoice(){  // choose a file; for a sound file, the FZ rate
+ const pick=node('input',{type:'file',accept:'.fzedv,audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg'});
+ pick.onchange=async()=>{const file=pick.files[0];if(!file)return;
+  const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  if(String.fromCharCode(...head)==='FZEDVOX1'){putVoice(file,0);return;}
+  const sel=node('select',{'aria-label':'FZ sample rate'});['36 kHz','18 kHz','9 kHz','4.5 kHz'].forEach((t,i)=>sel.append(node('option',{value:String(i)},t)));sel.value='1';
+  const box=$('dumpInfo');box.hidden=false;box.replaceChildren(node('span',{},`${file.name}: send at`),sel);const row=node('div',{class:'dump-actions'});row.append(button('Send to FZ','send',()=>putVoice(file,Number(sel.value))),button('Cancel','x',()=>{box.hidden=true;}));box.append(row);icons();};
+ pick.click();
 }
 async function connect(){try{if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');access=await navigator.requestMIDIAccess({sysex:false});fillPorts();access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};status('MIDI connected · select ports, then enable output');}catch(e){status(e.message);}}
 // ---- Novation ReMOTE SL with the FZED templates: every CC from the SL input port, any channel. ----
@@ -798,6 +863,7 @@ $('thru').onchange=releaseNotes;
 $('clearLearn').onclick=()=>{learning=null;const visible=current();if(state.group==='fx')visible.push(...profile.controls.filter(d=>d.group==='fx'&&[100,101].includes(d.code)));for(const descriptor of visible){if(isAction(descriptor))for(const [raw]of actionOptions(descriptor))delete state.mappings[mapKey(descriptor,raw)];else delete state.mappings[mapKey(descriptor)];}save();render();};
 $('sendPage').onclick=async()=>{const list=current().filter(d=>!isAction(d)&&d.code!==111&&state.values[key(d)]!==undefined);if(!armed||!output()){status('Enable output first');return;}if(!list.length){status('No stored values on this view');return;}if(await confirmAction('Send '+list.length+' values?', 'Only this view is sent. No recording, render, initialise or replacement commands are included.'))for(const d of list)enqueue(encode(d,state.values[key(d)]),d.label,key(d));};
 $('getVoice').onclick=getVoice;
+$('sendVoice').onclick=sendVoice;
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({format:STORAGE,layout:110,target:profile.target,sourceCore:profile.sourceCore,values:state.values,mappings:state.mappings},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=node('a',{href:url,download:'FZED_settings.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;try{if(file.size>1024*1024)throw Error('Settings file too large');const data=validate(JSON.parse(await file.text()));state.values=data.values;state.mappings=data.mappings;const fx=state.values['cc:112'];state.variants.fx=fx===undefined?-1:fxVariant(fx);save();render();status('Settings opened in the editor only · no MIDI sent');}catch(e){status('Import refused: '+e.message);}finally{$('file').value='';}};
 $('octaveDown').onclick=()=>{octave=Math.max(0,octave-1);keyboard();};$('octaveUp').onclick=()=>{octave=Math.min(5,octave+1);keyboard();};$('keysToggle').onclick=()=>{releaseNotes();$('keys').hidden=!$('keys').hidden;};

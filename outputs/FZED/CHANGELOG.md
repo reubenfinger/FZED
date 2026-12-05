@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## Fast MIDI Receive (next, RH34, trial)
+
+- FZED: **MIDI RECEIVE**: FZED's System Exclusive from the editor (F0 7D 46 5A 11 header, 12 data of 35 words, 13 end) becomes a new voice, the first empty one, allocated as BACKUP / undo do. An FZED voice file keeps its record (start, end and loops moved with its area); a sound file takes the edit voice's settings, its own rate and name, and start / end / loops on the whole sample. Every message is answered on MIDI OUT (go on / again from / no memory / recording / done, the voice number), so damaged or lost messages are sent again. The collector sits in FZED's MIDI reader (only FZED's messages are kept); the rest is a new overlay, sector 70 (the code on disk is 54 KB).
+- Editor: **Send voice to FZ**: an FZED voice file, or any sound file the browser opens, at 36 / 18 / 9 / 4.5 kHz; two messages ahead, about 2,300 bytes a second in the emulator.
+- Emulator: `mrecv34.py` (a voice file, a sound file with a damaged message, refused while recording, no memory), `mrecv34e.py` (the editor's own messages); editor: `test_mput.cjs`.
+
 ## Fast MIDI Send (next, RH33, trial)
 
 - FZED: **FZED 45 MIDI SEND** sends the edit voice (its settings and its memory area) to MIDI OUT as FZED's own System Exclusive (F0 7D 46 5A ...): 7 data bytes in 8 MIDI bytes, numbered and checksummed messages, no reply to wait for; about 2,400 data bytes a second in the emulator (the FZ's own MIDI dump: under 1,400). In the background, through the FZ's own interrupt-driven MIDI OUT queue (whole messages only), so the FZ keeps playing; STATUS OUT waits. Refused while recording; a second press cancels.

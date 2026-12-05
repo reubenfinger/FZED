@@ -99,6 +99,66 @@ MXCLR:              ; bx = record: no matrix slots, no LFO 2 delay/fade
     pop si
     ret
 
+; ---------- RH34: MIDI RECEIVE's collector. A System Exclusive message's bytes after F0 go to THT (up to 240; the
+; fold / curve table: MIDI RECEIVE turns live FX off and they are built again); at F7 an FZED one (7D 46 5A 11-13) goes
+; to the receive overlay (fx/ov22.asm, sector 70). Its state is here: the overlay may be loaded again between messages.
+SXON: db 0
+SXK: dw 0
+MRV: dw 0                   ; the voice being received (0: none)
+MRA: dd 0                   ; where the next word goes
+MRN: dd 0                   ; words still to come
+MRT: dd 0                   ; its words
+MRQ: dw 0                   ; the data message wanted next
+MRDA: dd 0                  ; how far its record's addresses move
+SXST:               ; PARSE: al = F0-F7
+    cmp al,0xf0
+    jnz .e
+    mov word [SXK],0
+    mov byte [SXON],1
+    ret
+.e: cmp al,0xf7
+    jnz .x
+    cmp byte [SXON],0
+    jz .x
+    mov byte [SXON],0
+    cmp word [SXK],7
+    jb .r
+    cmp word [THT],0x467d
+    jnz .r
+    cmp byte [THT+2],0x5a
+    jnz .r
+    mov al,[THT+3]
+    sub al,0x11
+    cmp al,3
+    jae .r
+    mov byte [CVAL],0       ; (THT held the message: the curve and ring tables are built again when next needed)
+    mov byte [RSHC],0
+    push word MRXGO
+    push word 0x4046
+    jmp OVCALL
+.x: mov byte [SXON],0
+.r: ret
+SXB:                ; PARSE: a data byte with no running status
+    cmp byte [SXON],0
+    jz .r
+    mov bx,[SXK]
+    cmp bx,3                ; only FZED's (7D 46 5A ...) are kept: THT is left alone for anything else
+    jae .k
+    cmp al,[bx+SXHD]
+    jnz .no
+.k: cmp bx,240
+    jae .r
+    mov [bx+THT],al
+    inc word [SXK]
+.r: ret
+.no: mov byte [SXON],0
+    or bx,bx
+    jz .r
+    mov byte [CVAL],0
+    mov byte [RSHC],0
+    ret
+SXHD: db 0x7d,0x46,0x5a
+
 RAND:               ; al = random byte
     push dx
     mov ax,[RNDS]
@@ -131,13 +191,17 @@ PARSE:              ; MIDI in (running status): notes/pressure/bend/CC1-4 feed t
     jb .dat
     cmp al,0xf0
     jb .st
+    call SXST               ; RH34: FZED System Exclusive from the editor (MIDI RECEIVE)
     xor al,al               ; system common / SysEx: no running status
 .st: mov [RSTAT],al
     mov byte [RDCNT],0
     jmp PARSE
 .dat: mov dl,[RSTAT]
     or dl,dl
-    jz PARSE
+    jnz .d0
+    call SXB                ; RH34: inside a System Exclusive message: kept
+    jmp PARSE
+.d0:
     mov bl,dl
     and bx,0x0f             ; channel
     mov [RAWCH],bl          ; PERF39D: the channel it really arrived on (bank add / clear use it in voice mode too)

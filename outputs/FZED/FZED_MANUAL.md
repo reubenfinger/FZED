@@ -34,6 +34,15 @@ Use a browser with Web MIDI support, such as Chrome or Edge. Grant MIDI access w
 
 The button sends **FZED 45 MIDI SEND**; the FZ shows MIDI SEND... and then MIDI SEND: DONE. It sends FZED's own System Exclusive: 7 data bytes in every 8 MIDI bytes and no reply to wait for, about 2,400 bytes a second, nearly twice the FZ's own MIDI dump (a 1-second 36 kHz sample takes about 30 seconds; at 9 kHz, under 8). It runs in the background, so the FZ keeps playing while it sends. STATUS OUT waits until it is done; notes from the FZ's own keyboard still go out, between the messages. Not while recording is armed or running. Pressing it again (FZED 45 below 64, then 120-127) while it sends cancels it. Every message is numbered and checksummed: if one goes missing or is damaged, the editor saves nothing and says so; try again, with nothing else sending on that MIDI cable.
 
+### Sending A Voice To The FZ (RH34)
+
+**Send voice to FZ** (sidebar) puts a file into the FZ as a new voice, the first empty one, over the same two MIDI cables. Choose:
+
+- an **FZED voice file** (`.fzedv`, from Get voice from FZ): it comes back exactly as it was, settings, start, end and loops included; or
+- a **sound file** (WAV, AIFF, MP3, FLAC ... whatever your browser can open): it is mixed to mono and converted to the FZ rate you choose (36, 18, 9 or 4.5 kHz; 18 kHz is offered first). Its name becomes the voice's name (12 characters). Its other settings (envelopes, filter, play mode ...) are copied from the FZ's edit voice, so choose a voice that holds a sound on the FZ first; start, end and every loop are set to the whole sample.
+
+The FZ shows MIDI RECEIVE... and then MIDI RECEIVE: Vnn; the editor says which voice it became. It moves about 2,300 bytes a second (a 1-second 18 kHz sound takes about 16 seconds). Every message is checked and answered: a damaged or lost one is simply sent again. Live FX turn off while it receives. Not while recording; no memory or no empty voice is reported. Cancel in the editor leaves what arrived as an unfinished voice; the next send replaces it.
+
 ### Follow Controls From MIDI
 
 **Follow** has three choices. **Off** keeps the existing MIDI Learn behavior. **Display only** follows incoming controls without sending those changes back to the FZ; use this when your controller already reaches the FZ directly. **Follow and forward** updates the editor and passes each incoming CC to the FZ once; use this when the controller reaches the computer but is not otherwise connected to the FZ. Output must be enabled for forwarding, and input and output must be separate MIDI ports.

@@ -2684,3 +2684,5 @@ section pad66 follows=ov19 vstart=0xD400         ; RH28b: sectors 66-68, EXT mod
     times 0xC00 db 0x5a
 section ov21 follows=pad66 vstart=0xD400         ; RH28b: sector 69, the filter (render only)
 %include "fx/ov21.asm"
+section ov22 follows=ov21 vstart=0xD400         ; RH34: sector 70, MIDI RECEIVE
+%include "fx/ov22.asm"
