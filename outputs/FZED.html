@@ -169,10 +169,13 @@ header label:has(#followMode){gap:7px}
 #arm.nudge{animation:armnudge .9s ease-out 2}
 @keyframes armnudge{0%,100%{box-shadow:none}35%{box-shadow:0 0 0 3px rgba(255,75,43,.85)}}
 .dump-info{font-size:10.5px;line-height:1.45;color:#c9cbd0;display:grid;gap:6px}.dump-info progress{width:100%;height:8px}.dump-info .dump-actions{display:flex;flex-wrap:wrap;gap:6px}.dump-info .dump-actions button{font-size:10px}
+.sample-view{max-width:1100px;width:calc(100% - 32px)}.sample-view .smp-wave{display:block;width:100%;height:220px;background:#0e1014;border:1px solid #34363a;cursor:col-resize;touch-action:none}
+.sample-view .smp-facts{font-size:11px;margin:6px 0 10px}.sample-view .smp-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:8px 0}.sample-view .smp-row label{display:grid;gap:3px;font-size:10px;color:var(--muted)}
+.sample-view .smp-row input{width:92px}.sample-view #smpName{width:130px;text-transform:uppercase}.sample-view .smp-note{font-size:10.5px;color:var(--muted)}
 </style></head>
 <body>
 <header><div class="brand"><b aria-label="FZED"><em>FZ</em>ED</b><span>CASIO FZ OPTIONAL SOFTWARE</span></div><button id="connect"><i data-lucide="plug"></i>Connect MIDI</button><label>IN<select id="inputPort" aria-label="MIDI input"><option value="">None</option></select></label><label>FOLLOW<select id="followMode" aria-label="MIDI follow mode"><option value="off">Off</option><option value="display">Display only</option><option value="forward">Follow and forward</option></select></label><label class="check follow-pages"><input type="checkbox" id="followPages" checked>Follow pages</label><label>INPUT VALUES<select id="inputValues" aria-label="Incoming value format" title="Plain 0-127: any controller; each knob's travel is spread over the setting, and learned or matching controls are sent to the FZ as FZED messages. FZED messages: the input already sends what FZED receives (the manual's Appendix A), for example from a sequencer replaying the editor's output or a controller set to those numbers; followed and passed through unchanged."><option value="plain">Plain 0-127</option><option value="fzed">FZED messages (as sent)</option><option value="sl" id="inputValuesSl">Remote SL (FZED templates)</option></select></label><label>OUT<select id="outputPort" aria-label="MIDI output"><option value="">None</option></select></label><label>CH<select id="channel" aria-label="Output channel"></select></label><button id="arm" aria-pressed="false"><i data-lucide="lock"></i>Output locked</button><button id="midiActions" aria-pressed="false" title="Explicitly allow learned MIDI commands"><i data-lucide="shield-alert"></i>MIDI actions off</button><button id="panic" class="danger" title="Release notes, sustain off, CC120 and CC123"><i data-lucide="octagon-x"></i>Panic</button></header>
-<div class="workspace"><aside><nav id="navigation" aria-label="FZ pages"></nav><div class="side-bottom"><details id="monitorBox" class="monitor"><summary>MIDI monitor (in / out)</summary><pre id="monitor" aria-live="off">Nothing received yet.</pre><button id="monitorCopy" type="button">Copy</button></details><button id="getVoice" title="FZED 45 MIDI SEND: the FZ sends its edit voice to this input (needs MIDI IN from the FZ's MIDI OUT); saved as a WAV and an FZED voice file"><i data-lucide="file-audio"></i>Get voice from FZ</button><button id="sendVoice" title="Send a sound file or an FZED voice file to the FZ as a new voice (FZED RH34 or later; needs both MIDI cables)"><i data-lucide="upload"></i>Send voice to FZ</button><div id="dumpInfo" class="dump-info" hidden></div><button id="manual"><i data-lucide="book-open"></i>FZED manual</button><button id="export"><i data-lucide="download"></i>Save settings</button><button id="import"><i data-lucide="upload"></i>Open settings</button><input hidden type="file" id="file" accept=".json,application/json"><label class="check"><input type="checkbox" id="thru">Notes / bend thru</label><label class="check"><input type="checkbox" id="clock">Clock thru</label></div></aside>
+<div class="workspace"><aside><nav id="navigation" aria-label="FZ pages"></nav><div class="side-bottom"><details id="monitorBox" class="monitor"><summary>MIDI monitor (in / out)</summary><pre id="monitor" aria-live="off">Nothing received yet.</pre><button id="monitorCopy" type="button">Copy</button></details><button id="getVoice" title="FZED 45 MIDI SEND: the FZ sends its edit voice to this input (needs MIDI IN from the FZ's MIDI OUT); saved as a WAV and an FZED voice file"><i data-lucide="file-audio"></i>Get voice from FZ</button><button id="sampleOpen" title="Open the sample view: play and shape a sound or a voice from the FZ"><i data-lucide="audio-lines"></i>Sample view</button><button id="sendVoice" title="Send a sound file or an FZED voice file to the FZ as a new voice (FZED RH34 or later; needs both MIDI cables)"><i data-lucide="upload"></i>Open sound / Send to FZ</button><div id="dumpInfo" class="dump-info" hidden></div><button id="manual"><i data-lucide="book-open"></i>FZED manual</button><button id="export"><i data-lucide="download"></i>Save settings</button><button id="import"><i data-lucide="upload"></i>Open settings</button><input hidden type="file" id="file" accept=".json,application/json"><label class="check"><input type="checkbox" id="thru">Notes / bend thru</label><label class="check"><input type="checkbox" id="clock">Clock thru</label></div></aside>
 <main><div class="compatibility">FZED · MIDI output remains locked until enabled</div><div class="page-heading"><div><div class="eyebrow" id="pageIndex"></div><h1 id="pageTitle"></h1><p id="pageDescription" class="page-description"></p></div><figure class="fzscreen" title="What the FZ screen should show for the messages FZED sends (worked out, not read from the FZ)"><figcaption>FZ SCREEN</figcaption><pre id="fzLcd" aria-live="polite" aria-label="Expected FZ screen"></pre></figure><div class="page-actions"><button id="sendPage" title="Send only stored, non-action values on this view"><i data-lucide="send"></i>Send view</button><button id="clearLearn" title="Clear MIDI Learn assignments for this view"><i data-lucide="unlink"></i>Unlearn</button></div></div><div id="subviews" class="subviews"></div><div id="diagram" class="diagram" hidden><canvas id="envelopeCanvas" width="900" height="100" aria-label="Local envelope shape"></canvas></div><div id="controls" class="controls"></div><div id="extraActions" class="extra-actions"></div></main></div>
 <section class="keyboard-strip" aria-label="Audition keyboard"><div class="keyboard-settings"><button id="octaveDown" title="Octave down"><i data-lucide="minus"></i></button><span id="octaveLabel"></span><button id="octaveUp" title="Octave up"><i data-lucide="plus"></i></button><label>VEL<input id="velocity" type="number" min="1" max="127" value="90"></label><button id="keysToggle" title="Show or hide keyboard"><i data-lucide="piano"></i></button></div><div id="keys" class="keys"></div></section>
 <footer><span id="status" role="status" aria-live="polite">Offline · output locked</span><span id="activity">No device readback</span></footer>
@@ -891,7 +894,7 @@ function fzDump(m){
   const info=fzVoiceInfo(dump.rec,dump.n),words=dump.words,rec=Uint8Array.from(dump.rec),secs=((performance.now()-dump.t0)/1000).toFixed(1);
   const base=info.name.replace(/[^A-Za-z0-9_-]+/g,'_')||'FZ_VOICE',trimmed=words.slice(info.start,info.end+1);
   dumpShow(`${info.name} · ${(trimmed.length/info.rate).toFixed(2)} s at ${info.rate/1000} kHz · received in ${secs} s`,null,[button('Save WAV','download',()=>fzSave(fzWav(trimmed,info.rate),base+'.wav')),button('Save FZED voice','save',()=>fzSave(fzVoiceFile(rec,words),base+'.fzedv')),dumpDiagButton()]);
-  status(`Voice received: ${info.name}`);}
+  status(`Voice received: ${info.name}`);sampleOpenVoice(rec,words,'received from the FZ');}
 }
 async function sysexReady(why){  // System Exclusive access, an input from the FZ and an enabled output (true when all there)
  if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');
@@ -918,7 +921,7 @@ const put={on:false};
 const PUT_ERR={2:'No memory or no empty voice on the FZ',3:'The FZ is recording: try again when it is done',5:'The FZ did not take the header: try again',6:'Sound files take their settings from a voice on the FZ, and none holds a sound yet: record or load one first'};
 function fzPack(bytes){const out=[];for(let k=0;k<bytes.length;k+=7){const g=bytes.slice(k,k+7);while(g.length<7)g.push(0);out.push(g.reduce((t,b,i)=>t|((b>>7)&1)<<i,0));for(const b of g)out.push(b&0x7f);}return out;}
 function fzMsg(t,body){return[0xf0,0x7d,0x46,0x5a,t,...body,body.reduce((a,b)=>a+b,0)&0x7f,0xf7];}
-function putHeader(n,rec,given){const r=[...rec];while(r.length<0xc4)r.push(0);return fzMsg(0x11,[1,given?1:0,n&0x7f,n>>7&0x7f,n>>14&0x7f,...fzPack(r)]);}
+function putHeader(n,rec,given){const r=[...rec];while(r.length<0xc4)r.push(0);return fzMsg(0x11,[1,given===true?1:(given|0),n&0x7f,n>>7&0x7f,n>>14&0x7f,...fzPack(r)]);}
 function putData(q,words,at){const b=[];for(let i=0;i<35;i++){const w=at+i<words.length?words[at+i]&0xffff:0;b.push(w&0xff,w>>8);}return fzMsg(0x12,[q&0x7f,q>>7,...fzPack(b)]);}
 function putShow(extra=[]){const done=put.n?Math.min(1,put.base/put.n):0,secs=(performance.now()-put.t0)/1000,left=done>0?secs*(1-done)/done:0;dumpShow(`Sending ${put.name} to the FZ: ${Math.round(done*100)}%${done>0?` · ${Math.ceil(left)} s left`:''}`,done,[button('Cancel','x',()=>putStop('Cancelled: the FZ keeps what arrived as an unfinished voice until the next send'))]);}
 function putStop(text){put.on=false;clearTimeout(put.timer);dumpShow(text);status(text);}
@@ -946,6 +949,16 @@ async function fzReadSound(file,rate){  // any file the browser decodes, mono, a
  return words;
 }
 function fzName(file){return(file.name.replace(/\.[^.]*$/,'').toUpperCase().replace(/[^A-Z0-9 \-+.]/g,' ').slice(0,12)).padEnd(12,' ');}
+async function putStart({words,rec,flags,name}){  // RH36: send prepared words and record (flags: 1 record given, 2 editor's playing settings)
+ try{
+  if(!await sysexReady('the editor sends to the FZ'))return;
+  if(!words.length){putStop('That file holds no sound');return;}
+  if(words.length>=0x1fff00){putStop('Too long for the FZ');return;}
+  Object.assign(put,{on:true,stage:'header',name,words,n:Math.ceil(words.length/35),base:0,next:0,tries:0,hdrTries:0,t0:performance.now()});
+  put.header=putHeader(words.length,rec,flags);
+  dumpShow(`Sending ${name}: waiting for the FZ…`,0);putSend(put.header);putArm();
+ }catch(e){putStop('Could not send: '+e.message);}
+}
 async function putVoice(file,rateCode){
  try{
   if(!await sysexReady('the editor sends to the FZ'))return;
@@ -960,7 +973,12 @@ async function putVoice(file,rateCode){
   dumpShow(`Sending ${name}: waiting for the FZ…`,0);putSend(put.header);putArm();
  }catch(e){putStop('Could not send: '+e.message);}
 }
-function sendVoice(){  // choose a file; for a sound file, the FZ rate
+function sendVoice(){  // RH36: choose a file; it opens in the sample view (play, shape, then Send to FZ)
+ const pick=node('input',{type:'file',accept:'.fzedv,audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg'});
+ pick.onchange=async()=>{const file=pick.files[0];if(!file)return;sampleOpenFile(file);};
+ pick.click();
+}
+function sendVoiceOld(){
  const pick=node('input',{type:'file',accept:'.fzedv,audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg'});
  pick.onchange=async()=>{const file=pick.files[0];if(!file)return;
   const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
@@ -968,6 +986,145 @@ function sendVoice(){  // choose a file; for a sound file, the FZ rate
   const sel=node('select',{'aria-label':'FZ sample rate'});['36 kHz','18 kHz','9 kHz','4.5 kHz'].forEach((t,i)=>sel.append(node('option',{value:String(i)},t)));sel.value='1';
   const box=$('dumpInfo');box.hidden=false;box.replaceChildren(node('span',{},`${file.name}: send at`),sel);const row=node('div',{class:'dump-actions'});row.append(button('Send to FZ','send',()=>putVoice(file,Number(sel.value))),button('Cancel','x',()=>{box.hidden=true;}));box.append(row);icons();};
  pick.click();
+}
+// ---- RH36 SAMPLE VIEW: play and shape a sound before it goes to the FZ, or a voice that came from it. The sound is
+// kept as floats at its FZ rate (f); markers: start, end, loop start, loop end (loop 1 of the FZ's 8); edits have undo.
+// A sound file goes with the editor's playing settings (whole keyboard, the root key found or chosen, loop or one-shot);
+// a voice from the FZ (or an FZED voice file) keeps its own record, with these points, loop on / off, key and name.
+const smp={on:false,undo:[]};
+const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const noteName=n=>NOTE_NAMES[n%12]+(Math.floor(n/12)-1);
+function smpClamp(){const n=smp.f.length;const c=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));smp.start=c(smp.start,0,n-1);smp.end=c(smp.end,smp.start,n-1);smp.ls=c(smp.ls,smp.start,smp.end);smp.le=c(smp.le,smp.ls,smp.end);}
+function smpPush(){smp.edited=true;smp.undo.push({f:smp.f.slice(),start:smp.start,end:smp.end,ls:smp.ls,le:smp.le,rate:smp.rate});if(smp.undo.length>30)smp.undo.shift();}
+function smpZero(i,lo,hi){const f=smp.f;for(let r=0;r<4000;r++)for(const j of[i-r,i+r])if(j>lo&&j<=hi&&f[j-1]<0&&f[j]>=0)return j;return i;}
+function smpRoot(){  // pitch (YIN) on up to 8192 words after the attack -> MIDI note, or null
+ const f=smp.f,rate=FZ_RATES[smp.rate],a=Math.min(smp.end,smp.start+Math.round(rate*0.03)),N=Math.min(8192,smp.end-a);if(N<256)return null;
+ const x=f.subarray(a,a+N),lo=Math.max(2,Math.floor(rate/2000)),hi=Math.min(Math.floor(N/2),Math.floor(rate/30)),W=N-hi;if(hi<=lo||W<64)return null;
+ const d=new Float32Array(hi+1);for(let t=1;t<=hi;t++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];s+=v*v;}d[t]=s;}
+ let run=0,best=-1;for(let t=1;t<=hi;t++){run+=d[t];const c=d[t]*t/(run||1);d[t]=c;}
+ for(let t=lo;t<=hi;t++)if(d[t]<0.15){while(t+1<=hi&&d[t+1]<d[t])t++;best=t;break;}
+ if(best<0)return null;let tau=best;if(best>lo&&best<hi){const a1=d[best-1],b1=d[best],c1=d[best+1],den=a1-2*b1+c1;if(den)tau=best+0.5*(a1-c1)/den;}
+ const f0=rate/tau,m=69+12*Math.log2(f0/440);return m>=0&&m<=127?{note:Math.round(m),hz:f0,cents:Math.round((m-Math.round(m))*100)}:null;}
+function smpView(){const n=smp.f.length;if(smp.va===undefined||smp.vb>n||smp.vb-smp.va<16){smp.va=0;smp.vb=n;}}
+function smpDraw(){
+ const cv=$('smpWave');if(!cv||!smp.f)return;smpView();const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ g.fillStyle='#0e1014';g.fillRect(0,0,w,h);const f=smp.f,va=smp.va,vb=smp.vb,X=i=>(i-va)/(vb-va)*w;
+ if(smp.loop){g.fillStyle='rgba(120,200,255,.10)';g.fillRect(X(smp.ls),0,X(smp.le+1)-X(smp.ls),h);}
+ g.strokeStyle='#262b35';g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
+ const step=(vb-va)/w;for(let x=0;x<w;x++){let mn=1,mx=-1;const a=Math.floor(va+x*step),b=Math.max(a+1,Math.floor(va+(x+1)*step));for(let i=a;i<b&&i<f.length;i++){const v=f[i];if(v<mn)mn=v;if(v>mx)mx=v;}if(mx<mn)continue;const inside=a>=smp.start&&a<=smp.end;g.fillStyle=inside?'#f2b544':'#4a4f5c';g.fillRect(x,(1-Math.min(1,mx))*h/2,1,Math.max(1,(Math.min(1,mx)-Math.max(-1,mn))*h/2));}
+ g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,Math.max(0,X(smp.start)),h);g.fillRect(X(smp.end+1),0,w,h);
+ const mk=[[smp.start,'S','#fff',0],[smp.end+1,'E','#fff',1]];if(smp.loop)mk.push([smp.ls,'L','#7cc8ff',0],[smp.le+1,'L','#7cc8ff',1]);
+ for(const [i,lab,col,right] of mk){const x=X(i);if(x<-2||x>w+2)continue;g.fillStyle=col;g.fillRect(x-1,0,2,h);g.fillRect(right?x-14:x,lab==='L'?h-14:0,14,14);g.fillStyle='#111';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(lab,right?x-7:x+7,lab==='L'?h-3:11);}
+ if(smp.playAt!==undefined){const x=X(smp.playAt);g.fillStyle='#5f5';g.fillRect(x,0,1,h);}
+}
+function smpInfo(){
+ if(!smp.f)return;const rate=FZ_RATES[smp.rate],t=i=>(i/rate).toFixed(3)+' s';
+ for(const [id,v] of [['smpStart',smp.start],['smpEnd',smp.end],['smpLs',smp.ls],['smpLe',smp.le]])$(id).value=String(v);
+ $('smpLs').disabled=$('smpLe').disabled=!smp.loop;
+ $('smpFacts').textContent=`${smp.f.length} words · ${(smp.f.length/rate).toFixed(2)} s at ${rate/1000} kHz · plays ${t(smp.end-smp.start+1)}${smp.loop?` · loop ${t(smp.le-smp.ls+1)}`:''} · ${smp.rec?'a voice: its own settings kept':'a sound file: whole keyboard, the rest from a voice on the FZ'}`;
+ $('smpRate').value=String(smp.rate);$('smpLoop').value=smp.loop?'loop':'one';$('smpName').value=smp.name;$('smpRoot').value=String(smp.root);
+ $('smpUndo').disabled=!smp.undo.length;smpDraw();}
+function smpSet(fields){Object.assign(smp,fields);smpClamp();smpInfo();}
+function smpOpen(o){  // o: {f (floats at FZ rate), rate (code), name, start, end, ls, le, loop, root, rec|null, origin}
+ smpStop();Object.assign(smp,{on:true,undo:[],va:undefined,vb:undefined,edited:false},o);smpClamp();
+ const dlg=$('sampleView');if(!dlg.open)dlg.showModal();$('smpTitle').textContent=`SAMPLE · ${o.origin}`;
+ requestAnimationFrame(()=>{smpInfo();icons();});}
+async function sampleOpenFile(file){
+ try{
+  const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  if(String.fromCharCode(...head)==='FZEDVOX1'){const b=new DataView(await file.arrayBuffer());const rec=Array.from(new Uint8Array(b.buffer,8,0xc0));const n=b.getUint32(8+0xc0,true);const words=new Int16Array(n);for(let i=0;i<n;i++)words[i]=b.getInt16(12+0xc0+i*2,true);sampleOpenVoice(rec,words,file.name);return;}
+  dumpShow(`Reading ${file.name}…`);
+  const buf=await file.arrayBuffer(),src=await new OfflineAudioContext(1,1,44100).decodeAudioData(buf.slice(0));
+  const mono=new Float32Array(src.length);for(let c=0;c<src.numberOfChannels;c++){const d=src.getChannelData(c);for(let i=0;i<src.length;i++)mono[i]+=d[i]/src.numberOfChannels;}
+  smp.src={f:mono,rate:src.sampleRate};const rate=1,f=await smpResample(mono,src.sampleRate,FZ_RATES[rate]);
+  $('dumpInfo').hidden=true;
+  smpOpen({f,rate,name:fzName(file).trim()||'SOUND',start:0,end:f.length-1,ls:0,le:f.length-1,loop:true,root:60,rec:null,origin:file.name});
+  smpFindRoot();
+ }catch(e){status('Could not open: '+e.message);dumpShow('Could not open that file: '+e.message);}
+}
+async function smpResample(f,from,to){  // the browser's own resampler (band-limited)
+ if(from===to)return f.slice();const n=Math.max(1,Math.round(f.length*to/from)),ctx=new OfflineAudioContext(1,n,to),b=ctx.createBuffer(1,f.length,from);b.copyToChannel(f,0);const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start();return(await ctx.startRendering()).getChannelData(0).slice();}
+function sampleOpenVoice(rec,words,origin){
+ rec=Array.from(rec);const n=words.length,a0=fzDword(rec,0),off=o=>Math.max(0,Math.min(n-1,fzDword(rec,o)-a0));
+ const li=rec[0x12]<8?rec[0x12]:0,f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=words[i]/32768;
+ delete smp.src;
+ smpOpen({f,rate:rec[0xb1]&3,name:fzVoiceInfo(rec,n).name,start:off(8),end:off(12),ls:off(0x14+4*li),le:off(0x34+4*li),loop:rec[0x12]!==8,root:rec[0xb0]&127,rec,origin});
+}
+function smpFindRoot(){const r=smpRoot();if(r){smp.root=r.note;$('smpRootInfo').textContent=`found ${noteName(r.note)} (${r.hz.toFixed(1)} Hz, ${r.cents>=0?'+':''}${r.cents} cents)`;}else{smp.root=60;$('smpRootInfo').textContent='no clear pitch (drums?): C4 used';}smpInfo();}
+function smpWords(){const f=smp.f,w=new Int16Array(f.length);for(let i=0;i<f.length;i++)w[i]=Math.max(-32768,Math.min(32767,Math.round(f[i]*32768)));return w;}
+function smpRecord(){  // the record to send: a voice's own (points etc. updated), or the editor's playing settings for a sound file
+ const n=smp.f.length,put32=(r,o,v,keepFlags)=>{const hi=keepFlags?((r[o+2]|r[o+3]<<8)&0xffe0):0;const x=(v&0x1fffff)|hi<<16;r[o]=x&255;r[o+1]=x>>8&255;r[o+2]=x>>16&255;r[o+3]=x>>>24&255;};
+ const name=(smp.name.toUpperCase().replace(/[^A-Z0-9 \-+.]/g,' ')+' '.repeat(12)).slice(0,12);
+ const r=smp.rec?smp.rec.slice():new Array(0xc0).fill(0),keep=!!smp.rec;
+ put32(r,0,0,keep);put32(r,4,n,keep);put32(r,8,smp.start,keep);put32(r,12,smp.end,keep);
+ for(let k=0;k<8;k++){put32(r,0x14+4*k,smp.loop?smp.ls:smp.start,keep);put32(r,0x34+4*k,smp.loop?smp.le:smp.end,keep);}
+ if(!keep){r[0x10]=0xd7;r[0x11]=0x01;r[0xae]=0x7f;r[0xaf]=0;}
+ if(smp.loop){if(!keep||r[0x12]===8){r[0x12]=0;r[0x13]=0;}}else{r[0x12]=8;r[0x13]=8;}
+ r[0xb0]=smp.root;r[0xb1]=smp.rate;for(let i=0;i<12;i++)r[0xb2+i]=name.charCodeAt(i);
+ return{rec:r,flags:keep?1:2,name:name.trim()||'SOUND'};}
+let smpCtx=null,smpSrc=null,smpRaf=0;
+function smpStop(){try{smpSrc?.stop();}catch{}smpSrc=null;cancelAnimationFrame(smpRaf);delete smp.playAt;smpDraw();}
+function smpPlay(){
+ smpStop();const rate=FZ_RATES[smp.rate];smpCtx=smpCtx||new AudioContext();const n=smp.end-smp.start+1;if(n<2)return;
+ const b=smpCtx.createBuffer(1,smp.f.length,rate);b.copyToChannel(smp.f,0);const s=smpCtx.createBufferSource();s.buffer=b;
+ const semis=Number($('smpPlayKey').value)-smp.root;s.playbackRate.value=Math.pow(2,semis/12);
+ if(smp.loop){s.loop=true;s.loopStart=smp.ls/rate;s.loopEnd=(smp.le+1)/rate;s.start(0,smp.start/rate);}else s.start(0,smp.start/rate,n/rate);
+ s.connect(smpCtx.destination);smpSrc=s;const t0=smpCtx.currentTime,pr=s.playbackRate.value;
+ const tick=()=>{if(smpSrc!==s)return;let p=smp.start+(smpCtx.currentTime-t0)*rate*pr;if(smp.loop&&p>smp.le){const L=smp.le-smp.ls+1;p=smp.ls+((p-smp.ls)%L);}if(!smp.loop&&p>smp.end){smpStop();return;}smp.playAt=p;smpDraw();smpRaf=requestAnimationFrame(tick);};tick();
+ s.onended=()=>{if(smpSrc===s)smpStop();};}
+function smpFx(kind){
+ const f=smp.f,n=f.length,rate=FZ_RATES[smp.rate],ms=v=>Math.max(1,Math.round(v/1000*rate));smpPush();
+ if(kind==='normalise'){let pk=0;for(let i=smp.start;i<=smp.end;i++)pk=Math.max(pk,Math.abs(f[i]));if(pk)for(let i=0;i<n;i++)f[i]=Math.max(-1,Math.min(1,f[i]*0.98/pk));}
+ if(kind==='gain'){const g=Math.pow(10,(Number($('smpGain').value)||0)/20);for(let i=0;i<n;i++)f[i]=Math.max(-1,Math.min(1,f[i]*g));}
+ if(kind==='reverse'){f.reverse();const s0=smp.start,e0=smp.end,l0=smp.ls,l1=smp.le;smp.start=n-1-e0;smp.end=n-1-s0;smp.ls=n-1-l1;smp.le=n-1-l0;}
+ if(kind==='fadein'){const L=Math.min(smp.end-smp.start+1,ms(Number($('smpFade').value)||10));for(let i=0;i<L;i++)f[smp.start+i]*=i/L;}
+ if(kind==='fadeout'){const L=Math.min(smp.end-smp.start+1,ms(Number($('smpFade').value)||10));for(let i=0;i<L;i++)f[smp.end-i]*=i/L;}
+ if(kind==='xfade'&&smp.loop){const L=Math.min(ms(Number($('smpFade').value)||10),smp.le-smp.ls-1,smp.ls);if(L>=8)for(let i=0;i<L;i++){const t=(i+1)/L,j=smp.le-L+1+i,k=smp.ls-L+1+i;f[j]=f[j]*Math.cos(t*Math.PI/2)+f[k]*Math.sin(t*Math.PI/2);}}
+ if(kind==='crop'){const a=smp.start,b=smp.end;smp.f=f.slice(a,b+1);smp.start=0;smp.end=b-a;smp.ls-=a;smp.le-=a;smp.va=undefined;}
+ if(kind==='strip'){const t=Math.pow(10,(Number($('smpThresh').value)||-48)/20);let a=0,b=n-1;while(a<n&&Math.abs(f[a])<t)a++;while(b>a&&Math.abs(f[b])<t)b--;if(a<n){a=Math.max(0,a-Math.round(0.002*rate));b=Math.min(n-1,b+Math.round(0.02*rate));const L=Math.min(Math.round(0.003*rate),b-a);for(let i=0;i<L;i++)f[b-i]*=i/L;smp.f=f.slice(a,b+1);smp.ls=Math.max(0,smp.ls-a);smp.le=Math.min(b-a,smp.le-a);smp.start=0;smp.end=b-a;smp.va=undefined;}}
+ if(kind==='snap'){const m=smp.f.length-1;smp.start=smpZero(smp.start,0,m);smp.end=smpZero(smp.end+1,1,m)-1;if(smp.loop){smp.ls=smpZero(smp.ls,0,m);smp.le=smpZero(smp.le+1,1,m)-1;}}
+ smpClamp();smpInfo();}
+async function smpSetRate(code){
+ if(code===smp.rate)return;const fresh=smp.src&&!smp.rec&&!smp.edited;smpPush();const from=FZ_RATES[smp.rate],to=FZ_RATES[code],k=to/from;
+ if(fresh){smp.f=await smpResample(smp.src.f,smp.src.rate,to);}else smp.f=await smpResample(smp.f,from,to);
+ for(const key of['start','end','ls','le'])smp[key]=Math.round(smp[key]*k);smp.rate=code;smp.va=undefined;smpClamp();smpInfo();}
+function sampleViewInit(){
+ const dlg=node('dialog',{id:'sampleView',class:'sample-view'});
+ const num=(id,label)=>{const l=node('label',{},label);const i=node('input',{id,type:'number',min:'0',step:'1'});i.onchange=()=>{smpPush();const map={smpStart:'start',smpEnd:'end',smpLs:'ls',smpLe:'le'};smp[map[id]]=Number(i.value)||0;smpClamp();smpInfo();};l.append(i);return l;};
+ const sel=(id,label,opts,on)=>{const l=node('label',{},label);const s=node('select',{id});for(const [v,t] of opts)s.append(node('option',{value:String(v)},t));s.onchange=()=>on(s.value);l.append(s);return l;};
+ const head=node('h2',{id:'smpTitle'},'SAMPLE');
+ const cv=node('canvas',{id:'smpWave',class:'smp-wave'});
+ const facts=node('p',{id:'smpFacts',class:'smp-facts'});
+ const row1=node('div',{class:'smp-row'});
+ const name=node('label',{},'NAME');const ni=node('input',{id:'smpName',maxlength:'12'});ni.oninput=()=>{smp.name=ni.value.toUpperCase();};name.append(ni);
+ row1.append(name,sel('smpRate','RATE',[[0,'36 kHz'],[1,'18 kHz'],[2,'9 kHz'],[3,'4.5 kHz']],v=>smpSetRate(Number(v))),sel('smpLoop','PLAY',[['loop','Loop'],['one','One-shot']],v=>{smp.loop=v==='loop';smpInfo();}));
+ const rootL=node('label',{},'ROOT KEY');const rs=node('select',{id:'smpRoot'});for(let k=0;k<128;k++)rs.append(node('option',{value:String(k)},`${noteName(k)} (${k})`));rs.onchange=()=>{smp.root=Number(rs.value);smpInfo();};rootL.append(rs);
+ row1.append(rootL,button('Find','search',()=>smpFindRoot()),node('span',{id:'smpRootInfo',class:'smp-note'},''));
+ const row2=node('div',{class:'smp-row'});row2.append(num('smpStart','START'),num('smpEnd','END'),num('smpLs','LOOP START'),num('smpLe','LOOP END'),button('Snap to zero','magnet',()=>smpFx('snap')),button('Fit','maximize',()=>{smp.va=undefined;smpDraw();}));
+ const row3=node('div',{class:'smp-row'});
+ const pk=node('label',{},'PLAY AT');const pks=node('select',{id:'smpPlayKey'});for(let k=24;k<=108;k++)pks.append(node('option',{value:String(k)},noteName(k)));pks.value='60';pk.append(pks);
+ row3.append(button('Play','play',smpPlay),button('Stop','square',smpStop),pk,node('span',{class:'smp-note'},'(plays as the FZ would at that key)'));
+ const row4=node('div',{class:'smp-row'});
+ const gl=node('label',{},'GAIN dB');gl.append(node('input',{id:'smpGain',type:'number',value:'3',step:'1'}));
+ const fl=node('label',{},'FADE / XFADE ms');fl.append(node('input',{id:'smpFade',type:'number',value:'10',min:'1'}));
+ const tl=node('label',{},'SILENCE dB');tl.append(node('input',{id:'smpThresh',type:'number',value:'-48',max:'0'}));
+ row4.append(button('Normalise','volume-2',()=>smpFx('normalise')),gl,button('Gain','plus',()=>smpFx('gain')),button('Reverse','undo-2',()=>smpFx('reverse')),fl,button('Fade in','trending-up',()=>smpFx('fadein')),button('Fade out','trending-down',()=>smpFx('fadeout')),button('Loop crossfade','repeat',()=>smpFx('xfade')),button('Crop to start-end','crop',()=>smpFx('crop')),tl,button('Strip silence','scissors',()=>smpFx('strip')));
+ const und=button('Undo','undo',()=>{const u=smp.undo.pop();if(u){Object.assign(smp,u);smp.va=undefined;smpClamp();smpInfo();}});und.id='smpUndo';
+ const acts=node('div',{class:'dialog-actions'});
+ acts.append(und,button('Save WAV','download',()=>{const w=smpWords();fzSave(fzWav(w.slice(smp.start,smp.end+1),FZ_RATES[smp.rate]),(smp.name.trim()||'SOUND').replace(/[^A-Za-z0-9_-]+/g,'_')+'.wav');}),
+  button('Save FZED voice','save',()=>{const {rec}=smpRecord();fzSave(fzVoiceFile(rec,smpWords()),(smp.name.trim()||'SOUND').replace(/[^A-Za-z0-9_-]+/g,'_')+'.fzedv');}),
+  button('Send to FZ','send',()=>{smpStop();const {rec,flags,name}=smpRecord();dlg.close();putStart({words:smpWords(),rec,flags,name});}),
+  button('Close','x',()=>{smpStop();dlg.close();}));
+ dlg.append(head,cv,facts,row1,row2,row3,row4,acts);document.body.append(dlg);
+ // markers: drag the nearest (S, E; L ones when looping); wheel zooms, shift-wheel scrolls; snaps to a rising zero crossing unless Shift
+ let drag=null;const idx=e=>{const r=cv.getBoundingClientRect();return smp.va+(e.clientX-r.left)/r.width*(smp.vb-smp.va);};
+ cv.onpointerdown=e=>{if(!smp.f)return;const i=idx(e),px=(smp.vb-smp.va)/cv.clientWidth,c=[['start',smp.start],['end',smp.end+1]];if(smp.loop)c.push(['ls',smp.ls],['le',smp.le+1]);let best=null,bd=1e9;for(const [k,v] of c){const d=Math.abs(v-i)/px;if(d<bd){bd=d;best=k;}}if(bd>12)return;smpPush();drag=best;cv.setPointerCapture(e.pointerId);};
+ cv.onpointermove=e=>{if(!drag)return;let i=Math.round(idx(e));if(!e.shiftKey)i=smpZero(i,0,smp.f.length-1);smp[drag]=drag==='end'||drag==='le'?i-1:i;smpClamp();smpInfo();};
+ cv.onpointerup=()=>{drag=null;};
+ cv.onwheel=e=>{if(!smp.f)return;e.preventDefault();smpView();const n=smp.f.length,span=smp.vb-smp.va;if(e.shiftKey){const d=Math.round(span*0.1*Math.sign(e.deltaY||e.deltaX));smp.va=Math.max(0,Math.min(n-span,smp.va+d));smp.vb=smp.va+span;}else{const c=idx(e),k=e.deltaY<0?0.8:1.25,ns=Math.max(32,Math.min(n,span*k));smp.va=Math.max(0,Math.min(n-ns,c-(c-smp.va)*ns/span));smp.vb=smp.va+ns;}smpDraw();};
+ window.addEventListener('resize',()=>{if(dlg.open)smpDraw();});
+ dlg.addEventListener('close',smpStop);
 }
 async function connect(){try{if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');access=await navigator.requestMIDIAccess({sysex:false});fillPorts();access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};status('MIDI connected · select ports, then enable output');}catch(e){status(e.message);}}
 // ---- Novation ReMOTE SL with the FZED templates: every CC from the SL input port, any channel. ----
@@ -1080,13 +1237,15 @@ $('arm').onclick=()=>{if(armed){setArmed(false);status('Output locked');return;}
 $('thru').onchange=releaseNotes;
 $('clearLearn').onclick=()=>{learning=null;const visible=current();if(state.group==='fx')visible.push(...profile.controls.filter(d=>d.group==='fx'&&[100,101].includes(d.code)));for(const descriptor of visible){if(isAction(descriptor))for(const [raw]of actionOptions(descriptor))delete state.mappings[mapKey(descriptor,raw)];else delete state.mappings[mapKey(descriptor)];}save();render();};
 $('sendPage').onclick=async()=>{const list=current().filter(d=>!isAction(d)&&d.code!==111&&state.values[key(d)]!==undefined);if(!armed||!output()){status('Enable output first');return;}if(!list.length){status('No stored values on this view');return;}if(await confirmAction('Send '+list.length+' values?', 'Only this view is sent. No recording, render, initialise or replacement commands are included.'))for(const d of list)enqueue(encode(d,state.values[key(d)]),d.label,key(d));};
+sampleViewInit();
 $('getVoice').onclick=getVoice;
+$('sampleOpen').onclick=()=>{if(smp.f){const d=$('sampleView');if(!d.open)d.showModal();requestAnimationFrame(smpInfo);}else sendVoice();};
 $('sendVoice').onclick=sendVoice;
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({format:STORAGE,layout:110,target:profile.target,sourceCore:profile.sourceCore,values:state.values,mappings:state.mappings},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=node('a',{href:url,download:'FZED_settings.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;try{if(file.size>1024*1024)throw Error('Settings file too large');const data=validate(JSON.parse(await file.text()));state.values=data.values;state.mappings=data.mappings;const fx=state.values['cc:112'];state.variants.fx=fx===undefined?-1:fxVariant(fx);save();render();status('Settings opened in the editor only · no MIDI sent');}catch(e){status('Import refused: '+e.message);}finally{$('file').value='';}};
 $('octaveDown').onclick=()=>{octave=Math.max(0,octave-1);keyboard();};$('octaveUp').onclick=()=>{octave=Math.min(5,octave+1);keyboard();};$('keysToggle').onclick=()=>{releaseNotes();$('keys').hidden=!$('keys').hidden;};
 window.addEventListener('blur',()=>{cancelQueue();releaseNotes();});window.addEventListener('pagehide',()=>{cancelQueue();releaseNotes();});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelQueue();releaseNotes();}});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirmation').open){learning=null;releaseNotes();document.querySelectorAll('.learning').forEach(x=>x.classList.remove('learning'));}});
-window.FZ_EDITOR=Object.freeze({encode,validate,profile,key,parseUserBank,bankEntries,presetSlotBytes,presetIndex,fzEcho,fzLines,fzSt,get userBank(){return userBank;}});
+window.FZ_EDITOR=Object.freeze({encode,validate,profile,key,parseUserBank,bankEntries,presetSlotBytes,presetIndex,fzEcho,fzLines,fzSt,get userBank(){return userBank;},get sample(){return smp;}});
 try{const stored=localStorage.getItem(BANK_STORE);userBank=parseUserBank(stored?Uint8Array.from(atob(stored),ch=>ch.charCodeAt(0)):bundledBank());}catch(e){try{userBank=parseUserBank(bundledBank());}catch{userBank=null;}status('Stored bank refused: '+e.message);}
 const initialFx=state.values['cc:112'];if(initialFx!==undefined)state.variants.fx=fxVariant(initialFx);render();keyboard();icons();
 })();

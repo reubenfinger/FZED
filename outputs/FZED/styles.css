@@ -167,3 +167,6 @@ header label:has(#followMode){gap:7px}
 #arm.nudge{animation:armnudge .9s ease-out 2}
 @keyframes armnudge{0%,100%{box-shadow:none}35%{box-shadow:0 0 0 3px rgba(255,75,43,.85)}}
 .dump-info{font-size:10.5px;line-height:1.45;color:#c9cbd0;display:grid;gap:6px}.dump-info progress{width:100%;height:8px}.dump-info .dump-actions{display:flex;flex-wrap:wrap;gap:6px}.dump-info .dump-actions button{font-size:10px}
+.sample-view{max-width:1100px;width:calc(100% - 32px)}.sample-view .smp-wave{display:block;width:100%;height:220px;background:#0e1014;border:1px solid #34363a;cursor:col-resize;touch-action:none}
+.sample-view .smp-facts{font-size:11px;margin:6px 0 10px}.sample-view .smp-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:8px 0}.sample-view .smp-row label{display:grid;gap:3px;font-size:10px;color:var(--muted)}
+.sample-view .smp-row input{width:92px}.sample-view #smpName{width:130px;text-transform:uppercase}.sample-view .smp-note{font-size:10.5px;color:var(--muted)}

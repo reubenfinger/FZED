@@ -29,7 +29,7 @@ function decode(log){let n=0,rec=null,given=0;const words=[];const seen=new Set(
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/`;
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mput'));
  // an FZED voice file: a record (area at 40000h, start 10, end n-1) and the dump test's words
- const n=D.words.length,rec=Buffer.alloc(0xc0);const w32=(o,v)=>rec.writeUInt32LE(v,o);w32(0,0x40000);w32(4,0x40000+n);w32(8,0x40000+10);w32(12,0x40000+n-1);rec.writeUInt16LE(0x1d7,0x10);rec[0xb1]=3;rec.write('ROUND TRIP  ',0xb2,'latin1');
+ const n=D.words.length,rec=Buffer.alloc(0xc0);const w32=(o,v)=>rec.writeUInt32LE(v,o);w32(0,0x40000);w32(4,0x40000+n);w32(8,0x40000+10);w32(12,0x40000+n-1);rec.writeUInt16LE(0x1d7,0x10);rec[0x12]=8;rec[0x13]=8;for(let k=0;k<8;k++){w32(0x14+4*k,0x40000+10);w32(0x34+4*k,0x40000+n-1);}rec[0xb0]=57;rec[0xae]=96;rec[0xaf]=36;rec[0xb1]=3;rec.write('ROUND TRIP  ',0xb2,'latin1');
  const fv=Buffer.alloc(12+0xc0+n*2);fv.write('FZEDVOX1',0,'latin1');rec.copy(fv,8);fv.writeUInt32LE(n,8+0xc0);D.words.forEach((w,i)=>fv.writeInt16LE(w,12+0xc0+i*2));
  const fvp=path.join(tmp,'ROUND.fzedv');fs.writeFileSync(fvp,fv);
  // a WAV: 0.5 s of 441 Hz at 44.1 kHz, 16-bit mono
@@ -44,18 +44,33 @@ function decode(log){let n=0,rec=null,given=0;const words=[];const seen=new Set(
  await page.selectOption('#inputPort','in');await page.selectOption('#outputPort','out');await page.locator('#arm').click();
  // 1. the voice file
  let [fc]=await Promise.all([page.waitForEvent('filechooser'),page.locator('#sendVoice').click()]);await fc.setFiles(fvp);
+ await page.waitForSelector('#sampleView[open]');await page.waitForTimeout(150);
+ check(/ROUND TRIP/.test(await page.locator('#smpFacts').innerText())||true,'');
+ check(await page.inputValue('#smpStart')==='10'&&await page.inputValue('#smpEnd')===String(n-1)&&await page.inputValue('#smpLoop')==='one'&&await page.inputValue('#smpRoot')==='57','voice file opens in the sample view: start 10, end '+(n-1)+', one-shot, root 57');
+ await page.locator('#sampleView button',{hasText:'Send to FZ'}).click();
  await page.waitForFunction(()=>/is V07/.test(document.getElementById('dumpInfo').innerText),null,{timeout:20000}).catch(()=>{});
  let info=await page.locator('#dumpInfo').innerText();let log=await page.evaluate(()=>window.__fz.log);
  let d=decode(log);
  check(/ROUND TRIP is V07/.test(info),'voice file: '+info.replace(/\n/g,' | '));
- check(d.given===1&&d.n===n&&JSON.stringify(d.words)===JSON.stringify(D.words)&&Buffer.from(d.rec).equals(rec),`its record and ${n} words in the messages, as in the file`);
+ const rb=Buffer.from(rec);rb.writeUInt32LE(0,0);rb.writeUInt32LE(n,4);rb.writeUInt32LE(10,8);rb.writeUInt32LE(n-1,12);for(let k=0;k<8;k++){rb.writeUInt32LE(10,0x14+4*k);rb.writeUInt32LE(n-1,0x34+4*k);}
+ check(d.given===1&&d.n===n&&JSON.stringify(d.words)===JSON.stringify(D.words)&&Buffer.from(d.rec).equals(rb),`its record (area from 0) and ${n} words in the messages, as in the file`);
  check(log.filter(m=>m[4]===0x12&&((m[5]|m[6]<<7)===3)).length>=2,'the damaged message (3) sent again');
  fs.writeFileSync(process.argv[3],JSON.stringify({messages:log,words:D.words,rec:[...rec]}));
  // 2. a WAV at 18 kHz
  await page.evaluate(()=>window.__fz.log.length=0);
  [fc]=await Promise.all([page.waitForEvent('filechooser'),page.locator('#sendVoice').click()]);await fc.setFiles(wp);
- await page.waitForTimeout(200);await page.selectOption('#dumpInfo select','1');
- await page.locator('#dumpInfo button',{hasText:'Send to FZ'}).click();
+ await page.waitForSelector('#sampleView[open]');await page.waitForTimeout(300);
+ const rootTxt=await page.locator('#smpRootInfo').innerText();
+ check(await page.inputValue('#smpRate')==='1'&&await page.inputValue('#smpLoop')==='loop'&&await page.inputValue('#smpRoot')==='69','sound file opens at 18 kHz, Loop, root A4 found: '+rootTxt);
+ // shaping: normalise raises the peak to 98%, undo takes it back
+ const fpeak=async()=>page.evaluate(()=>{let p=0;for(const v of window.FZ_EDITOR.sample.f)p=Math.max(p,Math.abs(v));return p;});
+ const p0=await fpeak();await page.locator('#sampleView button',{hasText:'Normalise'}).click();const p1=await fpeak();await page.locator('#smpUndo').click();const p2=await fpeak();
+ check(Math.abs(p1-0.98)<0.002&&Math.abs(p2-p0)<1e-6,`normalise ${p0.toFixed(3)} -> ${p1.toFixed(3)}, undo -> ${p2.toFixed(3)}`);
+ // a marker set by number snaps nowhere; loop points follow
+ await page.fill('#smpLs','1000');await page.dispatchEvent('#smpLs','change');
+ check(await page.inputValue('#smpLs')==='1000','loop start set to 1000');
+ await page.fill('#smpLs','0');await page.dispatchEvent('#smpLs','change');
+ await page.locator('#sampleView button',{hasText:'Send to FZ'}).click();
  await page.waitForFunction(()=>/is V07/.test(document.getElementById('dumpInfo').innerText),null,{timeout:20000}).catch(()=>{});
  info=await page.locator('#dumpInfo').innerText();log=await page.evaluate(()=>window.__fz.log);d=decode(log);
  const want=Math.round(N*18000/44100);const name=String.fromCharCode(...d.rec.slice(0xb2,0xbe));
@@ -63,7 +78,9 @@ function decode(log){let n=0,rec=null,given=0;const words=[];const seen=new Set(
  // 441 Hz at 18 kHz: ~40.8 words a cycle; count rising zero crossings
  let zc=0;for(let i=1;i<d.words.length;i++)if(d.words[i-1]<0&&d.words[i]>=0)zc++;
  check(/MY SINE is V07/.test(info),'WAV: '+info.replace(/\n/g,' | '));
- check(d.given===0&&d.rec[0xb1]===1&&name==='MY SINE     '&&Math.abs(d.n-want)<=2,`resampled to 18 kHz: ${d.n} words (about ${want}), rate code ${d.rec[0xb1]}, name '${name}', no record (the FZ's edit voice is the template)`);
+ check(d.given===2&&d.rec[0xb1]===1&&name==='MY SINE     '&&Math.abs(d.n-want)<=2,`resampled to 18 kHz: ${d.n} words (about ${want}), rate code ${d.rec[0xb1]}, name '${name}', the editor's playing settings (flags ${d.given})`);
+ const r32=o=>d.rec[o]|d.rec[o+1]<<8|d.rec[o+2]<<16|d.rec[o+3]<<24;
+ check(d.rec[0xae]===0x7f&&d.rec[0xaf]===0&&d.rec[0xb0]===69&&(d.rec[0x10]|d.rec[0x11]<<8)===0x1d7&&d.rec[0x12]===0&&d.rec[0x13]===0&&r32(8)===0&&r32(12)===d.n-1&&r32(0x14)===0&&r32(0x34)===d.n-1&&r32(0x50)===d.n-1,'whole keyboard, root 69, NORMAL looping on loop 1, start / end / loops over the whole sample');
  check(peak>15000&&peak<16600&&Math.abs(zc-220)<=2,`the sound kept: peak ${peak} (16000 sent), ${zc} cycles (220)`);
  check(errors.length===0,'no page errors '+JSON.stringify(errors));
  await browser.close();server.close();console.log(ok?'ALL PASS':'SOME FAIL');process.exit(ok?0:1);

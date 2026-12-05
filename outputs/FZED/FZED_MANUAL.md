@@ -34,6 +34,19 @@ Use a browser with Web MIDI support, such as Chrome or Edge. Grant MIDI access w
 
 The button sends **FZED 45 MIDI SEND**; the FZ shows MIDI SEND... and then MIDI SEND: DONE. It sends FZED's own System Exclusive: 7 data bytes in every 8 MIDI bytes and no reply to wait for, about 2,400 bytes a second, nearly twice the FZ's own MIDI dump (a 1-second 36 kHz sample takes about 30 seconds; at 9 kHz, under 8). It runs in the background, so the FZ keeps playing while it sends. STATUS OUT waits until it is done; notes from the FZ's own keyboard still go out, between the messages. Not while recording is armed or running. Pressing it again (FZED 45 below 64, then 120-127) while it sends cancels it. Every message is numbered and checksummed: if one goes missing or is damaged, the editor saves nothing and says so; try again, with nothing else sending on that MIDI cable.
 
+### The Sample View (RH36)
+
+Every sound you open (**Open sound / Send to FZ**) and every voice you get from the FZ opens in the **sample view**; **Sample view** in the sidebar opens it again.
+
+- **Play** plays from START, looping LOOP START to LOOP END when PLAY is Loop, at the key chosen in PLAY AT (as the FZ would play it there). **Stop** stops.
+- **Markers**: drag S, E and the two L markers on the waveform (they snap to a rising zero crossing; hold Shift to place them freely), or type the word numbers. The mouse wheel zooms around the pointer, Shift-wheel scrolls, **Fit** shows it all. **Snap to zero** moves all four to the nearest crossings.
+- **Root key**: found from the sound's pitch when it opens (**Find** looks again); a sound with no clear pitch, such as a drum, gets C4. Choose any key yourself.
+- **Rate** converts the sound to 36, 18, 9 or 4.5 kHz (from the original file until you edit it). **Play**: Loop (the default) or One-shot. **Name**: 12 characters.
+- **Normalise** (to 98 %), **Gain** (dB), **Reverse**, **Fade in** / **Fade out** and **Loop crossfade** (ms), **Crop to start-end**, **Strip silence** (below the dB level; a short tail and fade kept). **Undo** steps back.
+- **Send to FZ**, **Save WAV** (start to end), **Save FZED voice**.
+
+A sound file goes with whole-keyboard span, the root key, Loop or One-shot, its start, end and loop; its envelopes, filter, LFO and the rest come from the FZ's edit voice (or the first voice that holds a sound). A voice that came from the FZ, or an FZED voice file, keeps all its own settings; only the points, loop on / off, root key, rate and name are the view's.
+
 ### Sending A Voice To The FZ (RH34)
 
 **Send voice to FZ** (sidebar) puts a file into the FZ as a new voice, the first empty one, over the same two MIDI cables. Choose:

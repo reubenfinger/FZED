@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## Sample View (next, RH36)
+
+- Editor: **Sample view**. Every sound you open and every voice you get from the FZ opens in a waveform view: play it (with its loop, at any key, as the FZ would), drag start / end / loop markers (snapping to rising zero crossings; Shift for free; the wheel zooms, Shift-wheel scrolls), or type them; root key found by pitch detection (or chosen); rate, name, loop or one-shot; normalise, gain, reverse, fade in / out, loop crossfade, crop, strip silence, undo; then Send to FZ, Save WAV or Save FZED voice.
+- FZED: a sound file sent from the editor now takes its playing settings from it: whole keyboard, the root key, loop (the default) or one-shot, start / end and the loop; only envelopes, filter, LFO etc. come from a voice on the FZ. A voice (from the FZ or an FZED voice file) keeps its own record, with the points, loop on / off, root key and name from the view.
+- Fixed: a sound file that copied a looping voice got its loop points wrong (loop n's start is +14h + 4n, its end +34h + 4n; RH34-35 paired them).
+
 ## Send Voice Template (next, RH35)
 
 - FZED: MIDI RECEIVE of a sound file: when the edit voice is empty, the first voice that holds a sound gives the settings (refused only when none does). Only the receive overlay (sector 70) changed.

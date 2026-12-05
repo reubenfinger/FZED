@@ -26,7 +26,7 @@ def pack(bs):
         grp = bs[k:k + 7]; out.append(sum(((b >> 7) & 1) << i for i, b in enumerate(grp))); out += [b & 0x7f for b in grp]
     return out
 def msg(t, body): return [0xf0, 0x7d, 0x46, 0x5a, t] + body + [sum(body) & 0x7f, 0xf7]
-def header(n, rec, given): return msg(0x11, [1, 1 if given else 0, n & 0x7f, (n >> 7) & 0x7f, (n >> 14) & 0x7f] + pack(list(rec) + [0] * (0xc4 - len(rec))))
+def header(n, rec, given): return msg(0x11, [1, given if given > 1 else (1 if given else 0), n & 0x7f, (n >> 7) & 0x7f, (n >> 14) & 0x7f] + pack(list(rec) + [0] * (0xc4 - len(rec))))
 def data(q, w):
     w = list(w) + [0] * (35 - len(w)); b = []
     for x in w: b += [x & 0xff, (x >> 8) & 0xff]
@@ -113,7 +113,7 @@ used0 = [v for v in slots if c.rd16(v + 0x10)]
 nv = [v for v in slots if c.rd16(v + 0x10) and v not in used0]
 v = nv[0] if nv else EV; a0 = d32(v) & 0x1fffff
 check(st == 4 and len(nv) == 1 and [g['wv'](a0 + k) for k in range(N2)] == w2, 'sound file: V%02d holds its %d words (status %r; a damaged message sent again: %d)' % (q or 0, N2, st, stats.get('resent', 0)))
-check(mv(8) == 0 and mv(0xc) == N2 - 1 and all(mv(0x14 + 8 * k) == 0 and mv(0x18 + 8 * k) == N2 - 1 for k in range(8)), 'start / end / every loop on the whole sample')
+check(mv(8) == 0 and mv(0xc) == N2 - 1 and all(mv(0x14 + 4 * k) == 0 and mv(0x34 + 4 * k) == N2 - 1 for k in range(8)), 'start / end / every loop on the whole sample (loop n: +14h + 4n .. +34h + 4n)')
 check(c.m[v + 0xb1] == 2 and bytes(c.m[v + 0xb2:v + 0xbe]) == b'MY WAV      ' and bytes(c.m[v + 0x10:v + 0x14]) == bytes(c.m[EV + 0x10:EV + 0x14]) and bytes(c.m[v + 0x54:v + 0xb0]) == bytes(c.m[EV + 0x54:EV + 0xb0]), 'rate 9K and name from the file, the rest from the edit voice')
 # 2b. RH35: the edit voice empty: the first voice that holds a sound is the template
 sv = bytes(c.m[EV + 0x10:EV + 0x12]); c.m[EV + 0x10] = c.m[EV + 0x11] = 0
@@ -123,6 +123,20 @@ used0 = [v for v in slots if c.rd16(v + 0x10)]
 nv = [v for v in slots if c.rd16(v + 0x10) and v not in used0]
 check(st == 4 and len(nv) == 1 and bytes(c.m[nv[0] + 0x54:nv[0] + 0xb0]) == bytes(c.m[first + 0x54:first + 0xb0]), 'edit voice empty: V%02d made, settings from V%02d (status %r)' % (q or 0, (first - 0x2288) // 0xc0 + 1, st))
 c.m[EV + 0x10:EV + 0x12] = sv
+# 2c. RH36: a sound file with the editor's playing settings (flags bit 1)
+r3 = bytearray(0xc0); r3[0xb1] = 1; r3[0xb2:0xbe] = b'KICK 808    '
+r3[0x10:0x14] = (0x1d7).to_bytes(2, 'little') + bytes([0, 0])          # NORMAL, sustain = end = loop 1
+def setp(o, v): r3[o:o + 4] = v.to_bytes(4, 'little')
+setp(8, 12); setp(0xc, 1000)
+for k in range(8): setp(0x14 + 4 * k, 300 + k); setp(0x34 + 4 * k, 900 + k)
+r3[0xae] = 0x7f; r3[0xaf] = 0; r3[0xb0] = 43
+used0 = [v for v in slots if c.rd16(v + 0x10)]
+(st, q), stats = send(w2[:1100], r3, 2)
+nv = [v for v in slots if c.rd16(v + 0x10) and v not in used0]
+v = nv[0] if nv else EV; a0 = d32(v) & 0x1fffff
+check(st == 4 and [g['wv'](a0 + k) for k in range(1100)] == w2[:1100] and mv(8) == 12 and mv(0xc) == 1000 and all(mv(0x14 + 4 * k) == 300 + k and mv(0x34 + 4 * k) == 900 + k for k in range(8)), 'editor settings: start 12, end 1000, loops 300 .. 900 (status %r)' % st)
+check(c.rd16(v + 0x10) == 0x1d7 and c.m[v + 0x12] == 0 and c.m[v + 0x13] == 0 and c.m[v + 0xae] == 0x7f and c.m[v + 0xaf] == 0 and c.m[v + 0xb0] == 43 and c.m[v + 0xb1] == 1 and bytes(c.m[v + 0xb2:v + 0xbe]) == b'KICK 808    ', 'mode NORMAL, looping on loop 1, whole keyboard, key 43, 18K, name KICK 808')
+check(bytes(c.m[v + 0x54:v + 0xae]) == bytes(c.m[EV + 0x54:EV + 0xae]), 'envelopes, filter, LFO ... from the template voice')
 # 3. refused while recording; no memory
 c.m[0x8010] = 2; feed(header(100, r2, False)); r = wait_reply(3_000_000); c.m[0x8010] = 0
 check(r and r[0][0] == 3, 'refused while recording (%r)' % r)

@@ -5,7 +5,8 @@
 ; first empty one, allocated as BACKUP and undo do. Every message is answered (MIDI OUT, through the FZ's own queue, as
 ; MIDI SEND): F0 7D 46 5A 21 s q0 q1 F7, s 0 go on (q: the data message wanted next), 1 send again from q, 2 no memory /
 ; no empty voice, 3 busy (recording), 4 done (q: the voice number), 5 bad header, 6 no template (the edit voice empty).
-;   F0 7D 46 5A 11 ver flags n0 n1 n2 <a voice record, C0h bytes + 4, packed> ck F7   header (flags bit 0: record given)
+;   F0 7D 46 5A 11 ver flags n0 n1 n2 <a voice record, C0h bytes + 4, packed> ck F7   header (flags bit 0: record given;
+;     bit 1 (RH36): a sound file with the editor's playing settings, see MRH)
 ;   F0 7D 46 5A 12 q0 q1 <35 words, packed> ck F7                                       data, q = 0, 1, 2 ...
 ;   F0 7D 46 5A 13 q0 q1 ck F7                                                           end (q data messages)
 ; Packed as MIDI SEND's (7 bytes as 8, the first holding their top bits); ck = the sum of the bytes after the type,
@@ -157,8 +158,38 @@ MRH:                ; header
 .mv: call MRMV
     add bx,4
     loop .mv
-    jmp short .ok
-.tp: mov al,[LVBUF+0xb1]    ; a sound file: its rate and name; start / end / every loop on the whole sample
+    jmp .ok
+.tp: test byte [THT+5],2    ; RH36: a sound file with the editor's playing settings: mode / sustain and end loop
+    jz .tp0                 ; (+10h-13h), key range, key centre, rate, name (+AEh-BFh); start, end and the loops
+    push di                 ; (+8, +0Ch, +14h-53h) as offsets from the sample's first word
+    mov si,LVBUF+0x10
+    add di,0x10
+    mov cx,4
+    rep movsb
+    pop di
+    push di
+    mov si,LVBUF+0xae
+    add di,0xae
+    mov cx,0x12
+    rep movsb
+    pop di
+    mov si,8
+.ao: mov ax,[si+LVBUF]
+    mov dx,[si+LVBUF+2]
+    and dx,0x1f
+    add ax,[MRA]
+    adc dx,[MRA+2]
+    mov bx,di
+    add bx,si
+    call MRSET
+    add si,4
+    cmp si,0x10
+    jnz .an
+    mov si,0x14
+.an: cmp si,0x54
+    jb .ao
+    jmp .ok
+.tp0: mov al,[LVBUF+0xb1]   ; a sound file: its rate and name; start / end / every loop on the whole sample
     mov [di+0xb1],al
     push di
     mov si,LVBUF+0xb2
@@ -170,10 +201,10 @@ MRH:                ; header
     mov dx,[MRA+2]
     lea bx,[di+8]
     call MRSET
-    lea bx,[di+0x14]
+    lea bx,[di+0x14]        ; (RH36: loop n's start is +14h + 4n, its end +34h + 4n; RH34-35 had them paired)
     mov cx,8
 .ls: call MRSET
-    add bx,8
+    add bx,4
     loop .ls
     mov ax,[MRT]            ; ends: the last word
     mov dx,[MRT+2]
@@ -183,10 +214,10 @@ MRH:                ; header
     adc dx,[MRA+2]
     lea bx,[di+0xc]
     call MRSET
-    lea bx,[di+0x18]
+    lea bx,[di+0x34]
     mov cx,8
 .le: call MRSET
-    add bx,8
+    add bx,4
     loop .le
 .ok: mov word [MRQ],0
     mov bx,S_MRS

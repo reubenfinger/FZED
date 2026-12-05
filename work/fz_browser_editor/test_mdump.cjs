@@ -36,6 +36,8 @@ function split(bs){const m=[];let cur=null;for(const b of bs){if(b===0xf0)cur=[b
  await page.waitForTimeout(200);
  const info=await page.locator('#dumpInfo').innerText();
  check(/received in/.test(info),'the voice received: '+info.replace(/\n/g,' | '));
+ check(await page.locator('#sampleView[open]').count()===1,'the received voice opens in the sample view');
+ await page.evaluate(()=>document.getElementById('sampleView').close());
  const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#dumpInfo button',{hasText:'Save WAV'}).click()]);
  const wav=fs.readFileSync(await dl.path());
  const n=(wav.readUInt32LE(40))/2,rate=wav.readUInt32LE(24);
