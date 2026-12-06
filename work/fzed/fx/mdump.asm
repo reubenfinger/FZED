@@ -82,6 +82,9 @@ MDRUN:              ; STSTAT, while MDS > 0: whole messages into the FZ's own MI
     jb .f
     mov cx,121
     jz .f
+    mov cx,235              ; (5: a voice table record)
+    cmp al,5
+    jz .f
     mov cx,9
 .f: mov al,[0xada]          ; room: read - write - 1
     sub al,[0xadc]
@@ -117,7 +120,10 @@ MDBYTE:             ; al = the message's next byte; on to the next message at it
     or bx,bx
     jnz .h
     mov byte [MDCK],0
-    cmp byte [MDS],2
+    cmp byte [MDS],5
+    jnz .h0
+    call MDTREC             ; RH37: a voice table record starts: which voice
+.h0: cmp byte [MDS],2
     jnz .h
     call MDLOAD             ; a data message starts: its words
 .h: mov al,[bx+MDHD]
@@ -126,13 +132,18 @@ MDBYTE:             ; al = the message's next byte; on to the next message at it
     mov al,[MDS]
 .r: ret
 .b: mov al,[MDS]
+    cmp al,5
+    jz .hd
     cmp al,2
     jz .dat
     ja .end
-    cmp bx,9                ; header
+.hd: cmp bx,9               ; header (and a voice table record: the same, type 5, the voice in the version byte)
     jae .hp
     mov al,1                ; version
-    cmp bx,5
+    cmp byte [MDS],5
+    jnz .vn
+    mov al,[MDQ]
+.vn: cmp bx,5
     jz .ck
     mov si,MDT              ; the words, 7 bits at a time
     mov cx,bx
@@ -152,7 +163,7 @@ MDBYTE:             ; al = the message's next byte; on to the next message at it
     cmp bx,224
     jb .hpk
     jz .sum
-    jmp short .last
+    jmp .last
 .hpk: mov si,[MDV]
     mov cx,0xc0
     jmp short .pk
@@ -198,11 +209,21 @@ MDBYTE:             ; al = the message's next byte; on to the next message at it
     mov word [MDFM],S_MDD
     cmp byte [MDC],0
     jz .f7
+    mov word [MDFM],S_MDT
+    cmp byte [MDC],2
+    jz .f7
     mov word [MDFM],S_MDX
     jmp short .f7
 .last: mov word [MDK],0     ; the message's F7; then the next
     mov al,[MDS]
-    cmp al,2
+    cmp al,5
+    jnz .l2
+    inc word [MDQ]          ; RH37: the voice table: 64 records, then the end (status 2)
+    cmp word [MDQ],64
+    jb .f7
+    mov byte [MDC],2
+    jmp short .ne
+.l2: cmp al,2
     jnz .nx
     inc word [MDQ]
     cmp byte [MDC],0
@@ -284,3 +305,43 @@ S_MDD: db 'MIDI SEND: DONE',0
 S_MDX: db 'MIDI SEND: CANCEL',0
 S_MDR: db 'MIDI SEND: REC ON',0
 S_MDE: db 'MIDI SEND: EMPTY',0
+S_MDT: db 'VOICE TABLE SENT',0
+MDTCC:              ; RH37: STRP: FZED 46 VOICE TABLE (>= 120, again after < 64): the 64 voice records to MIDI OUT
+    cmp al,64
+    jae .h
+    mov byte [MDTA],0
+.r: ret
+.h: cmp al,120
+    jb .r
+    cmp byte [MDTA],0
+    jnz .r
+    mov byte [MDTA],1
+    cmp byte [MDS],0
+    jnz .r
+    xor ax,ax
+    mov [MDQ],ax
+    mov [MDK],ax
+    mov [MDC],al
+    mov byte [MDS],5
+    ret
+MDTA: db 0
+MDTREC:             ; MDV = voice MDQ's record, MDT = its area's words (0 if none)
+    mov ax,[MDQ]
+    mov cx,0xc0
+    mul cx
+    add ax,0x2288
+    mov si,ax
+    mov [MDV],ax
+    mov ax,[si+4]
+    mov dx,[si+6]
+    and dx,0x1f
+    mov cx,[si+2]
+    and cx,0x1f
+    sub ax,[si]
+    sbb dx,cx
+    jnc .s
+    xor ax,ax
+    xor dx,dx
+.s: mov [MDT],ax
+    mov [MDT+2],dx
+    ret

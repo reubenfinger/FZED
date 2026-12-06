@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## FZ Voices (next, RH37)
+
+- FZED: **FZED 46 VOICE TABLE** sends all 64 voice records to MIDI OUT (System Exclusive type 5, in the background as MIDI SEND), then says VOICE TABLE SENT.
+- Editor: **FZ voices** asks for it and lists every voice: name, mode word, sustain / end loop, memory area and its size, play range, key range and centre, rate, and whether it holds a sound, holds nothing but is counted as a voice (mode word not 0), or is empty. **Save as text** for a report. For the silent duplicate voices seen after deleting a received voice in the FZ's own system.
+- FZED: **VOICE PICK** (FZED 11) now steps one voice at a time: 0 the first voice that holds a sound, 1 the next, and so on (past the last, the last), instead of spreading the pot's travel over them. Empty slots the FZ still marks as voices (mode word set, no memory) are skipped.
+- (LFO 3's code moved into the main code sectors to make room.)
+
 ## Sample View (next, RH36)
 
 - Editor: **Sample view**. Every sound you open and every voice you get from the FZ opens in a waveform view: play it (with its loop, at any key, as the FZ would), drag start / end / loop markers (snapping to rising zero crossings; Shift for free; the wheel zooms, Shift-wheel scrolls), or type them; root key found by pitch detection (or chosen); rate, name, loop or one-shot; normalise, gain, reverse, fade in / out, loop crossfade, crop, strip silence, undo; then Send to FZ, Save WAV or Save FZED voice.

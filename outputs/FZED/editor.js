@@ -669,6 +669,7 @@ function dumpDiagText(){const d=dump.diag;if(!d)return'';const L=[`FZED Get voic
 function dumpDiagButton(){return button('Save diagnostic','file-text',()=>fzSave(new Blob([dumpDiagText()],{type:'text/plain'}),'FZED_get_voice_diagnostic.txt'));}
 function fzDump(m){
  if(m[4]===0x21){putReply(m[5],m[6]|m[7]<<7);return;}
+ if(m[4]===5||(m[4]===3&&m[7]===2&&vtab.on)){vtabIn(m);return;}
  if(!dump.on){monitorLog([0xf0,0x7d,0x46,0x5a,m[4]]);return;}
  const r=fzDumpParse(m);
  if(r.error){dump.errors.push(r.error);dumpWatch(4000,'Receive stopped: no more data from the FZ');return;}
@@ -917,6 +918,32 @@ function sampleViewInit(){
  window.addEventListener('resize',()=>{if(dlg.open)smpDraw();});
  dlg.addEventListener('close',smpStop);
 }
+// ---- RH37 FZ VOICES: FZED 46 sends all 64 voice records (type 5: the voice number, its area's words, the record); shown
+// as a table, to see what the FZ holds (and what FZED counts as a voice: mode word +10h not 0).
+const vtab={on:false,rows:[]};
+async function fzVoices(){
+ try{if(!await sysexReady('the editor asks the FZ for its voices'))return;
+  Object.assign(vtab,{on:true,rows:[]});dumpShow('Asking the FZ for its voice table (FZED 46)…',0);
+  enqueue([...mux(46,0),...mux(46,127)],'VOICE TABLE');
+  clearTimeout(vtab.timer);vtab.timer=setTimeout(()=>{if(vtab.on){vtab.on=false;dumpShow('No voice table from the FZ: FZED RH37 or later, both MIDI cables');}},8000);
+ }catch(e){status(e.message);dumpShow(e.message);}}
+function vtabIn(m){
+ if(!vtab.on)return;clearTimeout(vtab.timer);vtab.timer=setTimeout(()=>{if(vtab.on){vtab.on=false;dumpShow(`Voice table stopped after ${vtab.rows.length} of 64`);}},4000);
+ if(m[4]===5){const r=fzDumpParse([...m.slice(0,4),1,...m.slice(5)]);if(r.error){vtab.rows.push({v:m[5],error:r.error});}else vtab.rows.push({v:m[5],words:r.words,rec:r.rec});dumpShow(`Voice table: ${vtab.rows.length} of 64`,vtab.rows.length/64);return;}
+ vtab.on=false;clearTimeout(vtab.timer);$('dumpInfo').hidden=true;vtabShow();}
+function vtabRow(x){
+ if(x.error)return{v:x.v+1,state:'damaged: '+x.error};const r=x.rec,d=o=>fzDword(r,o),mode=r[0x10]|r[0x11]<<8,a0=d(0);
+ const name=String.fromCharCode(...r.slice(0xb2,0xbe)).replace(/[^\x20-\x7e]/g,'·');
+ const state=mode===0?'empty':x.words>0?'sound':'counted, no memory';
+ return{v:x.v+1,name,mode:mode.toString(16).padStart(4,'0'),loops:`${r[0x12]}/${r[0x13]}`,area:`${a0.toString(16)}-${d(4).toString(16)}`,words:x.words,play:`${d(8)-a0}..${d(12)-a0}`,keys:`${r[0xaf]}-${r[0xae]} c${r[0xb0]}`,rate:['36k','18k','9k','4.5k'][r[0xb1]&3],state};}
+function vtabText(){const rows=vtab.rows.map(vtabRow);return['FZED voice table · '+new Date().toISOString(),'V  name          mode  s/e  area            words    play          keys        rate  state',...rows.map(r=>r.name===undefined?`${String(r.v).padStart(2)} ${r.state}`:`${String(r.v).padStart(2)} ${r.name.padEnd(12)}  ${r.mode}  ${r.loops.padEnd(4)} ${r.area.padEnd(15)} ${String(r.words).padStart(7)}  ${r.play.padEnd(13)} ${r.keys.padEnd(11)} ${r.rate.padEnd(5)} ${r.state}`)].join('\n');}
+function vtabShow(){
+ let dlg=$('voiceTable');if(!dlg){dlg=node('dialog',{id:'voiceTable',class:'sample-view'});document.body.append(dlg);}
+ const rows=vtab.rows.map(vtabRow),used=rows.filter(r=>r.state==='sound').length,ghost=rows.filter(r=>r.state==='counted, no memory').length;
+ const pre=node('pre',{class:'vtab'});pre.textContent=vtabText();
+ const acts=node('div',{class:'dialog-actions'});acts.append(button('Save as text','download',()=>fzSave(new Blob([vtabText()],{type:'text/plain'}),'FZED_voice_table.txt')),button('Close','x',()=>dlg.close()));
+ dlg.replaceChildren(node('h2',{},'FZ VOICES'),node('p',{},`${used} voice(s) with a sound, ${ghost} counted as voices but holding no memory, ${rows.length-used-ghost} empty or damaged.`),pre,acts);
+ if(!dlg.open)dlg.showModal();icons();}
 async function connect(){try{if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');access=await navigator.requestMIDIAccess({sysex:false});fillPorts();access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};status('MIDI connected · select ports, then enable output');}catch(e){status(e.message);}}
 // ---- Novation ReMOTE SL with the FZED templates: every CC from the SL input port, any channel. ----
 // CC n = a PERF CC with its FZED value. NRPN (CC99 / CC98, value on CC6): 0 / p = PERF parameter p (CC10 / CC11),
@@ -1030,6 +1057,7 @@ $('clearLearn').onclick=()=>{learning=null;const visible=current();if(state.grou
 $('sendPage').onclick=async()=>{const list=current().filter(d=>!isAction(d)&&d.code!==111&&state.values[key(d)]!==undefined);if(!armed||!output()){status('Enable output first');return;}if(!list.length){status('No stored values on this view');return;}if(await confirmAction('Send '+list.length+' values?', 'Only this view is sent. No recording, render, initialise or replacement commands are included.'))for(const d of list)enqueue(encode(d,state.values[key(d)]),d.label,key(d));};
 sampleViewInit();
 $('getVoice').onclick=getVoice;
+$('fzVoices').onclick=fzVoices;
 $('sampleOpen').onclick=()=>{if(smp.f){const d=$('sampleView');if(!d.open)d.showModal();requestAnimationFrame(smpInfo);}else sendVoice();};
 $('sendVoice').onclick=sendVoice;
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({format:STORAGE,layout:110,target:profile.target,sourceCore:profile.sourceCore,values:state.values,mappings:state.mappings},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=node('a',{href:url,download:'FZED_settings.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};

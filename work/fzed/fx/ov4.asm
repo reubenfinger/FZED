@@ -2,6 +2,16 @@
 ; exit from Gills, NORMALISE (moved from the resident code). Code that makes FZ calls comes first (the FZ-call stack grows
 ; down from DBFEh into this area's top).
     dw 0x4030
+VSND:               ; RH37: si = voice: ZF=0 when it holds a sound (mode word set, memory area not empty)
+    cmp word [si+0x10],0
+    jz .r
+    mov cx,[si+4]
+    cmp cx,[si]
+    jnz .r
+    mov cx,[si+6]
+    xor cx,[si+2]
+    and cx,0x1f
+.r: ret
 VTOOL:              ; STRETCH-style controls 11 VOICE PICK (preview on line 2), 12 VOICE SELECT (>= 64), 13 EXIT (< 64 as
     mov bl,[STSEL]          ; ESC, >= 64 as ENTER)
     cmp bl,11
@@ -30,29 +40,22 @@ VTOOL:              ; STRETCH-style controls 11 VOICE PICK (preview on line 2), 
     inc ah
 .e: mov [EXITR],ah
     ret
-.pick: mov si,0x2288        ; the voices with sound: the pot spreads over them
-    mov cx,64
-    xor dx,dx
-.c: cmp word [si+0x10],0
-    jz .c1
-    inc dx
-.c1: add si,0xc0
-    loop .c
-    or dl,dl
-    jz .r
-    mul dl
-    shl ax,1                ; ah = which of them
-    mov si,0x2288
-    xor bx,bx
-.f: cmp word [si+0x10],0
+.pick: mov si,0x2288        ; RH37: one step per voice: 0 the first voice that holds a sound, 1 the next ... (past the
+    xor bx,bx               ; last: the last). A voice holds a sound when its mode word is set and it has memory, so
+    mov dx,-1               ; empty slots the FZ still marks as voices are skipped.
+.f: call VSND
     jz .n
-    or ah,ah
+    mov dx,bx
+    or al,al
     jz .got
-    dec ah
+    dec al
 .n: add si,0xc0
     inc bx
     cmp bx,64
     jb .f
+    mov bx,dx               ; (past the last: the last one)
+    or dx,dx
+    jns .got
 .r: ret
 .got: mov [VPICK],bl
     mov al,'>'              ; '>05 TST A' until selected

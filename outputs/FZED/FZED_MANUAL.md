@@ -34,6 +34,10 @@ Use a browser with Web MIDI support, such as Chrome or Edge. Grant MIDI access w
 
 The button sends **FZED 45 MIDI SEND**; the FZ shows MIDI SEND... and then MIDI SEND: DONE. It sends FZED's own System Exclusive: 7 data bytes in every 8 MIDI bytes and no reply to wait for, about 2,400 bytes a second, nearly twice the FZ's own MIDI dump (a 1-second 36 kHz sample takes about 30 seconds; at 9 kHz, under 8). It runs in the background, so the FZ keeps playing while it sends. STATUS OUT waits until it is done; notes from the FZ's own keyboard still go out, between the messages. Not while recording is armed or running. Pressing it again (FZED 45 below 64, then 120-127) while it sends cancels it. Every message is numbered and checksummed: if one goes missing or is damaged, the editor saves nothing and says so; try again, with nothing else sending on that MIDI cable.
 
+### FZ Voices (RH37)
+
+**FZ voices** (sidebar) lists all 64 of the FZ's voices: name, play mode word, loops, memory area and size, play range, key range and centre, rate, and a state: holds a sound, counted as a voice but holding no memory, or empty. **Save as text** keeps the list. It sends FZED 46 VOICE TABLE and needs both MIDI cables.
+
 ### The Sample View (RH36)
 
 Every sound you open (**Open sound / Send to FZ**) and every voice you get from the FZ opens in the **sample view**; **Sample view** in the sidebar opens it again.
@@ -984,7 +988,7 @@ Effect parameters, by effect (in FX Type order):
 
 | Control | Message | Values |
 | --- | --- | --- |
-| Voice Pick | FZED 11 | 0-127, spread over the voices that have sound; the picked voice shows on line 2 |
+| Voice Pick | FZED 11 | one step per voice that holds a sound: 0 the first, 1 the next ... (past the last: the last; RH37). Empty slots are skipped. The picked voice shows on line 2 |
 | Voice Select | FZED 12 | 64-127 selects the picked voice (voice mode only) |
 | New Voice | CC16 | REARM 0-63; WAIT 64-119; NEW VOICE 120-127. Keep the FZED disk in the drive: the voice search is read from it (otherwise TOOLS NOT LOADED) |
 | Copy Voice | P126 | REARM 0-63; WAIT 64-119; COPY VOICE 120-127 |

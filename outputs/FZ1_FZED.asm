@@ -2602,6 +2602,7 @@ DISPATCH:           ; al = value of CC LASTCC (PERF's CC handlers; also used by 
 %include "fx/fx5bk.asm"
 %include "fx/capru.asm"
 %include "fx/dis2.asm"
+%include "fx/lfo3.asm"                          ; RH29: LFO 3 (RH37: moved here from the xt sectors for room)
 HIGHEND:
 %if ($-$$) < 0x57FE
     times 0x57FE-($-$$) db 0x5a
@@ -2624,7 +2625,6 @@ section xt follows=lv vstart=0xDC00
 %include "fx/portai.asm"
 %include "fx/fx2h.asm"
 %include "fx/fx3i.asm"
-%include "fx/lfo3.asm"                          ; RH29: LFO 3
 %include "fx/echofb.asm"                        ; RH30: echo / comb feedback
 %include "fx/svft.inc"                          ; RH28b: the filter overlay's cutoff table (fx/ov21.asm)
 %include "fx/fx5xi.asm"
