@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## Sample View Playback (next, RH38b, editor only)
+
+- Editor: what plays in the sample view follows every edit at once (normalise, gain, rate, markers, loop, one-shot ...), carrying on from where it was.
+- Editor: while the sample view is open, the editor's keyboard plays the sample (the on-screen keys, now below the view, or a MIDI keyboard on the editor's input), pitched from its root key, with velocity; the FZ is not played meanwhile.
+- Editor: **Undo** and **Redo** (Ctrl / Cmd-Z, Shift-Ctrl / Cmd-Z) for edits and for the rate, Loop / One-shot, root key and cuts. The FZ image is unchanged from RH38.
+
 ## Chop And Batch To The FZ (next, RH38)
 
 - Editor: **Chop** in the sample view: cuts found by transients (sensitivity) or an even grid, on rising zero crossings; Alt-click adds a cut, drag moves one, right-click removes one, double-click plays a slice. **Slices to batch**.

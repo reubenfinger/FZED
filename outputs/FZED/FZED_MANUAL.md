@@ -56,10 +56,11 @@ The bank is the first empty one on the FZ; a bank holds 64 places. If something 
 Every sound you open (**Open sound / Send to FZ**) and every voice you get from the FZ opens in the **sample view**; **Sample view** in the sidebar opens it again.
 
 - **Play** plays from START, looping LOOP START to LOOP END when PLAY is Loop, at the key chosen in PLAY AT (as the FZ would play it there). **Stop** stops.
+- **The keyboard** (RH38b): while the view is open, the editor's on-screen keys and a MIDI keyboard on its input play the sample, pitched from the root key, with velocity (the FZ is not played meanwhile). Whatever is playing follows every edit at once.
 - **Markers**: drag S, E and the two L markers on the waveform (they snap to a rising zero crossing; hold Shift to place them freely), or type the word numbers. The mouse wheel zooms around the pointer, Shift-wheel scrolls, **Fit** shows it all. **Snap to zero** moves all four to the nearest crossings.
 - **Root key**: found from the sound's pitch when it opens (**Find** looks again); a sound with no clear pitch, such as a drum, gets C4. Choose any key yourself.
 - **Rate** converts the sound to 36, 18, 9 or 4.5 kHz (from the original file until you edit it). **Play**: Loop (the default) or One-shot. **Name**: 12 characters.
-- **Normalise** (to 98 %), **Gain** (dB), **Reverse**, **Fade in** / **Fade out** and **Loop crossfade** (ms), **Crop to start-end**, **Strip silence** (below the dB level; a short tail and fade kept). **Undo** steps back.
+- **Normalise** (to 98 %), **Gain** (dB), **Reverse**, **Fade in** / **Fade out** and **Loop crossfade** (ms), **Crop to start-end**, **Strip silence** (below the dB level; a short tail and fade kept). **Undo** steps back and **Redo** forward (Ctrl / Cmd-Z, Shift-Ctrl / Cmd-Z), for edits and for the rate, Loop / One-shot, root key and cuts.
 - **Send to FZ**, **Save WAV** (start to end), **Save FZED voice**.
 
 A sound file goes with whole-keyboard span, the root key, Loop or One-shot, its start, end and loop; its envelopes, filter, LFO and the rest come from the FZ's edit voice (or the first voice that holds a sound). A voice that came from the FZ, or an FZED voice file, keeps all its own settings; only the points, loop on / off, root key, rate and name are the view's.

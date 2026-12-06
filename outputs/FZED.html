@@ -175,6 +175,7 @@ header label:has(#followMode){gap:7px}
 .vtab{font:11px/1.45 ui-monospace,Menlo,monospace;color:var(--text);background:#0e1014;border:1px solid #34363a;padding:10px;max-height:60vh;overflow:auto;white-space:pre}
 .bat-list{max-height:46vh;overflow:auto;border:1px solid #34363a;background:#0e1014}.bat-row{display:grid;grid-template-columns:28px 1fr 70px 110px 60px 34px 34px;gap:8px;align-items:center;padding:3px 8px;font-size:11px;border-bottom:1px solid #1d2027}
 .bat-row button{padding:2px 6px;min-height:0}.bat-n{color:var(--muted)}.bat-state{color:#7cc8ff}.smp-check{display:flex!important;align-items:center;gap:4px;font-size:10.5px!important}
+#sampleView{position:fixed;top:12px;margin:0 auto;max-height:calc(100vh - 190px);overflow:auto;z-index:50;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 </style></head>
 <body>
 <header><div class="brand"><b aria-label="FZED"><em>FZ</em>ED</b><span>CASIO FZ OPTIONAL SOFTWARE</span></div><button id="connect"><i data-lucide="plug"></i>Connect MIDI</button><label>IN<select id="inputPort" aria-label="MIDI input"><option value="">None</option></select></label><label>FOLLOW<select id="followMode" aria-label="MIDI follow mode"><option value="off">Off</option><option value="display">Display only</option><option value="forward">Follow and forward</option></select></label><label class="check follow-pages"><input type="checkbox" id="followPages" checked>Follow pages</label><label>INPUT VALUES<select id="inputValues" aria-label="Incoming value format" title="Plain 0-127: any controller; each knob's travel is spread over the setting, and learned or matching controls are sent to the FZ as FZED messages. FZED messages: the input already sends what FZED receives (the manual's Appendix A), for example from a sequencer replaying the editor's output or a controller set to those numbers; followed and passed through unchanged."><option value="plain">Plain 0-127</option><option value="fzed">FZED messages (as sent)</option><option value="sl" id="inputValuesSl">Remote SL (FZED templates)</option></select></label><label>OUT<select id="outputPort" aria-label="MIDI output"><option value="">None</option></select></label><label>CH<select id="channel" aria-label="Output channel"></select></label><button id="arm" aria-pressed="false"><i data-lucide="lock"></i>Output locked</button><button id="midiActions" aria-pressed="false" title="Explicitly allow learned MIDI commands"><i data-lucide="shield-alert"></i>MIDI actions off</button><button id="panic" class="danger" title="Release notes, sustain off, CC120 and CC123"><i data-lucide="octagon-x"></i>Panic</button></header>
@@ -999,7 +1000,8 @@ const smp={on:false,undo:[]};
 const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const noteName=n=>NOTE_NAMES[n%12]+(Math.floor(n/12)-1);
 function smpClamp(){const n=smp.f.length;smp.cuts=(smp.cuts||[]).filter(c=>c>smp.start&&c<=smp.end).sort((a,b)=>a-b);const c=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));smp.start=c(smp.start,0,n-1);smp.end=c(smp.end,smp.start,n-1);smp.ls=c(smp.ls,smp.start,smp.end);smp.le=c(smp.le,smp.ls,smp.end);}
-function smpPush(){smp.edited=true;smp.undo.push({f:smp.f.slice(),start:smp.start,end:smp.end,ls:smp.ls,le:smp.le,rate:smp.rate,cuts:(smp.cuts||[]).slice()});if(smp.undo.length>30)smp.undo.shift();}
+function smpSnap(){return{f:smp.f.slice(),start:smp.start,end:smp.end,ls:smp.ls,le:smp.le,rate:smp.rate,cuts:(smp.cuts||[]).slice(),loop:smp.loop,root:smp.root,name:smp.name};}
+function smpPush(){smp.edited=true;smp.redo=[];smp.undo.push(smpSnap());if(smp.undo.length>30)smp.undo.shift();}
 function smpZero(i,lo,hi){const f=smp.f;for(let r=0;r<4000;r++)for(const j of[i-r,i+r])if(j>lo&&j<=hi&&f[j-1]<0&&f[j]>=0)return j;return i;}
 function smpRoot(){  // pitch (YIN) on up to 8192 words after the attack -> MIDI note, or null
  const f=smp.f,rate=FZ_RATES[smp.rate],a=Math.min(smp.end,smp.start+Math.round(rate*0.03)),N=Math.min(8192,smp.end-a);if(N<256)return null;
@@ -1029,11 +1031,11 @@ function smpInfo(){
  $('smpLs').disabled=$('smpLe').disabled=!smp.loop;
  $('smpFacts').textContent=`${smp.f.length} words · ${(smp.f.length/rate).toFixed(2)} s at ${rate/1000} kHz · plays ${t(smp.end-smp.start+1)}${smp.loop?` · loop ${t(smp.le-smp.ls+1)}`:''} · ${smp.rec?'a voice: its own settings kept':'a sound file: whole keyboard, the rest from a voice on the FZ'}`;
  $('smpRate').value=String(smp.rate);$('smpLoop').value=smp.loop?'loop':'one';$('smpName').value=smp.name;$('smpRoot').value=String(smp.root);
- $('smpUndo').disabled=!smp.undo.length;const nc=(smp.cuts||[]).length;$('smpCutInfo').textContent=nc?`${nc+1} slices (Alt-click adds a cut, right-click removes one, drag moves; double-click plays a slice)`:'no cuts (Alt-click adds one)';smpDraw();}
+ $('smpUndo').disabled=!smp.undo.length;$('smpRedo').disabled=!(smp.redo||[]).length;smpRefresh();const nc=(smp.cuts||[]).length;$('smpCutInfo').textContent=nc?`${nc+1} slices (Alt-click adds a cut, right-click removes one, drag moves; double-click plays a slice)`:'no cuts (Alt-click adds one)';smpDraw();}
 function smpSet(fields){Object.assign(smp,fields);smpClamp();smpInfo();}
 function smpOpen(o){  // o: {f (floats at FZ rate), rate (code), name, start, end, ls, le, loop, root, rec|null, origin}
- smpStop();Object.assign(smp,{on:true,undo:[],va:undefined,vb:undefined,edited:false},o);smpClamp();
- const dlg=$('sampleView');if(!dlg.open)dlg.showModal();$('smpTitle').textContent=`SAMPLE · ${o.origin}`;
+ smpStop();Object.assign(smp,{on:true,undo:[],redo:[],va:undefined,vb:undefined,edited:false,dirty:true},o);smpClamp();
+ const dlg=$('sampleView');if(!dlg.open)dlg.show();$('smpTitle').textContent=`SAMPLE · ${o.origin}`;
  requestAnimationFrame(()=>{smpInfo();icons();});}
 async function sampleOpenFile(file){
  try{
@@ -1056,7 +1058,7 @@ function sampleOpenVoice(rec,words,origin){
  delete smp.src;
  smpOpen({f,rate:rec[0xb1]&3,name:fzVoiceInfo(rec,n).name,start:off(8),end:off(12),ls:off(0x14+4*li),le:off(0x34+4*li),loop:rec[0x12]!==8,root:rec[0xb0]&127,rec,origin});
 }
-function smpFindRoot(){const r=smpRoot();if(r){smp.root=r.note;$('smpRootInfo').textContent=`found ${noteName(r.note)} (${r.hz.toFixed(1)} Hz, ${r.cents>=0?'+':''}${r.cents} cents)`;}else{smp.root=60;$('smpRootInfo').textContent='no clear pitch (drums?): C4 used';}smpInfo();}
+function smpFindRoot(push){if(push)smpPush();const r=smpRoot();if(r){smp.root=r.note;$('smpRootInfo').textContent=`found ${noteName(r.note)} (${r.hz.toFixed(1)} Hz, ${r.cents>=0?'+':''}${r.cents} cents)`;}else{smp.root=60;$('smpRootInfo').textContent='no clear pitch (drums?): C4 used';}smpInfo();}
 function smpWords(){const f=smp.f,w=new Int16Array(f.length);for(let i=0;i<f.length;i++)w[i]=Math.max(-32768,Math.min(32767,Math.round(f[i]*32768)));return w;}
 function smpRecord(){  // the record to send: a voice's own (points etc. updated), or the editor's playing settings for a sound file
  const n=smp.f.length,put32=(r,o,v,keepFlags)=>{const hi=keepFlags?((r[o+2]|r[o+3]<<8)&0xffe0):0;const x=(v&0x1fffff)|hi<<16;r[o]=x&255;r[o+1]=x>>8&255;r[o+2]=x>>16&255;r[o+3]=x>>>24&255;};
@@ -1068,16 +1070,29 @@ function smpRecord(){  // the record to send: a voice's own (points etc. updated
  if(smp.loop){if(!keep||r[0x12]===8){r[0x12]=0;r[0x13]=0;}}else{r[0x12]=8;r[0x13]=8;}
  r[0xb0]=smp.root;r[0xb1]=smp.rate;for(let i=0;i<12;i++)r[0xb2+i]=name.charCodeAt(i);
  return{rec:r,flags:keep?1:2,name:name.trim()||'SOUND'};}
-let smpCtx=null,smpSrc=null,smpRaf=0;
-function smpStop(){try{smpSrc?.stop();}catch{}smpSrc=null;cancelAnimationFrame(smpRaf);delete smp.playAt;smpDraw();}
-function smpPlay(){
- smpStop();const rate=FZ_RATES[smp.rate];smpCtx=smpCtx||new AudioContext();const n=smp.end-smp.start+1;if(n<2)return;
- const b=smpCtx.createBuffer(1,smp.f.length,rate);b.copyToChannel(smp.f,0);const s=smpCtx.createBufferSource();s.buffer=b;
- const semis=Number($('smpPlayKey').value)-smp.root;s.playbackRate.value=Math.pow(2,semis/12);
- if(smp.loop){s.loop=true;s.loopStart=smp.ls/rate;s.loopEnd=(smp.le+1)/rate;s.start(0,smp.start/rate);}else s.start(0,smp.start/rate,n/rate);
- s.connect(smpCtx.destination);smpSrc=s;const t0=smpCtx.currentTime,pr=s.playbackRate.value;
- const tick=()=>{if(smpSrc!==s)return;let p=smp.start+(smpCtx.currentTime-t0)*rate*pr;if(smp.loop&&p>smp.le){const L=smp.le-smp.ls+1;p=smp.ls+((p-smp.ls)%L);}if(!smp.loop&&p>smp.end){smpStop();return;}smp.playAt=p;smpDraw();smpRaf=requestAnimationFrame(tick);};tick();
- s.onended=()=>{if(smpSrc===s)smpStop();};}
+// RH39: playback voices: the Play button, the editor's keyboard (on screen or a MIDI keyboard on the input) while the
+// sample view is open, each pitched from the root key. Any edit re-starts what is playing from where it was, so
+// normalise, a rate change, moved markers ... are heard at once.
+let smpCtx=null,smpSrc=null,smpRaf=0,smpBufKey=null,smpBuf=null,smpRefreshT=0;
+const smpVoices=new Map();
+function smpBuffer(){const rate=FZ_RATES[smp.rate];if(smpBuf&&smpBufKey===smp.f&&smpBuf.sampleRate===rate&&smpBuf.length===smp.f.length&&!smp.dirty)return smpBuf;smpBuf=smpCtx.createBuffer(1,smp.f.length,rate);smpBuf.copyToChannel(smp.f,0);smpBufKey=smp.f;smp.dirty=false;return smpBuf;}
+function smpPos(v){const rate=FZ_RATES[smp.rate];let p=v.pos0+(smpCtx.currentTime-v.t0)*v.srate*v.pr;if(v.loop&&p>v.le+1){const L=v.le+1-v.ls;p=v.ls+((p-v.ls)%L);}return p*rate/v.srate;}
+function smpVoice(id,note,vel=100,from=null){
+ smpCtx=smpCtx||new AudioContext();if(smpCtx.state==='suspended')smpCtx.resume();const old=smpVoices.get(id);if(old){try{old.src.stop();}catch{}smpVoices.delete(id);}
+ if(!smp.f||smp.end-smp.start<1)return;const rate=FZ_RATES[smp.rate],b=smpBuffer(),s=smpCtx.createBufferSource(),g=smpCtx.createGain();s.buffer=b;
+ const pr=Math.pow(2,(note-smp.root)/12);s.playbackRate.value=pr;g.gain.value=Math.max(0.05,vel/127);
+ let pos=from===null?smp.start:Math.max(smp.start,from);
+ if(smp.loop){if(pos>smp.le)pos=smp.ls;s.loop=true;s.loopStart=smp.ls/rate;s.loopEnd=(smp.le+1)/rate;s.start(0,pos/rate);}
+ else{if(pos>smp.end)return;s.start(0,pos/rate,(smp.end+1-pos)/rate);}
+ s.connect(g);g.connect(smpCtx.destination);const v={src:s,gain:g,note,vel,t0:smpCtx.currentTime,pos0:pos,pr,srate:rate,loop:smp.loop,ls:smp.ls,le:smp.le};smpVoices.set(id,v);
+ s.onended=()=>{if(smpVoices.get(id)===v){smpVoices.delete(id);if(!smpVoices.size)smpTickStop();}};smpTick();}
+function smpVoiceOff(id){const v=smpVoices.get(id);if(!v)return false;smpVoices.delete(id);try{v.gain.gain.setTargetAtTime(0,smpCtx.currentTime,0.015);v.src.stop(smpCtx.currentTime+0.08);}catch{}if(!smpVoices.size)smpTickStop();return true;}
+function smpTick(){cancelAnimationFrame(smpRaf);const t=()=>{const v=[...smpVoices.values()][0];if(!v){smpTickStop();return;}smp.playAt=smpPos(v);smpDraw();smpRaf=requestAnimationFrame(t);};t();}
+function smpTickStop(){cancelAnimationFrame(smpRaf);delete smp.playAt;smpDraw();}
+function smpStop(){for(const id of[...smpVoices.keys()]){const v=smpVoices.get(id);try{v.src.stop();}catch{}}smpVoices.clear();try{smpSrc?.stop();}catch{}smpSrc=null;smpTickStop();}
+function smpPlay(){smpVoice('btn',Number($('smpPlayKey').value));}
+function smpRefresh(){  // after an edit: each playing voice again, from where it was, with the new sound and points
+ clearTimeout(smpRefreshT);smpRefreshT=setTimeout(()=>{if(!smpVoices.size||!smp.f)return;smp.dirty=true;for(const [id,v] of [...smpVoices]){const p=smpPos(v);try{v.src.stop();}catch{}smpVoices.delete(id);smpVoice(id,v.note,v.vel,p);}},25);}
 function smpPlayRange(a,b){smpStop();const rate=FZ_RATES[smp.rate];smpCtx=smpCtx||new AudioContext();const buf=smpCtx.createBuffer(1,b-a+1,rate);buf.copyToChannel(smp.f.subarray(a,b+1),0);const s=smpCtx.createBufferSource();s.buffer=buf;s.connect(smpCtx.destination);s.start();smpSrc=s;s.onended=()=>{if(smpSrc===s)smpStop();};}
 function smpChop(){  // cuts by transients (energy rising sharply; sensitivity 1-100) or an even grid (N slices), on rising zero crossings
  smpPush();const f=smp.f,a=smp.start,b=smp.end,rate=FZ_RATES[smp.rate],n=Math.max(1,Number($('smpChopN').value)||1),cuts=[];
@@ -1160,6 +1175,8 @@ async function batchSend(){
   const t=`${made.length} voice(s) sent in ${((performance.now()-t0)/1000).toFixed(0)} s${bankTxt}`;dumpShow(t);status(t);batch.items=[];
  }catch(e){const t=`Batch stopped: ${e.message} (${made.length} of ${n} sent; the rest stay in the batch)`;batch.items=batch.items.filter(x=>!/^V\d/.test(x.state||''));dumpShow(t);status(t);}
  finally{batch.busy=false;}}
+function smpUndo(){const u=smp.undo.pop();if(!u)return;(smp.redo=smp.redo||[]).push(smpSnap());Object.assign(smp,u);smp.va=undefined;smp.dirty=true;smpClamp();smpInfo();}
+function smpRedo(){const r=(smp.redo||[]).pop();if(!r)return;smp.undo.push(smpSnap());Object.assign(smp,r);smp.va=undefined;smp.dirty=true;smpClamp();smpInfo();}
 function smpFx(kind){
  const f=smp.f,n=f.length,rate=FZ_RATES[smp.rate],ms=v=>Math.max(1,Math.round(v/1000*rate));smpPush();
  if(kind==='normalise'){let pk=0;for(let i=smp.start;i<=smp.end;i++)pk=Math.max(pk,Math.abs(f[i]));if(pk)for(let i=0;i<n;i++)f[i]=Math.max(-1,Math.min(1,f[i]*0.98/pk));}
@@ -1171,7 +1188,7 @@ function smpFx(kind){
  if(kind==='crop'){const a=smp.start,b=smp.end;smp.f=f.slice(a,b+1);smp.start=0;smp.end=b-a;smp.ls-=a;smp.le-=a;smp.va=undefined;}
  if(kind==='strip'){const t=Math.pow(10,(Number($('smpThresh').value)||-48)/20);let a=0,b=n-1;while(a<n&&Math.abs(f[a])<t)a++;while(b>a&&Math.abs(f[b])<t)b--;if(a<n){a=Math.max(0,a-Math.round(0.002*rate));b=Math.min(n-1,b+Math.round(0.02*rate));const L=Math.min(Math.round(0.003*rate),b-a);for(let i=0;i<L;i++)f[b-i]*=i/L;smp.f=f.slice(a,b+1);smp.ls=Math.max(0,smp.ls-a);smp.le=Math.min(b-a,smp.le-a);smp.start=0;smp.end=b-a;smp.va=undefined;}}
  if(kind==='snap'){const m=smp.f.length-1;smp.start=smpZero(smp.start,0,m);smp.end=smpZero(smp.end+1,1,m)-1;if(smp.loop){smp.ls=smpZero(smp.ls,0,m);smp.le=smpZero(smp.le+1,1,m)-1;}}
- smpClamp();smpInfo();}
+ smp.dirty=true;smpClamp();smpInfo();}
 async function smpSetRate(code){
  if(code===smp.rate)return;const fresh=smp.src&&!smp.rec&&!smp.edited;smpPush();const from=FZ_RATES[smp.rate],to=FZ_RATES[code],k=to/from;
  if(fresh){smp.f=await smpResample(smp.src.f,smp.src.rate,to);}else smp.f=await smpResample(smp.f,from,to);
@@ -1185,9 +1202,9 @@ function sampleViewInit(){
  const facts=node('p',{id:'smpFacts',class:'smp-facts'});
  const row1=node('div',{class:'smp-row'});
  const name=node('label',{},'NAME');const ni=node('input',{id:'smpName',maxlength:'12'});ni.oninput=()=>{smp.name=ni.value.toUpperCase();};name.append(ni);
- row1.append(name,sel('smpRate','RATE',[[0,'36 kHz'],[1,'18 kHz'],[2,'9 kHz'],[3,'4.5 kHz']],v=>smpSetRate(Number(v))),sel('smpLoop','PLAY',[['loop','Loop'],['one','One-shot']],v=>{smp.loop=v==='loop';smpInfo();}));
- const rootL=node('label',{},'ROOT KEY');const rs=node('select',{id:'smpRoot'});for(let k=0;k<128;k++)rs.append(node('option',{value:String(k)},`${noteName(k)} (${k})`));rs.onchange=()=>{smp.root=Number(rs.value);smpInfo();};rootL.append(rs);
- row1.append(rootL,button('Find','search',()=>smpFindRoot()),node('span',{id:'smpRootInfo',class:'smp-note'},''));
+ row1.append(name,sel('smpRate','RATE',[[0,'36 kHz'],[1,'18 kHz'],[2,'9 kHz'],[3,'4.5 kHz']],v=>smpSetRate(Number(v))),sel('smpLoop','PLAY',[['loop','Loop'],['one','One-shot']],v=>{smpPush();smp.loop=v==='loop';smpInfo();}));
+ const rootL=node('label',{},'ROOT KEY');const rs=node('select',{id:'smpRoot'});for(let k=0;k<128;k++)rs.append(node('option',{value:String(k)},`${noteName(k)} (${k})`));rs.onchange=()=>{smpPush();smp.root=Number(rs.value);smpInfo();};rootL.append(rs);
+ row1.append(rootL,button('Find','search',()=>smpFindRoot(true)),node('span',{id:'smpRootInfo',class:'smp-note'},''));
  const row2=node('div',{class:'smp-row'});row2.append(num('smpStart','START'),num('smpEnd','END'),num('smpLs','LOOP START'),num('smpLe','LOOP END'),button('Snap to zero','magnet',()=>smpFx('snap')),button('Fit','maximize',()=>{smp.va=undefined;smpDraw();}));
  const row3=node('div',{class:'smp-row'});
  const pk=node('label',{},'PLAY AT');const pks=node('select',{id:'smpPlayKey'});for(let k=24;k<=108;k++)pks.append(node('option',{value:String(k)},noteName(k)));pks.value='60';pk.append(pks);
@@ -1202,9 +1219,10 @@ function sampleViewInit(){
  const fl=node('label',{},'FADE / XFADE ms');fl.append(node('input',{id:'smpFade',type:'number',value:'10',min:'1'}));
  const tl=node('label',{},'SILENCE dB');tl.append(node('input',{id:'smpThresh',type:'number',value:'-48',max:'0'}));
  row4.append(button('Normalise','volume-2',()=>smpFx('normalise')),gl,button('Gain','plus',()=>smpFx('gain')),button('Reverse','undo-2',()=>smpFx('reverse')),fl,button('Fade in','trending-up',()=>smpFx('fadein')),button('Fade out','trending-down',()=>smpFx('fadeout')),button('Loop crossfade','repeat',()=>smpFx('xfade')),button('Crop to start-end','crop',()=>smpFx('crop')),tl,button('Strip silence','scissors',()=>smpFx('strip')));
- const und=button('Undo','undo',()=>{const u=smp.undo.pop();if(u){Object.assign(smp,u);smp.va=undefined;smpClamp();smpInfo();}});und.id='smpUndo';
+ const und=button('Undo','undo',smpUndo);und.id='smpUndo';const red=button('Redo','redo',smpRedo);red.id='smpRedo';
+ dlg.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z'||/^(INPUT|SELECT)$/.test(e.target.tagName)&&e.target.type!=='number'&&e.target.tagName!=='SELECT')return;e.preventDefault();e.shiftKey?smpRedo():smpUndo();});
  const acts=node('div',{class:'dialog-actions'});
- acts.append(und,button('Save WAV','download',()=>{const w=smpWords();fzSave(fzWav(w.slice(smp.start,smp.end+1),FZ_RATES[smp.rate]),(smp.name.trim()||'SOUND').replace(/[^A-Za-z0-9_-]+/g,'_')+'.wav');}),
+ acts.append(und,red,button('Save WAV','download',()=>{const w=smpWords();fzSave(fzWav(w.slice(smp.start,smp.end+1),FZ_RATES[smp.rate]),(smp.name.trim()||'SOUND').replace(/[^A-Za-z0-9_-]+/g,'_')+'.wav');}),
   button('Save FZED voice','save',()=>{const {rec}=smpRecord();fzSave(fzVoiceFile(rec,smpWords()),(smp.name.trim()||'SOUND').replace(/[^A-Za-z0-9_-]+/g,'_')+'.fzedv');}),
   button('Send to FZ','send',()=>{smpStop();const {rec,flags,name}=smpRecord();dlg.close();putStart({words:smpWords(),rec,flags,name});}),
   button('Close','x',()=>{smpStop();dlg.close();}));
@@ -1314,7 +1332,7 @@ function monitorLog(data,dir='IN '){
  $('monitor').textContent=monitorLines.join('\n');
 }
 function listening(input){const v=$('inputPort').value;if(v!=='*')return input.id===v;const out=access?.outputs?.get?.($('outputPort').value);return !(out&&out.name&&out.name===input.name);}  // All inputs: every port but the FZ interface's own
-function incoming(input,data){if(!listening(input)||data.length<1)return;if(dump.on&&dump.diag)dumpDiagIn(data);if(data[0]===0xf0&&data[1]===0x7d&&data[2]===0x46&&data[3]===0x5a){fzDump(data);return;}monitorLog(data);const type=data[0]&0xf0,ch=data[0]&15;
+function incoming(input,data){if(!listening(input)||data.length<1)return;if(dump.on&&dump.diag)dumpDiagIn(data);if(data[0]===0xf0&&data[1]===0x7d&&data[2]===0x46&&data[3]===0x5a){fzDump(data);return;}monitorLog(data);const type=data[0]&0xf0,ch=data[0]&15;if($('sampleView')?.open&&smp.f&&(type===0x90||type===0x80)&&data.length>=3){if(type===0x90&&data[2]>0)smpVoice('in:'+data[1],data[1],data[2]);else smpVoiceOff('in:'+data[1]);return;}
  if(type===0xb0&&data.length>=3){
   if(slMode()){if(!learning)slCc(data[1],data[2]);return;}
   if($('followMode').value!=='off')fzObserve(data);  // Remote SL: every CC from the SL, on whatever channel it sends
@@ -1341,8 +1359,8 @@ function incoming(input,data){if(!listening(input)||data.length<1)return;if(dump
  else if(type===0xd0&&data.length>=2)sendNow(output(),state.channel,[[0xd0,data[1]]]);
  else if(type===0xa0&&data.length>=3)sendNow(output(),state.channel,[[0xa0,data[1],data[2]]]);
 }
-function noteOn(id,note,velocity){if(!armed||!output())return;noteOff(id);const port=output(),channel=state.channel;const shared=[...held.values()].some(x=>x.port===port&&x.channel===channel&&x.note===note);if(shared||sendNow(port,channel,[[0x90,note,Math.max(1,Math.min(127,velocity))]])){held.set(id,{port,channel,note});rememberEndpoint(port,channel);}}
-function noteOff(id,velocity=0){const h=held.get(id);if(!h)return;held.delete(id);if(![...held.values()].some(x=>x.port===h.port&&x.channel===h.channel&&x.note===h.note))sendNow(h.port,h.channel,[[0x80,h.note,velocity]]);}
+function noteOn(id,note,velocity){if($('sampleView')?.open&&smp.f){smpVoice(id,note,velocity);return;}if(!armed||!output())return;noteOff(id);const port=output(),channel=state.channel;const shared=[...held.values()].some(x=>x.port===port&&x.channel===channel&&x.note===note);if(shared||sendNow(port,channel,[[0x90,note,Math.max(1,Math.min(127,velocity))]])){held.set(id,{port,channel,note});rememberEndpoint(port,channel);}}
+function noteOff(id,velocity=0){if(smpVoiceOff(id))return;const h=held.get(id);if(!h)return;held.delete(id);if(![...held.values()].some(x=>x.port===h.port&&x.channel===h.channel&&x.note===h.note))sendNow(h.port,h.channel,[[0x80,h.note,velocity]]);}
 function keyboard(){releaseNotes();$('keys').replaceChildren();$('octaveLabel').textContent=`C${octave}`;const whites=[];for(let i=0;i<48;i++)if(![1,3,6,8,10].includes(i%12))whites.push(i);for(let i=0;i<48;i++){const black=[1,3,6,8,10].includes(i%12),note=12*(octave+1)+i;if(note>127)continue;const before=whites.filter(w=>w<i).length;const b=node('button',{class:'key '+(black?'black':'white'),'aria-label':`Note ${note}`,type:'button'});b.style.width=(black?65/whites.length:100/whites.length)+'%';b.style.left=((black?before-.325:before)*100/whites.length)+'%';if(i%12===0)b.append(node('span',{},`C${octave+Math.floor(i/12)}`));b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);noteOn('ptr:'+e.pointerId,note,Math.max(1,Math.min(127,Number($('velocity').value)||90)));if(armed)b.classList.add('held');};const off=e=>{noteOff('ptr:'+e.pointerId);b.classList.remove('held');};b.onpointerup=off;b.onpointercancel=off;b.onlostpointercapture=off;b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();noteOn('key:'+note,note,Number($('velocity').value)||90);b.classList.add('held');}};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){noteOff('key:'+note);b.classList.remove('held');}};b.onblur=()=>{noteOff('key:'+note);b.classList.remove('held');};$('keys').append(b);}}
 for(const [i,[group,label]]of groups.entries()){const b=button('',null,()=>{state.group=group;render();},label);b.dataset.group=group;b.append(node('span',{class:'num'},String(i+1).padStart(2,'0')),document.createTextNode(label));$('navigation').append(b);}
 for(let i=0;i<16;i++)$('channel').append(node('option',{value:i},i+1));
@@ -1365,13 +1383,13 @@ batchInit();
 $('batchOpen').onclick=()=>{const d=$('batchView');if(!d.open)d.showModal();batchShow();};
 $('getVoice').onclick=getVoice;
 $('fzVoices').onclick=fzVoices;
-$('sampleOpen').onclick=()=>{if(smp.f){const d=$('sampleView');if(!d.open)d.showModal();requestAnimationFrame(smpInfo);}else sendVoice();};
+$('sampleOpen').onclick=()=>{if(smp.f){const d=$('sampleView');if(!d.open)d.show();requestAnimationFrame(smpInfo);}else sendVoice();};
 $('sendVoice').onclick=sendVoice;
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({format:STORAGE,layout:110,target:profile.target,sourceCore:profile.sourceCore,values:state.values,mappings:state.mappings},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=node('a',{href:url,download:'FZED_settings.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;try{if(file.size>1024*1024)throw Error('Settings file too large');const data=validate(JSON.parse(await file.text()));state.values=data.values;state.mappings=data.mappings;const fx=state.values['cc:112'];state.variants.fx=fx===undefined?-1:fxVariant(fx);save();render();status('Settings opened in the editor only · no MIDI sent');}catch(e){status('Import refused: '+e.message);}finally{$('file').value='';}};
 $('octaveDown').onclick=()=>{octave=Math.max(0,octave-1);keyboard();};$('octaveUp').onclick=()=>{octave=Math.min(5,octave+1);keyboard();};$('keysToggle').onclick=()=>{releaseNotes();$('keys').hidden=!$('keys').hidden;};
 window.addEventListener('blur',()=>{cancelQueue();releaseNotes();});window.addEventListener('pagehide',()=>{cancelQueue();releaseNotes();});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelQueue();releaseNotes();}});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirmation').open){learning=null;releaseNotes();document.querySelectorAll('.learning').forEach(x=>x.classList.remove('learning'));}});
-window.FZ_EDITOR=Object.freeze({encode,validate,profile,key,parseUserBank,bankEntries,presetSlotBytes,presetIndex,fzEcho,fzLines,fzSt,get userBank(){return userBank;},get sample(){return smp;}});
+window.FZ_EDITOR=Object.freeze({encode,validate,profile,key,parseUserBank,bankEntries,presetSlotBytes,presetIndex,fzEcho,fzLines,fzSt,get userBank(){return userBank;},get sample(){return smp;},get sampleVoices(){return smpVoices;}});
 try{const stored=localStorage.getItem(BANK_STORE);userBank=parseUserBank(stored?Uint8Array.from(atob(stored),ch=>ch.charCodeAt(0)):bundledBank());}catch(e){try{userBank=parseUserBank(bundledBank());}catch{userBank=null;}status('Stored bank refused: '+e.message);}
 const initialFx=state.values['cc:112'];if(initialFx!==undefined)state.variants.fx=fxVariant(initialFx);render();keyboard();icons();
 })();
