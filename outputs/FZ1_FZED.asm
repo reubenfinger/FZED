@@ -2686,3 +2686,5 @@ section ov21 follows=pad66 vstart=0xD400         ; RH28b: sector 69, the filter 
 %include "fx/ov21.asm"
 section ov22 follows=ov21 vstart=0xD400         ; RH34: sector 70, MIDI RECEIVE
 %include "fx/ov22.asm"
+section ov23 follows=ov22 vstart=0xD400         ; RH38: sector 71, MIDI RECEIVE's bank
+%include "fx/ov23.asm"

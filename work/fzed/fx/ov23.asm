@@ -1,0 +1,143 @@
+; ---------- RH38: MIDI RECEIVE's bank, the overlay, disk sector 71 (signature 4047h at D400h and D7BEh), loaded through
+; OVCALL by SXEND (fx/matrixz.asm). After the editor has sent a set of voices (chopped slices, or a batch of files) it lays
+; them out as a bank, as CHOP does: the voices' keys and the bank's places (high, low and original key, level 7Fh, all
+; outputs, the FZ's MIDI channel, the voice). Answered as the other receive messages (MRRPLY): 21 s q.
+;   F0 7D 46 5A 14 k <12-character name> ck F7          a new bank (the first empty one) for k places; q = its number (1-8);
+;                                                         s 2: no empty bank
+;   F0 7D 46 5A 15 i0 n <n x (voice 1-64, high, low, original)> ck F7    places i0 .. i0+n-1 (n <= 16); q = i0 + n;
+;                                                         s 7: no bank started; voices that hold nothing are left out
+; FZ calls run on the stack at DBFEh, which reaches down to about D7ECh: keep the top of the sector empty.
+    dw 0x4047
+MRBGO:
+    mov si,THT+4            ; ZF=1 when the byte after the body is its sum & 7Fh (cx = body bytes)
+    mov cx,[SXK]
+    sub cx,5
+    jbe .r
+    xor al,al
+.s: add al,[si]
+    inc si
+    loop .s
+    and al,0x7f
+    cmp al,[si]
+    mov bl,5
+    jnz .rp
+    cmp byte [THT+3],0x14
+    jnz MRBP
+    cmp word [SXK],18       ; a new bank
+    jnz .rp
+    mov bx,0xe08
+    mov cx,8
+.f: cmp word [bx],0
+    jz .got
+    add bx,0x290
+    loop .f
+    mov bl,2
+.rp: jmp MRRPLY0
+.got: mov [MRBK],bx
+    lea di,[bx+0x282]
+    mov si,THT+5
+    mov cx,12
+    push ds
+    pop es
+    cld
+    rep movsb
+    mov ax,bx               ; q = the bank's number
+    sub ax,0xe08
+    mov cx,0x290
+    xor dx,dx
+    div cx
+    inc ax
+    mov [MRQ],ax
+    xor bl,bl
+    jmp MRRPLY
+.r: ret
+
+MRBP:               ; places
+    mov bl,7
+    mov bx,[MRBK]
+    or bx,bx
+    jnz .ok
+    mov bl,7
+    jmp MRRPLY0
+.ok: mov cl,[THT+5]         ; n
+    xor ch,ch
+    mov al,cl
+    shl al,2
+    add al,7
+    xor ah,ah
+    cmp ax,[SXK]
+    mov bl,5
+    jnz .bad
+    mov si,THT+6
+    mov dl,[THT+4]          ; dl = place
+    or cx,cx
+    jnz .l
+    jmp .end
+.l: push cx
+    jmp short .b
+.sk: jmp .nx                ; (in reach of the checks below)
+.b: mov al,[si]             ; the voice
+    dec al
+    cmp al,64
+    jae .sk
+    mov ah,0xc0
+    mul ah
+    add ax,0x2288
+    mov di,ax
+    cmp word [di+0x10],0
+    jz .sk
+    cmp dl,64
+    jae .sk
+    mov al,[si+1]           ; its keys
+    mov [di+0xae],al
+    mov al,[si+2]
+    mov [di+0xaf],al
+    mov al,[si+3]
+    mov [di+0xb0],al
+    mov bx,[MRBK]
+    push bx
+    xor dh,dh
+    add bx,dx
+    mov al,[si+1]
+    mov [bx+2],al
+    mov al,[si+2]
+    mov [bx+0x42],al
+    mov al,[si+3]
+    mov [bx+0x102],al
+    mov byte [bx+0x82],0x7f
+    mov byte [bx+0xc2],0
+    mov byte [bx+0x1c2],0
+    mov byte [bx+0x182],0xff
+    mov al,[0xdeb]
+    and al,0x0f
+    mov [bx+0x142],al
+    pop bx
+    push bx
+    add bx,dx
+    add bx,dx
+    mov [bx+0x202],di
+    pop bx
+    mov al,dl
+    inc al
+    xor ah,ah
+    cmp ax,[bx]
+    jbe .nx
+    mov [bx],ax
+.nx: add si,4
+    inc dl
+    pop cx
+    dec cx
+    jz .end
+    jmp .l
+.end: xor dh,dh
+    mov [MRQ],dx
+    xor bl,bl
+    jmp MRRPLY
+.bad: jmp MRRPLY0
+
+%if ($-$$) > 0x3A0
+%error the bank overlay reaches the top of its sector
+%endif
+    times 0x3BE-($-$$) db 0
+    dw 0x4047
+    times 0x400-($-$$) db 0x5a

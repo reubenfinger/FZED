@@ -34,6 +34,19 @@ Use a browser with Web MIDI support, such as Chrome or Edge. Grant MIDI access w
 
 The button sends **FZED 45 MIDI SEND**; the FZ shows MIDI SEND... and then MIDI SEND: DONE. It sends FZED's own System Exclusive: 7 data bytes in every 8 MIDI bytes and no reply to wait for, about 2,400 bytes a second, nearly twice the FZ's own MIDI dump (a 1-second 36 kHz sample takes about 30 seconds; at 9 kHz, under 8). It runs in the background, so the FZ keeps playing while it sends. STATUS OUT waits until it is done; notes from the FZ's own keyboard still go out, between the messages. Not while recording is armed or running. Pressing it again (FZED 45 below 64, then 120-127) while it sends cancels it. Every message is numbered and checksummed: if one goes missing or is damaged, the editor saves nothing and says so; try again, with nothing else sending on that MIDI cable.
 
+### Chop And Batch (RH38)
+
+**Chop** (sample view): choose Transients (SENSITIVITY 1-100: higher finds more) or Even grid (SLICES), then **Find cuts**. The cuts show as dashed lines: Alt-click adds one, drag moves one, right-click removes one, double-click plays the slice under the pointer. **Slices to batch** puts each slice in the batch (named after the sound, 01, 02 ...).
+
+**Batch to FZ** (sidebar) collects sounds to send together: **Add files**, **Add folder**, drop files or folders anywhere on the editor, or a chop's slices. Choose the RATE for all, the LAYOUT, the BANK NAME, and whether to **Normalise each** or **Strip silence**; the list shows each sound's length and keys, with play and remove buttons, and the total size and sending time. **Send all to FZ** sends them one after another as new voices; with **Make a bank** on, they are then laid out as a new bank, as CHOP lays out its slices:
+
+- **One key each**: C2, C#2, D2 ...
+- **Spread**: the keyboard shared out, each sound in the middle of its own range of keys.
+- **Spread, looped**: the same, each sound looping.
+- **Last wide, looped**: one key each, the last an octave either side and looping.
+
+The bank is the first empty one on the FZ; a bank holds 64 places. If something stops the batch, what was not sent stays in the list.
+
 ### FZ Voices (RH37)
 
 **FZ voices** (sidebar) lists all 64 of the FZ's voices: name, play mode word, loops, memory area and size, play range, key range and centre, rate, and a state: holds a sound, counted as a voice but holding no memory, or empty. **Save as text** keeps the list. It sends FZED 46 VOICE TABLE and needs both MIDI cables.

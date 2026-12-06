@@ -716,7 +716,7 @@ function fzMsg(t,body){return[0xf0,0x7d,0x46,0x5a,t,...body,body.reduce((a,b)=>a
 function putHeader(n,rec,given){const r=[...rec];while(r.length<0xc4)r.push(0);return fzMsg(0x11,[1,given===true?1:(given|0),n&0x7f,n>>7&0x7f,n>>14&0x7f,...fzPack(r)]);}
 function putData(q,words,at){const b=[];for(let i=0;i<35;i++){const w=at+i<words.length?words[at+i]&0xffff:0;b.push(w&0xff,w>>8);}return fzMsg(0x12,[q&0x7f,q>>7,...fzPack(b)]);}
 function putShow(extra=[]){const done=put.n?Math.min(1,put.base/put.n):0,secs=(performance.now()-put.t0)/1000,left=done>0?secs*(1-done)/done:0;dumpShow(`Sending ${put.name} to the FZ: ${Math.round(done*100)}%${done>0?` · ${Math.ceil(left)} s left`:''}`,done,[button('Cancel','x',()=>putStop('Cancelled: the FZ keeps what arrived as an unfinished voice until the next send'))]);}
-function putStop(text){put.on=false;clearTimeout(put.timer);dumpShow(text);status(text);}
+function putStop(text){put.on=false;clearTimeout(put.timer);dumpShow(text);status(text);if(put.fail){const f=put.fail;put.ok=put.fail=null;f(Error(text));}}
 function putSend(bytes){output()?.send(bytes);}
 function putPump(){  // keep two data messages in flight
  if(!put.on||put.stage!=='data')return;
@@ -727,8 +727,8 @@ function putPump(){  // keep two data messages in flight
 function putArm(){clearTimeout(put.timer);put.timer=setTimeout(()=>{if(!put.on)return;if(++put.tries>8){putStop('No answer from the FZ: check both MIDI cables, and that FZED is RH34 or later');return;}
  if(put.stage==='header'){putSend(put.header);putArm();}else if(put.stage==='end'){putSend(fzMsg(0x13,[put.n&0x7f,put.n>>7]));putArm();}else{put.next=put.base;putPump();}},put.stage==='header'?6000:1500);}
 function putReply(s,q){
- if(!put.on)return;put.tries=0;
- if(s===4){put.on=false;clearTimeout(put.timer);const secs=((performance.now()-put.t0)/1000).toFixed(1);dumpShow(`${put.name} is V${String(q).padStart(2,'0')} on the FZ · sent in ${secs} s`);status(`Voice sent: V${String(q).padStart(2,'0')}`);return;}
+ if(!put.on){if(bankWait.fn){const f=bankWait.fn;bankWait.fn=null;clearTimeout(bankWait.t);f(s,q);}return;}put.tries=0;
+ if(s===4){put.on=false;clearTimeout(put.timer);if(put.ok){const f=put.ok;put.ok=put.fail=null;setTimeout(()=>f(q),0);}const secs=((performance.now()-put.t0)/1000).toFixed(1);dumpShow(`${put.name} is V${String(q).padStart(2,'0')} on the FZ · sent in ${secs} s`);status(`Voice sent: V${String(q).padStart(2,'0')}`);return;}
  if(PUT_ERR[s]){if(s===5&&put.stage==='header'&&put.hdrTries++<2){putSend(put.header);putArm();return;}putStop(PUT_ERR[s]);return;}
  if(put.stage==='header'){if(s===0){put.stage='data';put.t0=performance.now();putPump();putShow();}return;}
  if(s===0){if(q>put.base){put.base=q;if(put.base%16===0||put.base>=put.n)putShow();}putPump();return;}
@@ -786,8 +786,8 @@ function sendVoiceOld(){
 const smp={on:false,undo:[]};
 const NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const noteName=n=>NOTE_NAMES[n%12]+(Math.floor(n/12)-1);
-function smpClamp(){const n=smp.f.length;const c=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));smp.start=c(smp.start,0,n-1);smp.end=c(smp.end,smp.start,n-1);smp.ls=c(smp.ls,smp.start,smp.end);smp.le=c(smp.le,smp.ls,smp.end);}
-function smpPush(){smp.edited=true;smp.undo.push({f:smp.f.slice(),start:smp.start,end:smp.end,ls:smp.ls,le:smp.le,rate:smp.rate});if(smp.undo.length>30)smp.undo.shift();}
+function smpClamp(){const n=smp.f.length;smp.cuts=(smp.cuts||[]).filter(c=>c>smp.start&&c<=smp.end).sort((a,b)=>a-b);const c=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));smp.start=c(smp.start,0,n-1);smp.end=c(smp.end,smp.start,n-1);smp.ls=c(smp.ls,smp.start,smp.end);smp.le=c(smp.le,smp.ls,smp.end);}
+function smpPush(){smp.edited=true;smp.undo.push({f:smp.f.slice(),start:smp.start,end:smp.end,ls:smp.ls,le:smp.le,rate:smp.rate,cuts:(smp.cuts||[]).slice()});if(smp.undo.length>30)smp.undo.shift();}
 function smpZero(i,lo,hi){const f=smp.f;for(let r=0;r<4000;r++)for(const j of[i-r,i+r])if(j>lo&&j<=hi&&f[j-1]<0&&f[j]>=0)return j;return i;}
 function smpRoot(){  // pitch (YIN) on up to 8192 words after the attack -> MIDI note, or null
  const f=smp.f,rate=FZ_RATES[smp.rate],a=Math.min(smp.end,smp.start+Math.round(rate*0.03)),N=Math.min(8192,smp.end-a);if(N<256)return null;
@@ -808,6 +808,7 @@ function smpDraw(){
  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,Math.max(0,X(smp.start)),h);g.fillRect(X(smp.end+1),0,w,h);
  const mk=[[smp.start,'S','#fff',0],[smp.end+1,'E','#fff',1]];if(smp.loop)mk.push([smp.ls,'L','#7cc8ff',0],[smp.le+1,'L','#7cc8ff',1]);
  for(const [i,lab,col,right] of mk){const x=X(i);if(x<-2||x>w+2)continue;g.fillStyle=col;g.fillRect(x-1,0,2,h);g.fillRect(right?x-14:x,lab==='L'?h-14:0,14,14);g.fillStyle='#111';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(lab,right?x-7:x+7,lab==='L'?h-3:11);}
+ g.fillStyle='#ff6b8b';for(const c of smp.cuts||[]){const x=X(c);if(x<0||x>w)continue;for(let y=0;y<h;y+=6)g.fillRect(x,y,1,3);}
  if(smp.playAt!==undefined){const x=X(smp.playAt);g.fillStyle='#5f5';g.fillRect(x,0,1,h);}
 }
 function smpInfo(){
@@ -816,7 +817,7 @@ function smpInfo(){
  $('smpLs').disabled=$('smpLe').disabled=!smp.loop;
  $('smpFacts').textContent=`${smp.f.length} words · ${(smp.f.length/rate).toFixed(2)} s at ${rate/1000} kHz · plays ${t(smp.end-smp.start+1)}${smp.loop?` · loop ${t(smp.le-smp.ls+1)}`:''} · ${smp.rec?'a voice: its own settings kept':'a sound file: whole keyboard, the rest from a voice on the FZ'}`;
  $('smpRate').value=String(smp.rate);$('smpLoop').value=smp.loop?'loop':'one';$('smpName').value=smp.name;$('smpRoot').value=String(smp.root);
- $('smpUndo').disabled=!smp.undo.length;smpDraw();}
+ $('smpUndo').disabled=!smp.undo.length;const nc=(smp.cuts||[]).length;$('smpCutInfo').textContent=nc?`${nc+1} slices (Alt-click adds a cut, right-click removes one, drag moves; double-click plays a slice)`:'no cuts (Alt-click adds one)';smpDraw();}
 function smpSet(fields){Object.assign(smp,fields);smpClamp();smpInfo();}
 function smpOpen(o){  // o: {f (floats at FZ rate), rate (code), name, start, end, ls, le, loop, root, rec|null, origin}
  smpStop();Object.assign(smp,{on:true,undo:[],va:undefined,vb:undefined,edited:false},o);smpClamp();
@@ -865,6 +866,88 @@ function smpPlay(){
  s.connect(smpCtx.destination);smpSrc=s;const t0=smpCtx.currentTime,pr=s.playbackRate.value;
  const tick=()=>{if(smpSrc!==s)return;let p=smp.start+(smpCtx.currentTime-t0)*rate*pr;if(smp.loop&&p>smp.le){const L=smp.le-smp.ls+1;p=smp.ls+((p-smp.ls)%L);}if(!smp.loop&&p>smp.end){smpStop();return;}smp.playAt=p;smpDraw();smpRaf=requestAnimationFrame(tick);};tick();
  s.onended=()=>{if(smpSrc===s)smpStop();};}
+function smpPlayRange(a,b){smpStop();const rate=FZ_RATES[smp.rate];smpCtx=smpCtx||new AudioContext();const buf=smpCtx.createBuffer(1,b-a+1,rate);buf.copyToChannel(smp.f.subarray(a,b+1),0);const s=smpCtx.createBufferSource();s.buffer=buf;s.connect(smpCtx.destination);s.start();smpSrc=s;s.onended=()=>{if(smpSrc===s)smpStop();};}
+function smpChop(){  // cuts by transients (energy rising sharply; sensitivity 1-100) or an even grid (N slices), on rising zero crossings
+ smpPush();const f=smp.f,a=smp.start,b=smp.end,rate=FZ_RATES[smp.rate],n=Math.max(1,Number($('smpChopN').value)||1),cuts=[];
+ if($('smpChopMode').value==='grid'){const L=(b-a+1)/n;for(let k=1;k<n;k++)cuts.push(smpZero(Math.round(a+k*L),a,b));}
+ else{const hop=Math.max(8,Math.round(rate*0.005)),gap=Math.round(rate*0.06),ratio=1.2+(100-Math.min(100,n))/100*4,e=[];for(let i=a;i+hop<=b;i+=hop){let s2=0;for(let j=i;j<i+hop;j++)s2+=f[j]*f[j];e.push(Math.sqrt(s2/hop));}
+  const peak=Math.max(1e-6,...e),floor=peak*0.02;let avg=e[0]||0,last=-gap;
+  for(let k=1;k<e.length;k++){const pos=a+k*hop;if(e[k]>floor&&e[k]>avg*ratio&&pos-last>=gap&&pos-a>gap/2){cuts.push(smpZero(pos-Math.round(hop/2),a,b));last=pos;}avg=avg*0.7+e[k]*0.3;}}
+ smp.cuts=[...new Set(cuts)];smpClamp();smpInfo();}
+function smpSlicesToBatch(){
+ const bnd=[smp.start,...(smp.cuts||[]),smp.end+1],full=(smp.name.trim()||'SLICE').toUpperCase(),base=full.length<=9?full+' ':full.slice(0,10);
+ const items=[];for(let j=0;j+1<bnd.length;j++){const g=smp.f.slice(bnd[j],bnd[j+1]);items.push({name:`${base}${String(j+1).padStart(2,'0')}`,src:{f:g,rate:FZ_RATES[smp.rate]}});}
+ smpStop();$('sampleView').close();batchAdd(items,{rate:smp.rate,bank:full});}
+// ---- RH38 BATCH: several files (picked, dropped, a folder) or a chop's slices, sent to the FZ one after another as new
+// voices, then laid out as a bank as CHOP does (FZ 14h / 15h): one key each, spread, spread with loops, or last wide.
+const batch={items:[],busy:false};
+const bankWait={fn:null,t:0};
+function batchKeys(i,n,lay){  // [high, low, original] as CHKEY (fzed.asm); and whether this one loops
+ if(lay===3&&i===n-1){const o=i+48;return{k:[o+12,o-12,o],loop:true};}
+ if(lay===1||lay===2){const w=Math.min(25,Math.floor(61/n)),lo=36+i*w;return{k:[lo+w-1,lo,lo+(w>>1)],loop:lay===2};}
+ return{k:[36+i,36+i,36+i],loop:false};}
+async function batchFiles(files){const items=[];for(const file of files){if(!/\.(wav|aif|aiff|mp3|flac|ogg|m4a|fzedv)$/i.test(file.name))continue;try{
+  const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  if(String.fromCharCode(...head)==='FZEDVOX1'){const b=new DataView(await file.arrayBuffer()),rec=Array.from(new Uint8Array(b.buffer,8,0xc0)),n=b.getUint32(8+0xc0,true),f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=b.getInt16(12+0xc0+i*2,true)/32768;items.push({name:fzVoiceInfo(rec,n).name,src:{f,rate:FZ_RATES[rec[0xb1]&3]}});continue;}
+  const src=await new OfflineAudioContext(1,1,44100).decodeAudioData(await file.arrayBuffer()),mono=new Float32Array(src.length);for(let c=0;c<src.numberOfChannels;c++){const d=src.getChannelData(c);for(let i=0;i<src.length;i++)mono[i]+=d[i]/src.numberOfChannels;}
+  items.push({name:fzName(file).trim()||'SOUND',src:{f:mono,rate:src.sampleRate}});}catch(e){status(`Could not open ${file.name}: ${e.message}`);}}
+ return items.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));}
+async function batchEntries(entries){  // dropped files and folders (recursively)
+ const files=[];const walk=async en=>{if(!en)return;if(en.isFile){files.push(await new Promise((r,j)=>en.file(r,j)));return;}if(en.isDirectory){const rd=en.createReader();for(;;){const list=await new Promise((r,j)=>rd.readEntries(r,j));if(!list.length)break;for(const x of list)await walk(x);}}};
+ for(const en of entries)await walk(en);return files;}
+function batchInit(){
+ const dlg=node('dialog',{id:'batchView',class:'sample-view'});
+ const row=node('div',{class:'smp-row'});
+ const sel=(id,label,opts,val)=>{const l=node('label',{},label);const s=node('select',{id});for(const [v,t] of opts)s.append(node('option',{value:String(v)},t));s.value=String(val);s.onchange=batchShow;l.append(s);return l;};
+ const nm=node('label',{},'BANK NAME');nm.append(node('input',{id:'batBank',maxlength:'12',value:'BATCH'}));
+ const chk=(id,label,on)=>{const l=node('label',{class:'smp-check'});const c=node('input',{id,type:'checkbox'});c.checked=on;c.onchange=batchShow;l.append(c,document.createTextNode(' '+label));return l;};
+ row.append(sel('batRate','RATE',[[0,'36 kHz'],[1,'18 kHz'],[2,'9 kHz'],[3,'4.5 kHz']],1),sel('batLay','LAYOUT',[[0,'One key each'],[1,'Spread'],[2,'Spread, looped'],[3,'Last wide, looped']],0),nm,chk('batMake','Make a bank',true),chk('batNorm','Normalise each',false),chk('batStrip','Strip silence',false));
+ const list=node('div',{id:'batList',class:'bat-list'});const facts=node('p',{id:'batFacts',class:'smp-facts'});
+ const pickF=node('input',{type:'file',multiple:'',accept:'.fzedv,audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg'});pickF.onchange=async()=>{batchAdd(await batchFiles([...pickF.files]));pickF.value='';};
+ const pickD=node('input',{type:'file',webkitdirectory:'',multiple:''});pickD.onchange=async()=>{batchAdd(await batchFiles([...pickD.files]));pickD.value='';};
+ const acts=node('div',{class:'dialog-actions'});
+ acts.append(button('Add files','file-plus',()=>pickF.click()),button('Add folder','folder-plus',()=>pickD.click()),button('Clear','trash-2',()=>{batch.items=[];batchShow();}),button('Send all to FZ','send',()=>batchSend()),button('Close','x',()=>dlg.close()));
+ dlg.append(node('h2',{},'BATCH · TO THE FZ AS A BANK'),row,facts,list,acts);document.body.append(dlg);
+ // drop anywhere: files or folders go to the batch
+ window.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();}});
+ window.addEventListener('drop',async e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();const en=[...e.dataTransfer.items||[]].map(x=>x.webkitGetAsEntry?.()).filter(Boolean);const files=en.length?await batchEntries(en):[...e.dataTransfer.files];batchAdd(await batchFiles(files));});
+}
+function batchAdd(items,opt={}){if(!items.length&&!batch.items.length){status('No sound files there');return;}batch.items.push(...items);const dlg=$('batchView');if(opt.rate!==undefined)$('batRate').value=String(opt.rate);if(opt.bank)$('batBank').value=opt.bank.toUpperCase().slice(0,12);if(!dlg.open)dlg.showModal();batchShow();}
+function batchShow(){
+ const rate=FZ_RATES[Number($('batRate').value)],lay=Number($('batLay').value),n=batch.items.length;let words=0;
+ const list=$('batList');list.replaceChildren();
+ batch.items.forEach((it,i)=>{const w=Math.round(it.src.f.length*rate/it.src.rate);words+=w;const k=batchKeys(i,n,lay);const row=node('div',{class:'bat-row'});
+  row.append(node('span',{class:'bat-n'},String(i+1).padStart(2,'0')),node('span',{class:'bat-name'},it.name),node('span',{},`${(w/rate).toFixed(2)} s`),node('span',{},`${noteName(k.k[1])}-${noteName(k.k[0])}${k.loop?' · loop':''}`),node('span',{class:'bat-state'},it.state||''),
+   button('','play',async()=>{smpCtx=smpCtx||new AudioContext();const b=smpCtx.createBuffer(1,it.src.f.length,it.src.rate);b.copyToChannel(it.src.f,0);const s=smpCtx.createBufferSource();s.buffer=b;s.connect(smpCtx.destination);s.start();}),
+   button('','x',()=>{batch.items.splice(i,1);batchShow();}));list.append(row);});
+ $('batFacts').textContent=n?`${n} sound(s) · ${(words*2/1024).toFixed(0)} KB at ${rate/1000} kHz${words*2>1024*1024?' · more than the FZ-1\'s 1 MB: some may not fit':''} · ${n>64?'a bank holds 64: only the first 64 go in it · ':''}about ${Math.ceil(words*2/2300)} s to send`:'Add files or a folder, drop them here, or send a chop\'s slices from the sample view.';icons();}
+async function batchPrepare(it,i,n,rate,lay){
+ let f=await smpResample(it.src.f,it.src.rate,FZ_RATES[rate]);
+ if($('batStrip').checked){const t=Math.pow(10,-48/20);let a=0,b=f.length-1;while(a<b&&Math.abs(f[a])<t)a++;while(b>a&&Math.abs(f[b])<t)b--;f=f.slice(Math.max(0,a-8),Math.min(f.length,b+Math.round(FZ_RATES[rate]*0.02)));}
+ if($('batNorm').checked){let p=0;for(const v of f)p=Math.max(p,Math.abs(v));if(p)for(let j=0;j<f.length;j++)f[j]*=0.98/p;}
+ const w=new Int16Array(f.length);for(let j=0;j<f.length;j++)w[j]=Math.max(-32768,Math.min(32767,Math.round(f[j]*32768)));
+ const {k,loop}=batchKeys(i,Math.min(64,n),lay),r=new Array(0xc0).fill(0),p32=(o,v)=>{r[o]=v&255;r[o+1]=v>>8&255;r[o+2]=v>>16&255;r[o+3]=0;};
+ const last=w.length-1;p32(4,w.length);p32(8,0);p32(12,last);for(let j=0;j<8;j++){p32(0x14+4*j,loop?0:last);p32(0x34+4*j,last);}
+ r[0x10]=0xd7;r[0x11]=1;r[0x12]=r[0x13]=loop?0:8;r[0xae]=k[0];r[0xaf]=k[1];r[0xb0]=k[2];r[0xb1]=rate;
+ const name=(it.name.toUpperCase().replace(/[^A-Z0-9 \-+.]/g,' ')+' '.repeat(12)).slice(0,12);for(let j=0;j<12;j++)r[0xb2+j]=name.charCodeAt(j);
+ return{words:w,rec:r,flags:2,name:name.trim(),k};}
+function putSendVoice(data){return new Promise((ok,fail)=>{put.ok=ok;put.fail=fail;putStart(data);});}
+function bankMsg(bytes,ms=6000){return new Promise((ok,fail)=>{bankWait.fn=(s,q)=>ok([s,q]);bankWait.t=setTimeout(()=>{bankWait.fn=null;fail(Error('no answer from the FZ'));},ms);putSend(bytes);});}
+async function batchSend(){
+ if(batch.busy||!batch.items.length)return;if(!await sysexReady('the editor sends to the FZ'))return;
+ batch.busy=true;const rate=Number($('batRate').value),lay=Number($('batLay').value),n=batch.items.length,made=[],t0=performance.now();
+ $('batchView').close();
+ try{
+  for(let i=0;i<n;i++){const it=batch.items[i];it.state='sending';const d=await batchPrepare(it,i,n,rate,lay);
+   const v=await putSendVoice(d);it.state=`V${String(v).padStart(2,'0')}`;made.push({v,k:d.k});status(`Sent ${i+1} of ${n}: ${d.name} is V${String(v).padStart(2,'0')}`);}
+  let bankTxt='';
+  if($('batMake').checked&&made.length){const nm=($('batBank').value.toUpperCase().replace(/[^A-Z0-9 \-+.]/g,' ')+' '.repeat(12)).slice(0,12),use=made.slice(0,64);
+   const [s,q]=await bankMsg(fzMsg(0x14,[use.length,...[...nm].map(c=>c.charCodeAt(0))]));if(s!==0)throw Error(s===2?'no empty bank on the FZ: the voices are there, but not laid out':'the FZ did not start the bank');
+   for(let i0=0;i0<use.length;i0+=16){const part=use.slice(i0,i0+16),body=[i0,part.length];for(const x of part)body.push(x.v,...x.k);const [s2]=await bankMsg(fzMsg(0x15,body));if(s2!==0)throw Error('the FZ did not take the bank places');}
+   bankTxt=` · bank ${q} ${nm.trim()}`;}
+  const t=`${made.length} voice(s) sent in ${((performance.now()-t0)/1000).toFixed(0)} s${bankTxt}`;dumpShow(t);status(t);batch.items=[];
+ }catch(e){const t=`Batch stopped: ${e.message} (${made.length} of ${n} sent; the rest stay in the batch)`;batch.items=batch.items.filter(x=>!/^V\d/.test(x.state||''));dumpShow(t);status(t);}
+ finally{batch.busy=false;}}
 function smpFx(kind){
  const f=smp.f,n=f.length,rate=FZ_RATES[smp.rate],ms=v=>Math.max(1,Math.round(v/1000*rate));smpPush();
  if(kind==='normalise'){let pk=0;for(let i=smp.start;i<=smp.end;i++)pk=Math.max(pk,Math.abs(f[i]));if(pk)for(let i=0;i<n;i++)f[i]=Math.max(-1,Math.min(1,f[i]*0.98/pk));}
@@ -897,6 +980,11 @@ function sampleViewInit(){
  const row3=node('div',{class:'smp-row'});
  const pk=node('label',{},'PLAY AT');const pks=node('select',{id:'smpPlayKey'});for(let k=24;k<=108;k++)pks.append(node('option',{value:String(k)},noteName(k)));pks.value='60';pk.append(pks);
  row3.append(button('Play','play',smpPlay),button('Stop','square',smpStop),pk,node('span',{class:'smp-note'},'(plays as the FZ would at that key)'));
+ const row5=node('div',{class:'smp-row'});
+ const cm=node('label',{},'CHOP');const cms=node('select',{id:'smpChopMode'});for(const [v,t] of [['tr','Transients'],['grid','Even grid']])cms.append(node('option',{value:v},t));cm.append(cms);
+ const cn=node('label',{},'SENSITIVITY / SLICES');cn.append(node('input',{id:'smpChopN',type:'number',value:'50',min:'1',max:'100'}));
+ cms.onchange=()=>{$('smpChopN').value=cms.value==='grid'?'8':'50';};
+ row5.append(cm,cn,button('Find cuts','scissors',()=>smpChop()),button('Clear cuts','x',()=>{smpPush();smp.cuts=[];smpInfo();}),node('span',{id:'smpCutInfo',class:'smp-note'},''),button('Slices to batch','layers',()=>smpSlicesToBatch()));
  const row4=node('div',{class:'smp-row'});
  const gl=node('label',{},'GAIN dB');gl.append(node('input',{id:'smpGain',type:'number',value:'3',step:'1'}));
  const fl=node('label',{},'FADE / XFADE ms');fl.append(node('input',{id:'smpFade',type:'number',value:'10',min:'1'}));
@@ -908,12 +996,17 @@ function sampleViewInit(){
   button('Save FZED voice','save',()=>{const {rec}=smpRecord();fzSave(fzVoiceFile(rec,smpWords()),(smp.name.trim()||'SOUND').replace(/[^A-Za-z0-9_-]+/g,'_')+'.fzedv');}),
   button('Send to FZ','send',()=>{smpStop();const {rec,flags,name}=smpRecord();dlg.close();putStart({words:smpWords(),rec,flags,name});}),
   button('Close','x',()=>{smpStop();dlg.close();}));
- dlg.append(head,cv,facts,row1,row2,row3,row4,acts);document.body.append(dlg);
+ dlg.append(head,cv,facts,row1,row2,row3,row4,row5,acts);document.body.append(dlg);
  // markers: drag the nearest (S, E; L ones when looping); wheel zooms, shift-wheel scrolls; snaps to a rising zero crossing unless Shift
  let drag=null;const idx=e=>{const r=cv.getBoundingClientRect();return smp.va+(e.clientX-r.left)/r.width*(smp.vb-smp.va);};
- cv.onpointerdown=e=>{if(!smp.f)return;const i=idx(e),px=(smp.vb-smp.va)/cv.clientWidth,c=[['start',smp.start],['end',smp.end+1]];if(smp.loop)c.push(['ls',smp.ls],['le',smp.le+1]);let best=null,bd=1e9;for(const [k,v] of c){const d=Math.abs(v-i)/px;if(d<bd){bd=d;best=k;}}if(bd>12)return;smpPush();drag=best;cv.setPointerCapture(e.pointerId);};
- cv.onpointermove=e=>{if(!drag)return;let i=Math.round(idx(e));if(!e.shiftKey)i=smpZero(i,0,smp.f.length-1);smp[drag]=drag==='end'||drag==='le'?i-1:i;smpClamp();smpInfo();};
- cv.onpointerup=()=>{drag=null;};
+ cv.oncontextmenu=e=>{if(!smp.f||!(smp.cuts||[]).length)return;e.preventDefault();const i=idx(e),px=(smp.vb-smp.va)/cv.clientWidth;let k=-1,bd=1e9;smp.cuts.forEach((c,j)=>{const d=Math.abs(c-i)/px;if(d<bd){bd=d;k=j;}});if(bd<=12){smpPush();smp.cuts.splice(k,1);smpInfo();}};
+ cv.ondblclick=e=>{if(!smp.f)return;const i=idx(e),b=[smp.start,...(smp.cuts||[]),smp.end+1];for(let j=0;j+1<b.length;j++)if(i>=b[j]&&i<b[j+1]){smpPlayRange(b[j],b[j+1]-1);return;}};
+ cv.onpointerdown=e=>{if(!smp.f)return;const i=idx(e),px=(smp.vb-smp.va)/cv.clientWidth;
+  if(e.altKey){smpPush();smp.cuts=[...(smp.cuts||[]),smpZero(Math.round(i),0,smp.f.length-1)];smpClamp();smpInfo();return;}
+  for(let j=0;j<(smp.cuts||[]).length;j++)if(Math.abs(smp.cuts[j]-i)/px<=6){smpPush();drag='cut'+j;cv.setPointerCapture(e.pointerId);return;}
+  const c=[['start',smp.start],['end',smp.end+1]];if(smp.loop)c.push(['ls',smp.ls],['le',smp.le+1]);let best=null,bd=1e9;for(const [k,v] of c){const d=Math.abs(v-i)/px;if(d<bd){bd=d;best=k;}}if(bd>12)return;smpPush();drag=best;cv.setPointerCapture(e.pointerId);};
+ cv.onpointermove=e=>{if(!drag)return;let i=Math.round(idx(e));if(!e.shiftKey)i=smpZero(i,0,smp.f.length-1);if(drag.startsWith('cut')){smp.cuts[Number(drag.slice(3))]=i;smpDraw();return;}smp[drag]=drag==='end'||drag==='le'?i-1:i;smpClamp();smpInfo();};
+ cv.onpointerup=()=>{if(drag&&drag.startsWith('cut')){smpClamp();smpInfo();}drag=null;};
  cv.onwheel=e=>{if(!smp.f)return;e.preventDefault();smpView();const n=smp.f.length,span=smp.vb-smp.va;if(e.shiftKey){const d=Math.round(span*0.1*Math.sign(e.deltaY||e.deltaX));smp.va=Math.max(0,Math.min(n-span,smp.va+d));smp.vb=smp.va+span;}else{const c=idx(e),k=e.deltaY<0?0.8:1.25,ns=Math.max(32,Math.min(n,span*k));smp.va=Math.max(0,Math.min(n-ns,c-(c-smp.va)*ns/span));smp.vb=smp.va+ns;}smpDraw();};
  window.addEventListener('resize',()=>{if(dlg.open)smpDraw();});
  dlg.addEventListener('close',smpStop);
@@ -1056,6 +1149,8 @@ $('thru').onchange=releaseNotes;
 $('clearLearn').onclick=()=>{learning=null;const visible=current();if(state.group==='fx')visible.push(...profile.controls.filter(d=>d.group==='fx'&&[100,101].includes(d.code)));for(const descriptor of visible){if(isAction(descriptor))for(const [raw]of actionOptions(descriptor))delete state.mappings[mapKey(descriptor,raw)];else delete state.mappings[mapKey(descriptor)];}save();render();};
 $('sendPage').onclick=async()=>{const list=current().filter(d=>!isAction(d)&&d.code!==111&&state.values[key(d)]!==undefined);if(!armed||!output()){status('Enable output first');return;}if(!list.length){status('No stored values on this view');return;}if(await confirmAction('Send '+list.length+' values?', 'Only this view is sent. No recording, render, initialise or replacement commands are included.'))for(const d of list)enqueue(encode(d,state.values[key(d)]),d.label,key(d));};
 sampleViewInit();
+batchInit();
+$('batchOpen').onclick=()=>{const d=$('batchView');if(!d.open)d.showModal();batchShow();};
 $('getVoice').onclick=getVoice;
 $('fzVoices').onclick=fzVoices;
 $('sampleOpen').onclick=()=>{if(smp.f){const d=$('sampleView');if(!d.open)d.showModal();requestAnimationFrame(smpInfo);}else sendVoice();};

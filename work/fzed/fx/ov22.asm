@@ -319,36 +319,7 @@ MRDROP:             ; an unfinished receive's voice deleted (as UDROP)
     call ADDREF
 .z: ret
 
-MRRPLY0: mov word [MRQ],0
-MRRPLY:             ; bl = status: F0 7D 46 5A 21 s q0 q1 F7 into the FZ's own MIDI OUT queue (when there is room)
-    mov al,[0xada]
-    sub al,[0xadc]
-    dec al
-    cmp al,9
-    jb .x
-    mov ax,[MRQ]
-    mov [S_MRR+6],al
-    and byte [S_MRR+6],0x7f
-    shl ax,1
-    mov [S_MRR+7],ah
-    and byte [S_MRR+7],0x7f
-    mov [S_MRR+5],bl
-    mov si,S_MRR
-    mov cx,9
-.b: lodsb
-    cli
-    mov bl,[0xadc]
-    xor bh,bh
-    mov [bx+0x9da],al
-    inc byte [0xadc]
-    sti
-    loop .b
-    in al,0xd6              ; the 8251's send interrupt on
-    and al,1
-    out 0xd6,al
-.x: ret
-
-S_MRR: db 0xf0,0x7d,0x46,0x5a,0x21,0,0,0,0xf7
+; (RH38: MRRPLY, the answer, is in fx/matrixz.asm, for the bank overlay too)
 S_MRS: db 'MIDI RECEIVE...',0
 S_MRD: db 'MIDI RECEIVE: V00',0
 

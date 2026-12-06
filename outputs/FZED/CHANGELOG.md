@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## Chop And Batch To The FZ (next, RH38)
+
+- Editor: **Chop** in the sample view: cuts found by transients (sensitivity) or an even grid, on rising zero crossings; Alt-click adds a cut, drag moves one, right-click removes one, double-click plays a slice. **Slices to batch**.
+- Editor: **Batch to FZ**: files picked, a folder, files or folders dropped anywhere on the editor, or a chop's slices; one rate for all, normalise and strip silence options, size and time estimate; **Send all to FZ** sends them one after another as new voices and lays them out as a bank, as CHOP does: One key each (from C2), Spread, Spread looped, or Last wide looped.
+- FZED: MIDI RECEIVE's bank: F0 7D 46 5A 14 (a new bank: the first empty one, its name and size) and 15 (its places: voice, high, low and original key; level 7Fh, all outputs, the FZ's MIDI channel), in a new overlay, sector 71 (the code on disk is 55 KB).
+
 ## FZ Voices (next, RH37)
 
 - FZED: **FZED 46 VOICE TABLE** sends all 64 voice records to MIDI OUT (System Exclusive type 5, in the background as MIDI SEND), then says VOICE TABLE SENT.

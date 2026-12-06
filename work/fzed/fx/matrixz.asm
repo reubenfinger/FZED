@@ -110,6 +110,7 @@ MRN: dd 0                   ; words still to come
 MRT: dd 0                   ; its words
 MRQ: dw 0                   ; the data message wanted next
 MRDA: dd 0                  ; how far its record's addresses move
+MRBK: dw 0                  ; RH38: the bank being filled (0: none)
 SXST:               ; PARSE: al = F0-F7
     cmp al,0xf0
     jnz .e
@@ -129,12 +130,17 @@ SXST:               ; PARSE: al = F0-F7
     jnz .r
     mov al,[THT+3]
     sub al,0x11
-    cmp al,3
+    cmp al,5
     jae .r
     mov byte [CVAL],0       ; (THT held the message: the curve and ring tables are built again when next needed)
     mov byte [RSHC],0
+    cmp al,3                ; RH38: 14h / 15h, a bank of received voices: the bank overlay (fx/ov23.asm, sector 71)
+    jae .bk
     push word MRXGO
     push word 0x4046
+    jmp OVCALL
+.bk: push word MRBGO
+    push word 0x4047
     jmp OVCALL
 .x: mov byte [SXON],0
 .r: ret
@@ -158,6 +164,37 @@ SXB:                ; PARSE: a data byte with no running status
     mov byte [RSHC],0
     ret
 SXHD: db 0x7d,0x46,0x5a
+MRRPLY0: mov word [MRQ],0
+MRRPLY:             ; bl = status: F0 7D 46 5A 21 s q0 q1 F7 into the FZ's own MIDI OUT queue (when there is room)
+    mov al,[0xada]
+    sub al,[0xadc]
+    dec al
+    cmp al,9
+    jb .x
+    mov ax,[MRQ]
+    mov [S_MRR+6],al
+    and byte [S_MRR+6],0x7f
+    shl ax,1
+    mov [S_MRR+7],ah
+    and byte [S_MRR+7],0x7f
+    mov [S_MRR+5],bl
+    mov si,S_MRR
+    mov cx,9
+.b: lodsb
+    cli
+    mov bl,[0xadc]
+    xor bh,bh
+    mov [bx+0x9da],al
+    inc byte [0xadc]
+    sti
+    loop .b
+    in al,0xd6              ; the 8251's send interrupt on
+    and al,1
+    out 0xd6,al
+.x: ret
+
+S_MRR: db 0xf0,0x7d,0x46,0x5a,0x21,0,0,0,0xf7
+
 
 RAND:               ; al = random byte
     push dx
