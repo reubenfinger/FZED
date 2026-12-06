@@ -56,6 +56,8 @@ The bank is the first empty one on the FZ; a bank holds 64 places. If something 
 Every sound you open (**Open sound / Send to FZ**) and every voice you get from the FZ opens in the **sample view**; **Sample view** in the sidebar opens it again.
 
 - **Play** plays from START, looping LOOP START to LOOP END when PLAY is Loop, at the key chosen in PLAY AT (as the FZ would play it there). **Stop** stops.
+- **Number keys** (RH38c): on the computer, 1-8 play the white keys C to C of the keyboard's octave, 9 and 0 the D and E above; - and + (or =) move the octave. They play the FZ, or the sample while this view is open. With cuts, 1-0 play slices 1-10 and - / + step ten slices at a time.
+- **Slices on keys** (RH38c): with cuts, the keyboard plays the slices where the FZ will have them after Batch, as SLICES ON KEYS sets (One key each from C2, Spread, Spread looped, Last wide looped); Slices to batch takes the same layout.
 - **The keyboard** (RH38b): while the view is open, the editor's on-screen keys and a MIDI keyboard on its input play the sample, pitched from the root key, with velocity (the FZ is not played meanwhile). Whatever is playing follows every edit at once.
 - **Markers**: drag S, E and the two L markers on the waveform (they snap to a rising zero crossing; hold Shift to place them freely), or type the word numbers. The mouse wheel zooms around the pointer, Shift-wheel scrolls, **Fit** shows it all. **Snap to zero** moves all four to the nearest crossings.
 - **Root key**: found from the sound's pitch when it opens (**Find** looks again); a sound with no clear pitch, such as a drum, gets C4. Choose any key yourself.

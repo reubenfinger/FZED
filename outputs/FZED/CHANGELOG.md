@@ -1,5 +1,10 @@
 # FZED Menu Revision
 
+## Slices On Keys, Number Keys (next, RH38c, editor only)
+
+- Editor: with cuts in the sample view, the keyboard plays the slices as the FZ will after Batch: each on its key (SLICES ON KEYS: One key each from C2, Spread, Spread looped, Last wide looped; Slices to batch takes the same layout).
+- Editor: the computer's number keys play: 1-8 the white keys C to C of the keyboard's octave, 9 and 0 D and E above, - and + (=) move the octave; with cuts in the sample view, 1-0 play slices 1-10 and - / + step ten slices. Sample view closed: they play the FZ, as the on-screen keys do.
+
 ## Sample View Playback (next, RH38b, editor only)
 
 - Editor: what plays in the sample view follows every edit at once (normalise, gain, rate, markers, loop, one-shot ...), carrying on from where it was.

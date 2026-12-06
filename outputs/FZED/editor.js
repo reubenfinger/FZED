@@ -818,7 +818,7 @@ function smpInfo(){
  $('smpLs').disabled=$('smpLe').disabled=!smp.loop;
  $('smpFacts').textContent=`${smp.f.length} words · ${(smp.f.length/rate).toFixed(2)} s at ${rate/1000} kHz · plays ${t(smp.end-smp.start+1)}${smp.loop?` · loop ${t(smp.le-smp.ls+1)}`:''} · ${smp.rec?'a voice: its own settings kept':'a sound file: whole keyboard, the rest from a voice on the FZ'}`;
  $('smpRate').value=String(smp.rate);$('smpLoop').value=smp.loop?'loop':'one';$('smpName').value=smp.name;$('smpRoot').value=String(smp.root);
- $('smpUndo').disabled=!smp.undo.length;$('smpRedo').disabled=!(smp.redo||[]).length;smpRefresh();const nc=(smp.cuts||[]).length;$('smpCutInfo').textContent=nc?`${nc+1} slices (Alt-click adds a cut, right-click removes one, drag moves; double-click plays a slice)`:'no cuts (Alt-click adds one)';smpDraw();}
+ $('smpUndo').disabled=!smp.undo.length;$('smpRedo').disabled=!(smp.redo||[]).length;smpRefresh();const nc=(smp.cuts||[]).length;$('smpCutInfo').textContent=nc?`${nc+1} slices, on the keys from ${noteName(batchKeys(0,nc+1,Number($('smpChopLay').value)).k[1])} (keys 1-0 play slices 1-10, - / + the next ten)`:'no cuts (Alt-click adds one)';smpDraw();}
 function smpSet(fields){Object.assign(smp,fields);smpClamp();smpInfo();}
 function smpOpen(o){  // o: {f (floats at FZ rate), rate (code), name, start, end, ls, le, loop, root, rec|null, origin}
  smpStop();Object.assign(smp,{on:true,undo:[],redo:[],va:undefined,vb:undefined,edited:false,dirty:true},o);smpClamp();
@@ -864,22 +864,28 @@ let smpCtx=null,smpSrc=null,smpRaf=0,smpBufKey=null,smpBuf=null,smpRefreshT=0;
 const smpVoices=new Map();
 function smpBuffer(){const rate=FZ_RATES[smp.rate];if(smpBuf&&smpBufKey===smp.f&&smpBuf.sampleRate===rate&&smpBuf.length===smp.f.length&&!smp.dirty)return smpBuf;smpBuf=smpCtx.createBuffer(1,smp.f.length,rate);smpBuf.copyToChannel(smp.f,0);smpBufKey=smp.f;smp.dirty=false;return smpBuf;}
 function smpPos(v){const rate=FZ_RATES[smp.rate];let p=v.pos0+(smpCtx.currentTime-v.t0)*v.srate*v.pr;if(v.loop&&p>v.le+1){const L=v.le+1-v.ls;p=v.ls+((p-v.ls)%L);}return p*rate/v.srate;}
-function smpVoice(id,note,vel=100,from=null){
+function smpSlices(){const b=[smp.start,...(smp.cuts||[]),smp.end+1],out=[];for(let j=0;j+1<b.length;j++)out.push([b[j],b[j+1]-1]);return out;}
+function smpKeyMap(note){  // RH39: with cuts, the slice a key plays (layout as CHOP's / Batch's): {a,b,loop,orig} or null
+ const sl=smpSlices(),n=sl.length,lay=Number($('smpChopLay')?.value||0);for(let i=0;i<n&&i<64;i++){const {k,loop}=batchKeys(i,n,lay);if(note<=k[0]&&note>=k[1])return{a:sl[i][0],b:sl[i][1],loop,orig:k[2],i};}return null;}
+function smpVoice(id,note,vel=100,from=null,whole=false){
  smpCtx=smpCtx||new AudioContext();if(smpCtx.state==='suspended')smpCtx.resume();const old=smpVoices.get(id);if(old){try{old.src.stop();}catch{}smpVoices.delete(id);}
- if(!smp.f||smp.end-smp.start<1)return;const rate=FZ_RATES[smp.rate],b=smpBuffer(),s=smpCtx.createBufferSource(),g=smpCtx.createGain();s.buffer=b;
- const pr=Math.pow(2,(note-smp.root)/12);s.playbackRate.value=pr;g.gain.value=Math.max(0.05,vel/127);
- let pos=from===null?smp.start:Math.max(smp.start,from);
- if(smp.loop){if(pos>smp.le)pos=smp.ls;s.loop=true;s.loopStart=smp.ls/rate;s.loopEnd=(smp.le+1)/rate;s.start(0,pos/rate);}
- else{if(pos>smp.end)return;s.start(0,pos/rate,(smp.end+1-pos)/rate);}
- s.connect(g);g.connect(smpCtx.destination);const v={src:s,gain:g,note,vel,t0:smpCtx.currentTime,pos0:pos,pr,srate:rate,loop:smp.loop,ls:smp.ls,le:smp.le};smpVoices.set(id,v);
+ if(!smp.f||smp.end-smp.start<1)return;
+ let a=smp.start,e=smp.end,loop=smp.loop,ls=smp.ls,le=smp.le,root=smp.root;
+ if(!whole&&(smp.cuts||[]).length){const m=smpKeyMap(note);if(!m)return;a=m.a;e=m.b;loop=m.loop;ls=m.a;le=m.b;root=m.orig;}
+ const rate=FZ_RATES[smp.rate],b=smpBuffer(),s=smpCtx.createBufferSource(),g=smpCtx.createGain();s.buffer=b;
+ const pr=Math.pow(2,(note-root)/12);s.playbackRate.value=pr;g.gain.value=Math.max(0.05,vel/127);
+ let pos=from===null?a:Math.max(a,from);
+ if(loop){if(pos>le)pos=ls;s.loop=true;s.loopStart=ls/rate;s.loopEnd=(le+1)/rate;s.start(0,pos/rate);}
+ else{if(pos>e)return;s.start(0,pos/rate,(e+1-pos)/rate);}
+ s.connect(g);g.connect(smpCtx.destination);const v={src:s,gain:g,note,vel,whole,t0:smpCtx.currentTime,pos0:pos,pr,srate:rate,loop,ls,le};smpVoices.set(id,v);
  s.onended=()=>{if(smpVoices.get(id)===v){smpVoices.delete(id);if(!smpVoices.size)smpTickStop();}};smpTick();}
 function smpVoiceOff(id){const v=smpVoices.get(id);if(!v)return false;smpVoices.delete(id);try{v.gain.gain.setTargetAtTime(0,smpCtx.currentTime,0.015);v.src.stop(smpCtx.currentTime+0.08);}catch{}if(!smpVoices.size)smpTickStop();return true;}
 function smpTick(){cancelAnimationFrame(smpRaf);const t=()=>{const v=[...smpVoices.values()][0];if(!v){smpTickStop();return;}smp.playAt=smpPos(v);smpDraw();smpRaf=requestAnimationFrame(t);};t();}
 function smpTickStop(){cancelAnimationFrame(smpRaf);delete smp.playAt;smpDraw();}
 function smpStop(){for(const id of[...smpVoices.keys()]){const v=smpVoices.get(id);try{v.src.stop();}catch{}}smpVoices.clear();try{smpSrc?.stop();}catch{}smpSrc=null;smpTickStop();}
-function smpPlay(){smpVoice('btn',Number($('smpPlayKey').value));}
+function smpPlay(){smpVoice('btn',Number($('smpPlayKey').value),100,null,true);}
 function smpRefresh(){  // after an edit: each playing voice again, from where it was, with the new sound and points
- clearTimeout(smpRefreshT);smpRefreshT=setTimeout(()=>{if(!smpVoices.size||!smp.f)return;smp.dirty=true;for(const [id,v] of [...smpVoices]){const p=smpPos(v);try{v.src.stop();}catch{}smpVoices.delete(id);smpVoice(id,v.note,v.vel,p);}},25);}
+ clearTimeout(smpRefreshT);smpRefreshT=setTimeout(()=>{if(!smpVoices.size||!smp.f)return;smp.dirty=true;for(const [id,v] of [...smpVoices]){const p=smpPos(v);try{v.src.stop();}catch{}smpVoices.delete(id);smpVoice(id,v.note,v.vel,p,v.whole);}},25);}
 function smpPlayRange(a,b){smpStop();const rate=FZ_RATES[smp.rate];smpCtx=smpCtx||new AudioContext();const buf=smpCtx.createBuffer(1,b-a+1,rate);buf.copyToChannel(smp.f.subarray(a,b+1),0);const s=smpCtx.createBufferSource();s.buffer=buf;s.connect(smpCtx.destination);s.start();smpSrc=s;s.onended=()=>{if(smpSrc===s)smpStop();};}
 function smpChop(){  // cuts by transients (energy rising sharply; sensitivity 1-100) or an even grid (N slices), on rising zero crossings
  smpPush();const f=smp.f,a=smp.start,b=smp.end,rate=FZ_RATES[smp.rate],n=Math.max(1,Number($('smpChopN').value)||1),cuts=[];
@@ -891,7 +897,7 @@ function smpChop(){  // cuts by transients (energy rising sharply; sensitivity 1
 function smpSlicesToBatch(){
  const bnd=[smp.start,...(smp.cuts||[]),smp.end+1],full=(smp.name.trim()||'SLICE').toUpperCase(),base=full.length<=9?full+' ':full.slice(0,10);
  const items=[];for(let j=0;j+1<bnd.length;j++){const g=smp.f.slice(bnd[j],bnd[j+1]);items.push({name:`${base}${String(j+1).padStart(2,'0')}`,src:{f:g,rate:FZ_RATES[smp.rate]}});}
- smpStop();$('sampleView').close();batchAdd(items,{rate:smp.rate,bank:full});}
+ smpStop();$('sampleView').close();batchAdd(items,{rate:smp.rate,bank:full});$('batLay').value=$('smpChopLay').value;batchShow();}
 // ---- RH38 BATCH: several files (picked, dropped, a folder) or a chop's slices, sent to the FZ one after another as new
 // voices, then laid out as a bank as CHOP does (FZ 14h / 15h): one key each, spread, spread with loops, or last wide.
 const batch={items:[],busy:false};
@@ -1000,7 +1006,8 @@ function sampleViewInit(){
  const cm=node('label',{},'CHOP');const cms=node('select',{id:'smpChopMode'});for(const [v,t] of [['tr','Transients'],['grid','Even grid']])cms.append(node('option',{value:v},t));cm.append(cms);
  const cn=node('label',{},'SENSITIVITY / SLICES');cn.append(node('input',{id:'smpChopN',type:'number',value:'50',min:'1',max:'100'}));
  cms.onchange=()=>{$('smpChopN').value=cms.value==='grid'?'8':'50';};
- row5.append(cm,cn,button('Find cuts','scissors',()=>smpChop()),button('Clear cuts','x',()=>{smpPush();smp.cuts=[];smpInfo();}),node('span',{id:'smpCutInfo',class:'smp-note'},''),button('Slices to batch','layers',()=>smpSlicesToBatch()));
+ const ck=node('label',{},'SLICES ON KEYS');const cks=node('select',{id:'smpChopLay'});for(const [v,t] of [[0,'One key each (C2 up)'],[1,'Spread'],[2,'Spread, looped'],[3,'Last wide, looped']])cks.append(node('option',{value:String(v)},t));cks.onchange=()=>smpInfo();ck.append(cks);
+ row5.append(cm,cn,ck,button('Find cuts','scissors',()=>smpChop()),button('Clear cuts','x',()=>{smpPush();smp.cuts=[];smpInfo();}),node('span',{id:'smpCutInfo',class:'smp-note'},''),button('Slices to batch','layers',()=>smpSlicesToBatch()));
  const row4=node('div',{class:'smp-row'});
  const gl=node('label',{},'GAIN dB');gl.append(node('input',{id:'smpGain',type:'number',value:'3',step:'1'}));
  const fl=node('label',{},'FADE / XFADE ms');fl.append(node('input',{id:'smpFade',type:'number',value:'10',min:'1'}));
@@ -1174,9 +1181,19 @@ $('sampleOpen').onclick=()=>{if(smp.f){const d=$('sampleView');if(!d.open)d.show
 $('sendVoice').onclick=sendVoice;
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({format:STORAGE,layout:110,target:profile.target,sourceCore:profile.sourceCore,values:state.values,mappings:state.mappings},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=node('a',{href:url,download:'FZED_settings.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;try{if(file.size>1024*1024)throw Error('Settings file too large');const data=validate(JSON.parse(await file.text()));state.values=data.values;state.mappings=data.mappings;const fx=state.values['cc:112'];state.variants.fx=fx===undefined?-1:fxVariant(fx);save();render();status('Settings opened in the editor only · no MIDI sent');}catch(e){status('Import refused: '+e.message);}finally{$('file').value='';}};
+// RH39: the computer's number keys play: 1-8 the white keys C to C of the keyboard's octave, 9 and 0 D and E above; - and
+// + (=) move the octave. With cuts in the sample view: 1-0 play slices 1-10 (each on its own key), - and + the ten before /
+// after. Not while typing in a field.
+const NUMKEYS=['1','2','3','4','5','6','7','8','9','0'],WHITE=[0,2,4,5,7,9,11,12,14,16];let slicePage=0;const numHeld=new Map();
+function numKeyNote(d){const cut=$('sampleView')?.open&&(smp.cuts||[]).length;if(cut){const i=slicePage*10+d,sl=smpSlices();if(i>=sl.length)return null;return batchKeys(i,sl.length,Number($('smpChopLay').value)).k[2];}return 12*(octave+1)+WHITE[d];}
+window.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName||'')&&e.target.type!=='checkbox')return;
+ const cut=$('sampleView')?.open&&(smp.cuts||[]).length;
+ if(e.key==='-'||e.key==='_'||e.key==='+'||e.key==='='){e.preventDefault();const up=e.key==='+'||e.key==='=';if(cut){const pages=Math.ceil(smpSlices().length/10);slicePage=Math.max(0,Math.min(pages-1,slicePage+(up?1:-1)));status(`Keys 1-0: slices ${slicePage*10+1}-${Math.min(smpSlices().length,slicePage*10+10)}`);}else{octave=Math.max(0,Math.min(5,octave+(up?1:-1)));keyboard();status(`Keys 1-0: octave C${octave}`);}return;}
+ const d=NUMKEYS.indexOf(e.key);if(d<0||e.repeat)return;const note=numKeyNote(d);if(note===null)return;e.preventDefault();numHeld.set(e.key,'num:'+e.key);noteOn('num:'+e.key,note,Math.max(1,Math.min(127,Number($('velocity').value)||90)));});
+window.addEventListener('keyup',e=>{const id=numHeld.get(e.key);if(id){numHeld.delete(e.key);noteOff(id);}});
 $('octaveDown').onclick=()=>{octave=Math.max(0,octave-1);keyboard();};$('octaveUp').onclick=()=>{octave=Math.min(5,octave+1);keyboard();};$('keysToggle').onclick=()=>{releaseNotes();$('keys').hidden=!$('keys').hidden;};
 window.addEventListener('blur',()=>{cancelQueue();releaseNotes();});window.addEventListener('pagehide',()=>{cancelQueue();releaseNotes();});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelQueue();releaseNotes();}});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirmation').open){learning=null;releaseNotes();document.querySelectorAll('.learning').forEach(x=>x.classList.remove('learning'));}});
-window.FZ_EDITOR=Object.freeze({encode,validate,profile,key,parseUserBank,bankEntries,presetSlotBytes,presetIndex,fzEcho,fzLines,fzSt,get userBank(){return userBank;},get sample(){return smp;},get sampleVoices(){return smpVoices;}});
+window.FZ_EDITOR=Object.freeze({encode,validate,profile,key,parseUserBank,bankEntries,presetSlotBytes,presetIndex,fzEcho,fzLines,fzSt,get userBank(){return userBank;},get sample(){return smp;},get sampleVoices(){return smpVoices;},get octave(){return octave;}});
 try{const stored=localStorage.getItem(BANK_STORE);userBank=parseUserBank(stored?Uint8Array.from(atob(stored),ch=>ch.charCodeAt(0)):bundledBank());}catch(e){try{userBank=parseUserBank(bundledBank());}catch{userBank=null;}status('Stored bank refused: '+e.message);}
 const initialFx=state.values['cc:112'];if(initialFx!==undefined)state.variants.fx=fxVariant(initialFx);render();keyboard();icons();
 })();
