@@ -628,7 +628,7 @@ function renderUserBank(){
  }
 }
 function bundledBank(){return window.FZ_USER_BANK?Uint8Array.from(atob(window.FZ_USER_BANK.base64),ch=>ch.charCodeAt(0)):emptyBank();}
-function fillPorts(){const oldIn=$('inputPort').value,oldOut=$('outputPort').value;for(const [id,ports]of [['inputPort',access.inputs],['outputPort',access.outputs]]){const select=$(id);select.replaceChildren(node('option',{value:''},'None'));if(id==='inputPort')select.append(node('option',{value:'*'},'All inputs'));for(const port of ports.values())if(port.state!=='disconnected')select.append(node('option',{value:port.id},port.name||port.id));}if(access.inputs.has(oldIn)||oldIn==='*')$('inputPort').value=oldIn;if(access.outputs.has(oldOut))$('outputPort').value=oldOut;for(const input of access.inputs.values())input.onmidimessage=event=>incoming(input,event.data);}
+function fillPorts(){const oldIn=$('inputPort').value,oldOut=$('outputPort').value;for(const [id,ports]of [['inputPort',access.inputs],['outputPort',access.outputs]]){const select=$(id);select.replaceChildren(node('option',{value:''},'None'));if(id==='inputPort')select.append(node('option',{value:'*'},'All inputs'));for(const port of ports.values())if(port.state!=='disconnected')select.append(node('option',{value:port.id},port.name||port.id));}if(access.inputs.has(oldIn)||oldIn==='*')$('inputPort').value=oldIn;if(access.outputs.has(oldOut))$('outputPort').value=oldOut;for(const input of access.inputs.values()){input.onmidimessage=event=>incoming(input,event.data);midiSeen.add(input);}}
 // ---- RH33 FAST MIDI SEND: FZED 45 makes the FZ send its edit voice as FZED System Exclusive (F0 7D 46 5A t ...):
 // 1 header (version, 21-bit word count, the voice record packed), 2 data (14-bit number, 49 words packed), 3 end (count,
 // 0 done / 1 cancelled). Packed: 7 bytes as 8, the first holding their top bits. Checksum: the bytes after the type,
@@ -665,7 +665,7 @@ function dumpDiagIn(data){const d=dump.diag,t=performance.now()-d.t0;d.events++;
   if(r.error&&d.bad.length<12){d.bad.push(`${t.toFixed(0)} ms, ${r.error}, ${data.length} bytes (a good data message is 121): ${hex(data)}`);}
   if(r.error&&d.bad.length>=12)d.moreBad++;}
  else{const k=data[0]===0xf0?`other System Exclusive (${data.length} bytes): ${hex(data,24)}`:`status ${data[0].toString(16)}`;d.other[k]=(d.other[k]||0)+1;}}
-function dumpDiagText(){const d=dump.diag;if(!d)return'';const L=[`FZED Get voice diagnostic · ${new Date().toISOString()}`,`input: ${$('inputPort').selectedOptions[0]?.textContent||'?'}`,`MIDI events on that input during the receive: ${d.events}`,`header: ${dump.n?dump.n+' words, '+Math.ceil(dump.n/49)+' data messages expected':'not received'}`,`data messages received intact: ${d.good}`,'','FZED messages by kind:',...Object.entries(d.kinds).map(([k,v])=>`  ${v} × ${k}`),'','FZED message lengths:',...Object.entries(d.lens).map(([k,v])=>`  ${k} bytes: ${v}`),'','other MIDI on that input meanwhile:',...(Object.keys(d.other).length?Object.entries(d.other).map(([k,v])=>`  ${v} × ${k}`):['  none']),'','gaps in the numbering (first 40):',...(d.gaps.length?d.gaps.map(x=>'  '+x):['  none']),'','damaged messages (first 12, bytes in hex):',...(d.bad.length?d.bad.map(x=>'  '+x):['  none']),d.moreBad?`  … and ${d.moreBad} more`:''];return L.join('\n');}
+function dumpDiagText(){const d=dump.diag;if(!d)return'';const L=[`FZED Get voice diagnostic · ${new Date().toISOString()}`,`input: ${$('inputPort').selectedOptions[0]?.textContent||'?'}`,`MIDI events on that input during the receive: ${d.events}`,`header: ${dump.n?dump.n+' words, '+Math.ceil(dump.n/49)+' data messages expected':'not received'}`,`data messages received intact: ${d.good}`,`repeated copies ignored (same message heard twice): ${lastFz.dups+(dump.dups||0)}`,`MIDI inputs listening: ${midiSeen.size}`,'','FZED messages by kind:',...Object.entries(d.kinds).map(([k,v])=>`  ${v} × ${k}`),'','FZED message lengths:',...Object.entries(d.lens).map(([k,v])=>`  ${k} bytes: ${v}`),'','other MIDI on that input meanwhile:',...(Object.keys(d.other).length?Object.entries(d.other).map(([k,v])=>`  ${v} × ${k}`):['  none']),'','gaps in the numbering (first 40):',...(d.gaps.length?d.gaps.map(x=>'  '+x):['  none']),'','damaged messages (first 12, bytes in hex):',...(d.bad.length?d.bad.map(x=>'  '+x):['  none']),d.moreBad?`  … and ${d.moreBad} more`:''];return L.join('\n');}
 function dumpDiagButton(){return button('Save diagnostic','file-text',()=>fzSave(new Blob([dumpDiagText()],{type:'text/plain'}),'FZED_get_voice_diagnostic.txt'));}
 function fzDump(m){
  if(m[4]===0x21){putReply(m[5],m[6]|m[7]<<7);return;}
@@ -675,7 +675,7 @@ function fzDump(m){
  if(r.error){dump.errors.push(r.error);dumpWatch(4000,'Receive stopped: no more data from the FZ');return;}
  if(r.type===1){Object.assign(dump,{n:r.words,rec:r.rec,words:new Int16Array(r.words),next:0,lost:0,t0:performance.now(),errors:[]});monitorLog([0xf0,0x7d,0x46,0x5a,1]);dumpShow(`Receiving ${r.words} words…`,0);dumpWatch(4000,'Receive stopped: no more data from the FZ');return;}
  if(!dump.words){clearTimeout(dump.timer);dump.timer=setTimeout(()=>{if(dump.on){dump.on=false;const t='Receive stopped: no header from the FZ. Save the diagnostic and send it to me';dumpShow(t,null,[dumpDiagButton()]);status(t);}},4000);return;}
- if(r.type===2){if(r.q!==dump.next)dump.lost+=Math.max(1,r.q-dump.next);dump.next=r.q+1;const at=r.q*49;for(let i=0;i<49&&at+i<dump.n;i++)dump.words[at+i]=r.w[i];
+ if(r.type===2){if(r.q<dump.next){dump.dups=(dump.dups||0)+1;return;}if(r.q!==dump.next)dump.lost+=r.q-dump.next;dump.next=r.q+1;const at=r.q*49;for(let i=0;i<49&&at+i<dump.n;i++)dump.words[at+i]=r.w[i];
   const done=Math.min(1,dump.next*49/dump.n),secs=(performance.now()-dump.t0)/1000,left=done>0?secs*(1-done)/done:0;
   if(r.q%8===0)dumpShow(`Receiving ${Math.round(done*100)}% · ${Math.ceil(left)} s left`,done);dumpWatch(4000,'Receive stopped: no more data from the FZ');return;}
  if(r.type===3){clearTimeout(dump.timer);dump.on=false;monitorLog([0xf0,0x7d,0x46,0x5a,3]);
@@ -690,7 +690,7 @@ function fzDump(m){
 }
 async function sysexReady(why){  // System Exclusive access, an input from the FZ and an enabled output (true when all there)
  if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');
- if(!access||!access.sysexEnabled){if(access)for(const i of access.inputs.values())i.onmidimessage=null;const keepIn=$('inputPort').value,keepOut=$('outputPort').value;access=await navigator.requestMIDIAccess({sysex:true});fillPorts();if(keepIn)$('inputPort').value=keepIn;if(keepOut)$('outputPort').value=keepOut;access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};}
+ if(!access||!access.sysexEnabled){const keepIn=$('inputPort').value,keepOut=$('outputPort').value;useAccess(await navigator.requestMIDIAccess({sysex:true}));if(keepIn)$('inputPort').value=keepIn;if(keepOut)$('outputPort').value=keepOut;}
  if(!$('inputPort').value){const t='Choose the MIDI input the FZ\'s MIDI OUT is connected to';status(t);dumpShow(t);return false;}
  if(!armed||!output()){const t='Enable MIDI output first: '+why;status(t);dumpShow(t);return false;}
  return true;
@@ -1061,7 +1061,11 @@ function vtabShow(){
  const acts=node('div',{class:'dialog-actions'});acts.append(button('Save as text','download',()=>fzSave(new Blob([vtabText()],{type:'text/plain'}),'FZED_voice_table.txt')),button('Close','x',()=>dlg.close()));
  dlg.replaceChildren(node('h2',{},'FZ VOICES'),node('p',{},`${used} voice(s) with a sound, ${ghost} counted as voices but holding no memory, ${rows.length-used-ghost} empty or damaged.`),pre,acts);
  if(!dlg.open)dlg.showModal();icons();}
-async function connect(){try{if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');access=await navigator.requestMIDIAccess({sysex:false});fillPorts();access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};status('MIDI connected · select ports, then enable output');}catch(e){status(e.message);}}
+const midiSeen=new Set();  // RH38d: every MIDI input ever given a handler, so a new connection can take the old ones off
+function useAccess(a){  // RH38d: one live MIDI connection; a second one left listening doubled every incoming message
+ for(const i of midiSeen)i.onmidimessage=null;midiSeen.clear();if(access&&access!==a)access.onstatechange=null;
+ access=a;fillPorts();access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};}
+async function connect(){try{if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');if(access){fillPorts();status('MIDI already connected · ports refreshed');return;}useAccess(await navigator.requestMIDIAccess({sysex:false}));status('MIDI connected · select ports, then enable output');}catch(e){status(e.message);}}
 // ---- Novation ReMOTE SL with the FZED templates: every CC from the SL input port, any channel. ----
 // CC n = a PERF CC with its FZED value. NRPN (CC99 / CC98, value on CC6): 0 / p = PERF parameter p (CC10 / CC11),
 // 1 / k = PERF control k (parameter 88 / 89), 2 / f = FZED function, 3 = selected envelope step, 4 = selected
@@ -1126,7 +1130,8 @@ function monitorLog(data,dir='IN '){
  $('monitor').textContent=monitorLines.join('\n');
 }
 function listening(input){const v=$('inputPort').value;if(v!=='*')return input.id===v;const out=access?.outputs?.get?.($('outputPort').value);return !(out&&out.name&&out.name===input.name);}  // All inputs: every port but the FZ interface's own
-function incoming(input,data){if(!listening(input)||data.length<1)return;if(dump.on&&dump.diag)dumpDiagIn(data);if(data[0]===0xf0&&data[1]===0x7d&&data[2]===0x46&&data[3]===0x5a){fzDump(data);return;}monitorLog(data);const type=data[0]&0xf0,ch=data[0]&15;if($('sampleView')?.open&&smp.f&&(type===0x90||type===0x80)&&data.length>=3){if(type===0x90&&data[2]>0)smpVoice('in:'+data[1],data[1],data[2]);else smpVoiceOff('in:'+data[1]);return;}
+const lastFz={d:null,t:0,dups:0};  // RH38d: an FZED message repeated within 20 ms is the same one heard twice
+function incoming(input,data){if(!listening(input)||data.length<1)return;if(dump.on&&dump.diag)dumpDiagIn(data);if(data[0]===0xf0&&data[1]===0x7d&&data[2]===0x46&&data[3]===0x5a){const t=performance.now();if(lastFz.d&&t-lastFz.t<20&&lastFz.d.length===data.length&&lastFz.d.every((b,i)=>b===data[i])){lastFz.dups++;return;}lastFz.d=Uint8Array.from(data);lastFz.t=t;fzDump(data);return;}monitorLog(data);const type=data[0]&0xf0,ch=data[0]&15;if($('sampleView')?.open&&smp.f&&(type===0x90||type===0x80)&&data.length>=3){if(type===0x90&&data[2]>0)smpVoice('in:'+data[1],data[1],data[2]);else smpVoiceOff('in:'+data[1]);return;}
  if(type===0xb0&&data.length>=3){
   if(slMode()){if(!learning)slCc(data[1],data[2]);return;}
   if($('followMode').value!=='off')fzObserve(data);  // Remote SL: every CC from the SL, on whatever channel it sends

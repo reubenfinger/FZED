@@ -1,5 +1,10 @@
 # FZED Menu Revision
 
+## Get Voice Repeats Fixed (next, RH38d, editor only)
+
+- Editor: Get voice from FZ no longer reports thousands of messages missing. The hardware diagnostic showed every message arriving three times at once and nothing lost: pressing Connect MIDI again opened a new MIDI connection while the old one kept listening. The editor now keeps one connection (Connect MIDI again only refreshes the ports), and an FZED message heard twice within 20 ms counts once. MIDI notes from a keyboard on the editor's input were doubled the same way and are fixed too.
+- Editor: the Get voice diagnostic adds the repeated copies ignored and the number of MIDI inputs listening. The FZ image is unchanged from RH38.
+
 ## Slices On Keys, Number Keys (next, RH38c, editor only)
 
 - Editor: with cuts in the sample view, the keyboard plays the slices as the FZ will after Batch: each on its key (SLICES ON KEYS: One key each from C2, Spread, Spread looped, Last wide looped; Slices to batch takes the same layout).
