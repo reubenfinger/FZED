@@ -10,7 +10,7 @@
     "Core110 patch": "2ca1ae62f3c24b28ed92b2b98960cd3090fcb4ae9acb88bbe0d0f38a236ae90b",
     "Core110 header": "fbd637351a3cdc1eb51a9f259051c4f48dd59d9a1ea2e5474f0b2e5cf9532c3c",
     "FZED source": "17c8ab66247a5ff72937ff3b11034d80d0c578d9d97da2d971b182148e05659c",
-    "FZED disk": "40d74ac43ea36f5da0682faee1357d607817a736879cfddbabc53c70e5fc3647"
+    "FZED disk": "6805fda17547dc2742d1f548b8962bb3960406cefa39eae3652a42d928c1d4ec"
   },
   "sourceReview": [
     "PERF40N READMEs and current FZED mappings cross-checked with Core110 (fzCode, fzSendCode, potSteps / stepRaw)",

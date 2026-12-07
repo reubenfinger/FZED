@@ -40,12 +40,14 @@ VTOOL:              ; STRETCH-style controls 11 VOICE PICK (preview on line 2), 
     inc ah
 .e: mov [EXITR],ah
     ret
-.pick: mov si,0x2288        ; RH37: one step per voice: 0 the first voice that holds a sound, 1 the next ... (past the
+.pick: shr al,1             ; RH39: two values a step, as the Gills shows PICK 01-64 (01 = values 0-1: the first voice)
+    mov si,0x2288        ; RH37: one step per voice: 0 the first voice that holds a sound, 1 the next ... (past the
     xor bx,bx               ; last: the last). A voice holds a sound when its mode word is set and it has memory, so
     mov dx,-1               ; empty slots the FZ still marks as voices are skipped.
 .f: call VSND
     jz .n
     mov dx,bx
+    mov di,si               ; RH39: the last voice with a sound, for the preview past the last
     or al,al
     jz .got
     dec al
@@ -54,6 +56,7 @@ VTOOL:              ; STRETCH-style controls 11 VOICE PICK (preview on line 2), 
     cmp bx,64
     jb .f
     mov bx,dx               ; (past the last: the last one)
+    mov si,di               ; RH39: and its preview (si was past the 64 voices)
     or dx,dx
     jns .got
 .r: ret

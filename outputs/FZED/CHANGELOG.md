@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## Voice Pick Matches The Gills (next, RH39)
+
+- FZED: VOICE PICK steps every two values, as the Gills counts PICK 01-64: PICK 01 is the first voice that holds a sound, PICK 02 the second (RH37-RH38 stepped every value, so PICK 01 could already be the second voice and the first was hard to reach).
+- Editor: **Loop play** in the sample view plays round the loop (L markers) at the PLAY AT key, starting a second before the loop's end so the join is heard at once, whatever PLAY (Loop / One-shot) says; moving the markers or editing while it plays is heard straight away. A voice received with no loop gets its L markers on the whole sound.
+- FZED: VOICE PICK turned past the last voice that holds a sound keeps the last one (as RH37), and now its preview on line 2 names it too; RH37-RH38 showed 'V65' and stray characters there (the voice picked was right).
+
 ## Get Voice Repeats Fixed (next, RH38d, editor only)
 
 - Editor: Get voice from FZ no longer reports thousands of messages missing. The hardware diagnostic showed every message arriving three times at once and nothing lost: pressing Connect MIDI again opened a new MIDI connection while the old one kept listening. The editor now keeps one connection (Connect MIDI again only refreshes the ports), and an FZED message heard twice within 20 ms counts once. MIDI notes from a keyboard on the editor's input were doubled the same way and are fixed too.

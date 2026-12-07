@@ -843,7 +843,8 @@ function sampleOpenVoice(rec,words,origin){
  rec=Array.from(rec);const n=words.length,a0=fzDword(rec,0),off=o=>Math.max(0,Math.min(n-1,fzDword(rec,o)-a0));
  const li=rec[0x12]<8?rec[0x12]:0,f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=words[i]/32768;
  delete smp.src;
- smpOpen({f,rate:rec[0xb1]&3,name:fzVoiceInfo(rec,n).name,start:off(8),end:off(12),ls:off(0x14+4*li),le:off(0x34+4*li),loop:rec[0x12]!==8,root:rec[0xb0]&127,rec,origin});
+  let ls=off(0x14+4*li),le=off(0x34+4*li);if(le-ls<16){ls=off(8);le=off(12);}  // RH38e: no loop on the FZ: L markers on the whole sound
+ smpOpen({f,rate:rec[0xb1]&3,name:fzVoiceInfo(rec,n).name,start:off(8),end:off(12),ls,le,loop:rec[0x12]!==8,root:rec[0xb0]&127,rec,origin});
 }
 function smpFindRoot(push){if(push)smpPush();const r=smpRoot();if(r){smp.root=r.note;$('smpRootInfo').textContent=`found ${noteName(r.note)} (${r.hz.toFixed(1)} Hz, ${r.cents>=0?'+':''}${r.cents} cents)`;}else{smp.root=60;$('smpRootInfo').textContent='no clear pitch (drums?): C4 used';}smpInfo();}
 function smpWords(){const f=smp.f,w=new Int16Array(f.length);for(let i=0;i<f.length;i++)w[i]=Math.max(-32768,Math.min(32767,Math.round(f[i]*32768)));return w;}
@@ -867,25 +868,28 @@ function smpPos(v){const rate=FZ_RATES[smp.rate];let p=v.pos0+(smpCtx.currentTim
 function smpSlices(){const b=[smp.start,...(smp.cuts||[]),smp.end+1],out=[];for(let j=0;j+1<b.length;j++)out.push([b[j],b[j+1]-1]);return out;}
 function smpKeyMap(note){  // RH39: with cuts, the slice a key plays (layout as CHOP's / Batch's): {a,b,loop,orig} or null
  const sl=smpSlices(),n=sl.length,lay=Number($('smpChopLay')?.value||0);for(let i=0;i<n&&i<64;i++){const {k,loop}=batchKeys(i,n,lay);if(note<=k[0]&&note>=k[1])return{a:sl[i][0],b:sl[i][1],loop,orig:k[2],i};}return null;}
-function smpVoice(id,note,vel=100,from=null,whole=false){
+function smpVoice(id,note,vel=100,from=null,whole=false,force=false){  // RH38e: force = loop the L markers whatever PLAY says (Loop play)
  smpCtx=smpCtx||new AudioContext();if(smpCtx.state==='suspended')smpCtx.resume();const old=smpVoices.get(id);if(old){try{old.src.stop();}catch{}smpVoices.delete(id);}
  if(!smp.f||smp.end-smp.start<1)return;
- let a=smp.start,e=smp.end,loop=smp.loop,ls=smp.ls,le=smp.le,root=smp.root;
+ let a=smp.start,e=smp.end,loop=smp.loop||force,ls=smp.ls,le=smp.le,root=smp.root;if(le-ls<16){ls=a;le=e;}
  if(!whole&&(smp.cuts||[]).length){const m=smpKeyMap(note);if(!m)return;a=m.a;e=m.b;loop=m.loop;ls=m.a;le=m.b;root=m.orig;}
  const rate=FZ_RATES[smp.rate],b=smpBuffer(),s=smpCtx.createBufferSource(),g=smpCtx.createGain();s.buffer=b;
  const pr=Math.pow(2,(note-root)/12);s.playbackRate.value=pr;g.gain.value=Math.max(0.05,vel/127);
  let pos=from===null?a:Math.max(a,from);
  if(loop){if(pos>le)pos=ls;s.loop=true;s.loopStart=ls/rate;s.loopEnd=(le+1)/rate;s.start(0,pos/rate);}
  else{if(pos>e)return;s.start(0,pos/rate,(e+1-pos)/rate);}
- s.connect(g);g.connect(smpCtx.destination);const v={src:s,gain:g,note,vel,whole,t0:smpCtx.currentTime,pos0:pos,pr,srate:rate,loop,ls,le};smpVoices.set(id,v);
+ s.connect(g);g.connect(smpCtx.destination);const v={src:s,gain:g,note,vel,whole,force,t0:smpCtx.currentTime,pos0:pos,pr,srate:rate,loop,ls,le};smpVoices.set(id,v);
  s.onended=()=>{if(smpVoices.get(id)===v){smpVoices.delete(id);if(!smpVoices.size)smpTickStop();}};smpTick();}
 function smpVoiceOff(id){const v=smpVoices.get(id);if(!v)return false;smpVoices.delete(id);try{v.gain.gain.setTargetAtTime(0,smpCtx.currentTime,0.015);v.src.stop(smpCtx.currentTime+0.08);}catch{}if(!smpVoices.size)smpTickStop();return true;}
 function smpTick(){cancelAnimationFrame(smpRaf);const t=()=>{const v=[...smpVoices.values()][0];if(!v){smpTickStop();return;}smp.playAt=smpPos(v);smpDraw();smpRaf=requestAnimationFrame(t);};t();}
 function smpTickStop(){cancelAnimationFrame(smpRaf);delete smp.playAt;smpDraw();}
 function smpStop(){for(const id of[...smpVoices.keys()]){const v=smpVoices.get(id);try{v.src.stop();}catch{}}smpVoices.clear();try{smpSrc?.stop();}catch{}smpSrc=null;smpTickStop();}
+function smpPlayLoop(){  // RH38e: round the loop at the PLAY AT key, starting a second before its end so the join comes at once
+ smpStop();if(!smp.f)return;const rate=FZ_RATES[smp.rate];let ls=smp.ls,le=smp.le;if(le-ls<16){ls=smp.start;le=smp.end;}
+ smpVoice('loop',Number($('smpPlayKey').value),100,Math.max(ls,le-rate),true,true);}
 function smpPlay(){smpVoice('btn',Number($('smpPlayKey').value),100,null,true);}
 function smpRefresh(){  // after an edit: each playing voice again, from where it was, with the new sound and points
- clearTimeout(smpRefreshT);smpRefreshT=setTimeout(()=>{if(!smpVoices.size||!smp.f)return;smp.dirty=true;for(const [id,v] of [...smpVoices]){const p=smpPos(v);try{v.src.stop();}catch{}smpVoices.delete(id);smpVoice(id,v.note,v.vel,p,v.whole);}},25);}
+ clearTimeout(smpRefreshT);smpRefreshT=setTimeout(()=>{if(!smpVoices.size||!smp.f)return;smp.dirty=true;for(const [id,v] of [...smpVoices]){const p=smpPos(v);try{v.src.stop();}catch{}smpVoices.delete(id);smpVoice(id,v.note,v.vel,p,v.whole,v.force);}},25);}
 function smpPlayRange(a,b){smpStop();const rate=FZ_RATES[smp.rate];smpCtx=smpCtx||new AudioContext();const buf=smpCtx.createBuffer(1,b-a+1,rate);buf.copyToChannel(smp.f.subarray(a,b+1),0);const s=smpCtx.createBufferSource();s.buffer=buf;s.connect(smpCtx.destination);s.start();smpSrc=s;s.onended=()=>{if(smpSrc===s)smpStop();};}
 function smpChop(){  // cuts by transients (energy rising sharply; sensitivity 1-100) or an even grid (N slices), on rising zero crossings
  smpPush();const f=smp.f,a=smp.start,b=smp.end,rate=FZ_RATES[smp.rate],n=Math.max(1,Number($('smpChopN').value)||1),cuts=[];
@@ -1001,7 +1005,7 @@ function sampleViewInit(){
  const row2=node('div',{class:'smp-row'});row2.append(num('smpStart','START'),num('smpEnd','END'),num('smpLs','LOOP START'),num('smpLe','LOOP END'),button('Snap to zero','magnet',()=>smpFx('snap')),button('Fit','maximize',()=>{smp.va=undefined;smpDraw();}));
  const row3=node('div',{class:'smp-row'});
  const pk=node('label',{},'PLAY AT');const pks=node('select',{id:'smpPlayKey'});for(let k=24;k<=108;k++)pks.append(node('option',{value:String(k)},noteName(k)));pks.value='60';pk.append(pks);
- row3.append(button('Play','play',smpPlay),button('Stop','square',smpStop),pk,node('span',{class:'smp-note'},'(plays as the FZ would at that key)'));
+ row3.append(button('Play','play',smpPlay),button('Loop play','repeat',smpPlayLoop),button('Stop','square',smpStop),pk,node('span',{class:'smp-note'},'(plays as the FZ would at that key)'));
  const row5=node('div',{class:'smp-row'});
  const cm=node('label',{},'CHOP');const cms=node('select',{id:'smpChopMode'});for(const [v,t] of [['tr','Transients'],['grid','Even grid']])cms.append(node('option',{value:v},t));cm.append(cms);
  const cn=node('label',{},'SENSITIVITY / SLICES');cn.append(node('input',{id:'smpChopN',type:'number',value:'50',min:'1',max:'100'}));

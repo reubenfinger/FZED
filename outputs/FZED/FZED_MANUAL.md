@@ -56,6 +56,7 @@ The bank is the first empty one on the FZ; a bank holds 64 places. If something 
 Every sound you open (**Open sound / Send to FZ**) and every voice you get from the FZ opens in the **sample view**; **Sample view** in the sidebar opens it again.
 
 - **Play** plays from START, looping LOOP START to LOOP END when PLAY is Loop, at the key chosen in PLAY AT (as the FZ would play it there). **Stop** stops.
+- **Loop play** (RH39): plays round the loop between the L markers at the PLAY AT key, from a second before the loop's end, even when PLAY is One-shot; drag the markers while it plays to find the join. Stop ends it. A voice sent back to the FZ always becomes a new voice (the first empty one); the original stays.
 - **Number keys** (RH38c): on the computer, 1-8 play the white keys C to C of the keyboard's octave, 9 and 0 the D and E above; - and + (or =) move the octave. They play the FZ, or the sample while this view is open. With cuts, 1-0 play slices 1-10 and - / + step ten slices at a time.
 - **Slices on keys** (RH38c): with cuts, the keyboard plays the slices where the FZ will have them after Batch, as SLICES ON KEYS sets (One key each from C2, Spread, Spread looped, Last wide looped); Slices to batch takes the same layout.
 - **The keyboard** (RH38b): while the view is open, the editor's on-screen keys and a MIDI keyboard on its input play the sample, pitched from the root key, with velocity (the FZ is not played meanwhile). Whatever is playing follows every edit at once.
@@ -1004,7 +1005,7 @@ Effect parameters, by effect (in FX Type order):
 
 | Control | Message | Values |
 | --- | --- | --- |
-| Voice Pick | FZED 11 | one step per voice that holds a sound: 0 the first, 1 the next ... (past the last: the last; RH37). Empty slots are skipped. The picked voice shows on line 2 |
+| Voice Pick | FZED 11 | one step per voice that holds a sound, every two values as the Gills counts PICK 01-64 (RH39): values 0-1 the first, 2-3 the next ... (past the last: the last; RH37). Empty slots are skipped. The picked voice shows on line 2 |
 | Voice Select | FZED 12 | 64-127 selects the picked voice (voice mode only) |
 | New Voice | CC16 | REARM 0-63; WAIT 64-119; NEW VOICE 120-127. Keep the FZED disk in the drive: the voice search is read from it (otherwise TOOLS NOT LOADED) |
 | Copy Voice | P126 | REARM 0-63; WAIT 64-119; COPY VOICE 120-127 |

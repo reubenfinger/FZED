@@ -31,8 +31,11 @@ sound = sorted({first, A, Bv}); ghosts = [n for n in (1, 2, 3, 4, 9, 10) if n !=
 make(A, 100); make(Bv, 100)
 for n in ghosts: make(n, 0)
 got = []
-for v in (0, 1, 2, 3, 40, 127):
-    fzed(g, 11, v); got.append(c.m[VPICK])
-want = [sound[0], sound[1], sound[2], sound[2], sound[2], sound[2]]
-check(got == want, 'pick 0, 1, 2, 3, 40, 127 -> voices %r (want %r; ghosts %r skipped)' % ([x + 1 for x in got], [x + 1 for x in want], [x + 1 for x in ghosts]))
+S_L2 = int([l.split()[0] for l in open(os.path.join(B, 'fzed.map')) if l.split()[-1:] == ['S_L2']][0], 16)
+lines = []
+for v in (0, 1, 2, 3, 4, 5, 6, 7, 40, 127):   # RH39: two values a step (Gills PICK = value / 2 + 1)
+    fzed(g, 11, v); got.append(c.m[VPICK]); lines.append(bytes(c.m[S_L2:S_L2 + 3]).decode('latin1'))
+want = [sound[0], sound[0], sound[1], sound[1], sound[2], sound[2], sound[2], sound[2], sound[2], sound[2]]
+check(got == want, 'pick values 0-7, 40, 127 -> voices %r (want %r; ghosts %r skipped)' % ([x + 1 for x in got], [x + 1 for x in want], [x + 1 for x in ghosts]))
+check(lines == ['>%02d' % (x + 1) for x in want], 'the preview names the voice picked, past the last too: %r' % lines)  # RH39
 print('ALL PASS' if ok else 'SOME FAIL')
