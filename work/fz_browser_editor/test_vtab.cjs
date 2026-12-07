@@ -15,7 +15,7 @@ const mock=()=>{const sent=[];const out={id:'out',name:'FZ out',state:'connected
  const ccs=(await page.evaluate(()=>window.__midi.sent)).filter(m=>(m[0]&0xf0)===0xb0).map(m=>[m[1],m[2]]);
  check(JSON.stringify(ccs.slice(-8))===JSON.stringify([[10,88],[11,46],[10,89],[11,0],[10,88],[11,46],[10,89],[11,127]]),'FZ voices sends FZED 46 = 0 then 127');
  for(const m of V.messages)await page.evaluate(x=>window.__midi.receive(x),m);await page.waitForTimeout(200);
- const txt=await page.locator('#voiceTable').innerText().catch(()=>'');
+ const txt=(await page.locator('#voiceTable').innerText().catch(()=>''))+'\n'+(await page.locator('#voiceTable pre').textContent().catch(()=>''));  // RH40: the full table is folded away (details)
  check(/64/.test(txt)||/voice\(s\) with a sound/.test(txt),'the table opens: '+txt.split('\n').slice(0,4).join(' | '));
  check((txt.match(/^\s*\d+ /gm)||[]).length>=64,'64 rows');
  check(errors.length===0,'no page errors '+JSON.stringify(errors));

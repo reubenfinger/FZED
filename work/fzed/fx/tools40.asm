@@ -184,8 +184,12 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     jnz .s46
     jmp MDCC
 .s46: cmp bl,26               ; RH37: 46 VOICE TABLE
-    jnz .s10
+    jnz .s47
     jmp MDTCC
+.s47: cmp bl,27               ; RH40: 47 SEND WHICH (0 the edit voice, 1-64 that voice, for the next MIDI SEND)
+    jnz .s10
+    mov [MDWH],al
+    ret
 .s10: cmp byte [STSEL],11     ; PERF40H: 11 voice pick, 12 voice select, 13 exit: tools overlay 3
     jb .s
     cmp byte [STSEL],16     ; PERF40L: 16-18 (next, order, skew) are STRETCH too

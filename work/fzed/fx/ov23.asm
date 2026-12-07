@@ -6,6 +6,7 @@
 ;                                                         s 2: no empty bank
 ;   F0 7D 46 5A 15 i0 n <n x (voice 1-64, high, low, original)> ck F7    places i0 .. i0+n-1 (n <= 16); q = i0 + n;
 ;                                                         s 7: no bank started; voices that hold nothing are left out
+;   F0 7D 46 5A 16 t n ck F7     RH40: replace: voice n takes voice t's place (below); q = t; s 8: can't
 ; FZ calls run on the stack at DBFEh, which reaches down to about D7ECh: keep the top of the sector empty.
     dw 0x4047
 MRBGO:
@@ -21,7 +22,10 @@ MRBGO:
     cmp al,[si]
     mov bl,5
     jnz .rp
-    cmp byte [THT+3],0x14
+    cmp byte [THT+3],0x16   ; RH40: replace
+    jnz .nr
+    jmp MRRP
+.nr: cmp byte [THT+3],0x14
     jnz MRBP
     cmp word [SXK],18       ; a new bank
     jnz .rp
@@ -134,6 +138,93 @@ MRBP:               ; places
     xor bl,bl
     jmp MRRPLY
 .bad: jmp MRRPLY0
+
+MRVP:               ; al = voice 1-64 -> di = its record; CF=1 if out of range
+    dec al
+    cmp al,64
+    jae .no
+    mov ah,0xc0
+    mul ah
+    add ax,0x2288
+    mov di,ax
+    clc
+    ret
+.no: stc
+    ret
+MRRP:               ; RH40: F0 7D 46 5A 16 t n ck F7: voice n (just received) takes voice t's place. t's wave memory is let
+    mov bl,5                ; go (WDEL's way: shared with other voices, only t forgets it), n's record moves into t's slot
+    cmp word [SXK],7        ; (banks that play t now play the new sound), n's slot is left empty. q = t; s 8: can't
+    jnz .rp
+    mov al,[RST]            ; not while armed / waiting / recording
+    dec al
+    cmp al,3
+    mov bl,3
+    jb .rp
+    mov bl,8
+    mov al,[THT+5]          ; n: must hold a sound
+    call MRVP
+    jc .rp
+    cmp word [di+0x10],0
+    jz .rp
+    mov dx,di
+    mov al,[THT+4]          ; t: another voice
+    call MRVP
+    jc .rp
+    cmp di,dx
+    jnz .go
+.rp: jmp MRRPLY0
+.go: call L61DB
+    push word [si+8]        ; (the edit voice's start: PERF's copies refreshed below if it moves)
+    push di
+    push dx
+    cmp word [di+0x10],0
+    jz .mv
+    mov si,di
+    call SHARED
+    jz .sh
+    push word [0xe06]
+    push di
+    APIC 119,4
+    jmp short .mv
+.sh: call .clr
+.mv: pop si                 ; si = n (moved by the FZ if t's memory went below it), di = t
+    pop di
+    push di
+    push si
+    push ds
+    pop es
+    cld
+    mov cx,0x60
+    rep movsw
+    pop di                  ; n's slot empty
+    call .clr
+    pop bx                  ; bx = t
+    cmp [0xe04],di          ; n was the edit voice: t is now
+    jnz .ed
+    mov [0xe04],bx
+.ed: call L61DB
+    pop ax
+    cmp ax,[si+8]
+    jz .q
+    call ADDREF
+.q: mov ax,bx               ; q = t
+    sub ax,0x2288
+    mov cl,0xc0
+    div cl
+    inc al
+    xor ah,ah
+    mov [MRQ],ax
+    mov bl,4
+    jmp MRRPLY
+.clr: push di               ; addresses and mode word (+0 .. +11h) cleared: an empty slot
+    push ds
+    pop es
+    cld
+    xor ax,ax
+    mov cx,9
+    rep stosw
+    pop di
+    ret
 
 %if ($-$$) > 0x3A0
 %error the bank overlay reaches the top of its sector

@@ -36,6 +36,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 <p>The bank is the first empty one on the FZ; a bank holds 64 places. If something stops the batch, what was not sent stays in the list.</p>
 <h3>FZ Voices (RH37)</h3>
 <p><strong>FZ voices</strong> (sidebar) lists all 64 of the FZ's voices: name, play mode word, loops, memory area and size, play range, key range and centre, rate, and a state: holds a sound, counted as a voice but holding no memory, or empty. <strong>Save as text</strong> keeps the list. It sends FZED 46 VOICE TABLE and needs both MIDI cables.</p>
+<p>RH40: the voices that hold a sound are listed with a tick box each (the full 64-slot table is folded below them). Tick some (or <strong>Select all</strong>), then:
+- <strong>Open in sample view</strong>: the first one ticked, as Get voice does, and the view remembers which voice it came from.
+- <strong>Save selected</strong>: one zip, FZED_voices.zip, with each voice as an FZED voice file (.fzedv) and a WAV, named by voice number and name.
+- <strong>Selected to Batch</strong>: into the Batch list, to lay out as a bank and send back.
+The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, so the FZ's edit voice is not changed. This needs FZED RH40 or later on the FZ.</p>
+<p><strong>Send as</strong> (sample view, RH40): <strong>New voice</strong> adds the sound in the first empty voice, as before. For a voice that came from the FZ, <strong>Replace Vnn</strong> (chosen by default) puts the edited sound in that voice's place: it is sent as a new voice, then moved into Vnn, and the new voice's slot is emptied again. Banks that play Vnn play the new sound. If Vnn shares its wave memory with other voices (COPY VOICE or chops), they keep theirs. Needs FZED RH40; with an older FZED the sound stays as the new voice.</p>
 <h3>The Sample View (RH36)</h3>
 <p>Every sound you open (<strong>Open sound / Send to FZ</strong>) and every voice you get from the FZ opens in the <strong>sample view</strong>; <strong>Sample view</strong> in the sidebar opens it again.</p>
 <ul>
@@ -2137,6 +2143,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 <td>MIDI Send</td>
 <td>FZED 45</td>
 <td>below 64 arms; 120-127 sends the edit voice to MIDI OUT as FZED System Exclusive (again while sending: cancel). See Getting A Voice From The FZ (RH33)</td>
+</tr>
+<tr>
+<td>Send Which</td>
+<td>FZED 47</td>
+<td>RH40: 0 the edit voice; 1-64 that voice, for the next MIDI SEND only (then the edit voice again)</td>
 </tr>
 <tr>
 <td>Render FX</td>

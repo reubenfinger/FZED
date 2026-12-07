@@ -130,11 +130,11 @@ SXST:               ; PARSE: al = F0-F7
     jnz .r
     mov al,[THT+3]
     sub al,0x11
-    cmp al,5
+    cmp al,6                ; RH40: 16h replace
     jae .r
     mov byte [CVAL],0       ; (THT held the message: the curve and ring tables are built again when next needed)
     mov byte [RSHC],0
-    cmp al,3                ; RH38: 14h / 15h, a bank of received voices: the bank overlay (fx/ov23.asm, sector 71)
+    cmp al,3                ; RH38: 14h / 15h, a bank (RH40: 16h, replace, there too) of received voices: the bank overlay (fx/ov23.asm, sector 71)
     jae .bk
     push word MRXGO
     push word 0x4046

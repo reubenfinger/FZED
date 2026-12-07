@@ -20,6 +20,7 @@ MDN: dd 0                   ; words still to read
 MDT: dd 0                   ; the area's words
 MDV: dw 0                   ; the voice record
 MDARM: db 0
+MDWH: db 0                  ; RH40: FZED 47 SEND WHICH: 0 the edit voice, 1-64 that voice (for the next MIDI SEND only)
 MDC: db 0                   ; cancel asked
 MDFM: dw 0                  ; the message when done
 MW: times 98 db 0           ; this data message's 49 words
@@ -44,7 +45,16 @@ MDCC:               ; STRP: FZED 45, al = value
     mov bx,S_MDR
     jb .m
     call L61DB
-    mov bx,S_MDE
+    mov al,[MDWH]           ; RH40: SEND WHICH: that voice instead of the edit voice (once)
+    mov byte [MDWH],0
+    dec al
+    cmp al,64
+    jae .ev
+    mov ah,0xc0
+    mul ah
+    add ax,0x2288
+    mov si,ax
+.ev: mov bx,S_MDE
     cmp word [si+0x10],0
     jz .m
     mov [MDV],si
@@ -139,10 +149,14 @@ MDBYTE:             ; al = the message's next byte; on to the next message at it
     ja .end
 .hd: cmp bx,9               ; header (and a voice table record: the same, type 5, the voice in the version byte)
     jae .hp
-    mov al,1                ; version
+    mov al,[MDQ]            ; a voice table record: the voice in the version byte
     cmp byte [MDS],5
-    jnz .vn
-    mov al,[MDQ]
+    jz .vn
+    mov ax,[MDV]            ; RH40: the header: 40h + the voice's number - 1 (version 1; editors before RH40 ignore it)
+    sub ax,0x2288
+    mov cl,0xc0
+    div cl
+    or al,0x40
 .vn: cmp bx,5
     jz .ck
     mov si,MDT              ; the words, 7 bits at a time

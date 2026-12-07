@@ -51,6 +51,14 @@ The bank is the first empty one on the FZ; a bank holds 64 places. If something 
 
 **FZ voices** (sidebar) lists all 64 of the FZ's voices: name, play mode word, loops, memory area and size, play range, key range and centre, rate, and a state: holds a sound, counted as a voice but holding no memory, or empty. **Save as text** keeps the list. It sends FZED 46 VOICE TABLE and needs both MIDI cables.
 
+RH40: the voices that hold a sound are listed with a tick box each (the full 64-slot table is folded below them). Tick some (or **Select all**), then:
+- **Open in sample view**: the first one ticked, as Get voice does, and the view remembers which voice it came from.
+- **Save selected**: one zip, FZED_voices.zip, with each voice as an FZED voice file (.fzedv) and a WAV, named by voice number and name.
+- **Selected to Batch**: into the Batch list, to lay out as a bank and send back.
+The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, so the FZ's edit voice is not changed. This needs FZED RH40 or later on the FZ.
+
+**Send as** (sample view, RH40): **New voice** adds the sound in the first empty voice, as before. For a voice that came from the FZ, **Replace Vnn** (chosen by default) puts the edited sound in that voice's place: it is sent as a new voice, then moved into Vnn, and the new voice's slot is emptied again. Banks that play Vnn play the new sound. If Vnn shares its wave memory with other voices (COPY VOICE or chops), they keep theirs. Needs FZED RH40; with an older FZED the sound stays as the new voice.
+
 ### The Sample View (RH36)
 
 Every sound you open (**Open sound / Send to FZ**) and every voice you get from the FZ opens in the **sample view**; **Sample view** in the sidebar opens it again.
@@ -898,6 +906,7 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 | Record Stop | CC109 | INACTIVE 0-63; TRIGGER 64-127 |
 | Status Out | FZED 24 | OFF 0-63; ON 64-127 (sends CC3 on channel 16: 0-6 record state IDLE, ARMED, WAIT, REC, DONE, USED, NO MEMORY; RH32: 8 / 9 input gain 0 dB / -20 dB; 16-19 rate 36K, 18K, 9K, 4.5K; RH32: 32-63 trigger level, 32 + T / 8; 64 + slice count. Gills Core 150 or later needed from RH32) |
 | MIDI Send | FZED 45 | below 64 arms; 120-127 sends the edit voice to MIDI OUT as FZED System Exclusive (again while sending: cancel). See Getting A Voice From The FZ (RH33) |
+| Send Which | FZED 47 | RH40: 0 the edit voice; 1-64 that voice, for the next MIDI SEND only (then the edit voice again) |
 | Render FX | FZED 34 | below 64 arms, 120-127 renders the FX Type effect, whatever EXT module is chosen (the module stays chosen) |
 | Exit FZED | FZED 14, then FZED 13 | FZED 13 = 0-63 leaves as ESC (edits put back). To leave as ENTER, first set FZED 14 to what is kept (0-42 the sound edits, 43-85 all of the edit voice, 86-127 everything, bank voices too), then FZED 13 = 64-127 |
 

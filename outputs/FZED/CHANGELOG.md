@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## Choose Voices To Get, Replace On Send (next, RH40)
+
+- FZED: **FZED 47 SEND WHICH**: 1-64 makes the next MIDI SEND send that voice instead of the edit voice (once; 0 the edit voice). The header's version byte now carries the voice's number (40h + n - 1); editors before RH40 ignore it.
+- FZED: MIDI RECEIVE **replace** (F0 7D 46 5A 16 t n ck F7): voice n, just received, takes voice t's place. t's wave memory is let go (only for t if other voices share it), n's record moves into t's slot (banks that play t play the new sound) and n's slot is emptied. Answer 21 4 t; 21 8 0 when it can't (n empty, t = n, out of range); refused while recording (3). In the bank overlay (sector 71).
+- Editor: **FZ voices** lists the voices that hold a sound with tick boxes: **Open in sample view**, **Save selected** (one zip of .fzedv + .wav), **Selected to Batch**. Each is fetched with SEND WHICH, so the FZ's edit voice is left alone.
+- Editor: the sample view remembers which voice a sound came from. **Send as**: New voice, or **Replace Vnn** (the default for a voice from the FZ).
+
 ## Voice Pick Matches The Gills (next, RH39)
 
 - FZED: VOICE PICK steps every two values, as the Gills counts PICK 01-64: PICK 01 is the first voice that holds a sound, PICK 02 the second (RH37-RH38 stepped every value, so PICK 01 could already be the second voice and the first was hard to reach).
