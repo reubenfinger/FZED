@@ -1045,7 +1045,7 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 <p><strong>Where its notes come from.</strong> The FZ&#39;s own keys play the FZ directly, so they cannot feed the sequencer. Play it from MIDI notes on <strong>SEQ IN</strong>, a channel the FZ itself does not play (16 to start with; set the FZ&#39;s MIDI to listen on its basic channel only). Up to 8 notes are held. <strong>Latch</strong> keeps them after you let go; the next key after all are up starts a new chord. EUCLID, TURING and WOLFRAM need no notes: with none held they play SCALE up from the voice&#39;s original key; with notes held, those notes (and their octaves above) are their scale.</p>
 <p><strong>Clock.</strong> It follows MIDI clock as soon as one comes (24 a beat; MIDI Start puts it back to step 1). Before that, and after you move <strong>Tempo</strong>, it runs at its own tempo (61-187 BPM). <strong>MIDI clock only</strong> (Tempo at the bottom) waits for a clock. When the clock stops, the note sounding stops after 0.4 s.</p>
 <p><strong>Start/Stop</strong> (SEQ IN, RH44b) makes it obey your sequencer&#39;s transport: it plays only from a MIDI Start or Continue to the next MIDI Stop, even if the clock keeps running while stopped, and the note sounding stops on the Stop. Start goes back to step 1; Continue carries on. It also works with the FZ&#39;s own tempo. Turned on, it waits for the next Start or Continue. Changing only Start/Stop keeps the notes held.</p>
-<p><strong>Timing while you turn controls.</strong> While it plays, the FZ writes a control&#39;s value to its screen just after a step, not between steps, so moving a control (the cutoff, say) does not hold up the next note. The value may show a step late. FZED 48 LOOP TIME shows how long the FZ&#39;s longest pass takes, if you want to measure it.</p>
+<p><strong>Timing while you turn controls.</strong> While it plays, the FZ writes a control&#39;s value to its screen just after a step, not between steps, so moving a control (the cutoff, say) does not hold up the next note. The value may show a step late. FZED 48 LOOP TIME shows how long the FZ&#39;s longest pass takes, if you want to measure it: look once to start it, play and turn controls for a few seconds, then look again. A pass that read from the disk (choosing a mode, a render tool, sending a voice) shows as a long one (a disk read takes tens to hundreds of ms). From RH44c a look reads nothing from the disk while the sequencer plays, and leaves itself out of the next.</p>
 <table>
 <thead>
 <tr>
@@ -2159,7 +2159,7 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 <tr>
 <td>Loop Time</td>
 <td>FZED 48</td>
-<td>RH42: 64-127 shows &#39;L012.3  C004.5MS&#39;: the main loop&#39;s longest pass and the longest wait of a MIDI clock byte (ms) since the last look, then starts both again</td>
+<td>RH42: 64-127 shows &#39;L012.3  C004.5MS&#39;: the main loop&#39;s longest pass and the longest wait of a MIDI clock byte (ms) since the last look, then starts both again (RH44c: the look&#39;s own pass is left out)</td>
 </tr>
 <tr>
 <td>Rate Convert</td>

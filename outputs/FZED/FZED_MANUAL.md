@@ -546,7 +546,7 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 
 **Start/Stop** (SEQ IN, RH44b) makes it obey your sequencer's transport: it plays only from a MIDI Start or Continue to the next MIDI Stop, even if the clock keeps running while stopped, and the note sounding stops on the Stop. Start goes back to step 1; Continue carries on. It also works with the FZ's own tempo. Turned on, it waits for the next Start or Continue. Changing only Start/Stop keeps the notes held.
 
-**Timing while you turn controls.** While it plays, the FZ writes a control's value to its screen just after a step, not between steps, so moving a control (the cutoff, say) does not hold up the next note. The value may show a step late. FZED 48 LOOP TIME shows how long the FZ's longest pass takes, if you want to measure it.
+**Timing while you turn controls.** While it plays, the FZ writes a control's value to its screen just after a step, not between steps, so moving a control (the cutoff, say) does not hold up the next note. The value may show a step late. FZED 48 LOOP TIME shows how long the FZ's longest pass takes, if you want to measure it: look once to start it, play and turn controls for a few seconds, then look again. A pass that read from the disk (choosing a mode, a render tool, sending a voice) shows as a long one (a disk read takes tens to hundreds of ms). From RH44c a look reads nothing from the disk while the sequencer plays, and leaves itself out of the next.
 
 | Setting | FZED | Values |
 | --- | --- | --- |
@@ -952,7 +952,7 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 | Status Out | FZED 24 | OFF 0-63; ON 64-127 (sends CC3 on channel 16: 0-6 record state IDLE, ARMED, WAIT, REC, DONE, USED, NO MEMORY; RH32: 8 / 9 input gain 0 dB / -20 dB; 16-19 rate 36K, 18K, 9K, 4.5K; RH32: 32-63 trigger level, 32 + T / 8; 64 + slice count. Gills Core 150 or later needed from RH32) |
 | MIDI Send | FZED 45 | below 64 arms; 120-127 sends the edit voice to MIDI OUT as FZED System Exclusive (again while sending: cancel). See Getting A Voice From The FZ (RH33) |
 | Send Which | FZED 47 | RH40: 0 the edit voice; 1-64 that voice, for the next MIDI SEND only (then the edit voice again) |
-| Loop Time | FZED 48 | RH42: 64-127 shows 'L012.3  C004.5MS': the main loop's longest pass and the longest wait of a MIDI clock byte (ms) since the last look, then starts both again |
+| Loop Time | FZED 48 | RH42: 64-127 shows 'L012.3  C004.5MS': the main loop's longest pass and the longest wait of a MIDI clock byte (ms) since the last look, then starts both again (RH44c: the look's own pass is left out) |
 | Rate Convert | FZED 49 | RH43: below 64 arms; 64-79 36K, 80-95 18K, 96-111 9K, 112-127 4.5K: the edit voice copied into a new voice at that rate (start, end and loops kept in place, named 'NAME 18K'); the source is left as it was |
 | Auto Root | FZED 50 | RH43: below 64 arms; 64-127 finds the edit voice's pitch and sets its original key to the nearest note ('ROOT: A_3'); no clear pitch: left alone |
 | Loop Xfade | FZED 51 | RH43: below 64 arms; 64-127 (1/64 .. all of what fits) blends the loop's end into the words before its start; undo copy first (A/B) |

@@ -286,6 +286,42 @@ QLS: dw 0                   ; RH44b: 40Ah at the last step
 QLW: dw 0                   ; RH44b: 40Ah when the LCD was last let write after a step
 SQL: times 8 db 0           ; the held notes, sorted
 
+; RH44c: LOOP TIME's display lives here, in the sequencer's first part (was the CHOP slices overlay, sector 72): with
+; the sequencer running it is in D400h already, so a look reads nothing from the disk and does not push the engine out.
+LPSHOW:             ; RH42: FZED 48 LOOP TIME: 'L012.3 C004.5 MS': the main loop's longest pass and the longest wait of
+    mov ax,[LPMX]           ; a MIDI clock byte (ms, since the last look; fx/sched.asm), then both start again
+    mov di,S_LPT+1
+    call .t
+    mov ax,[SCHLM]
+    mov di,S_LPT+9
+    call .t
+    xor ax,ax
+    mov [LPMX],ax
+    mov [SCHLM],ax
+    mov bx,S_LPT
+    call NMSG
+    mov word [SCHCI],0xffff ; RH44c: this look is not measured: its own pass (the line written) and a clock byte
+    jmp LPRST               ; waiting meanwhile are left out of the next look
+.t: mov cx,99               ; [40Ah] units (20h a tick of 0.3086 ms) -> 0.1 ms: x 99 / 1024
+    mul cx
+    mov al,ah
+    mov ah,dl
+    shr ax,1
+    shr ax,1
+    cmp ax,9999
+    jbe .k
+    mov ax,9999
+.k: xor dx,dx
+    mov bx,10
+    div bx                  ; ax = whole ms, dx = tenths
+    add dl,'0'
+    mov [di+4],dl
+    xor dx,dx
+    add di,2
+    mov cx,3
+    jmp DECN
+S_LPT: db 'L000.0  C000.0MS',0
+
 %if ($-$$) > 0x3A0
 %error the first part of the sequencer reaches the top of its sector (keep D7A0h-D7BDh clear for the FZ-call stack margin)
 %endif

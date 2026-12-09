@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## LOOP TIME Measures The Sequencer Fairly (next, RH44c)
+
+- FZED: **FZED 48 LOOP TIME** no longer disturbs what it measures. Its display was read from the disk (the CHOP slices overlay, sector 72) into the room the sequencer's engine uses, so each look while the sequencer played read two sectors (the display, then the engine back) and the next look reported that disk time (on the FZ: L073.0 after a look, L392.2 for the first look after starting the sequencer). The display is now in the sequencer's own first part (sector 76): while the sequencer plays a look reads nothing. A look also leaves its own pass (writing the line) and any clock byte waiting meanwhile out of the next look.
+- Editor: **Output enabled stays enabled.** It locked itself whenever any MIDI port changed state, and a port opening counts: the editor's own first send on a port, and the System Exclusive connection it opens for Get voice / Send to FZ, each locked it, so it had to be enabled again after nearly every action. Now only the chosen output going away (unplugged, switched off) locks it.
+- Editor: **the sample view's Send to FZ and Close are always in sight.** They were at the bottom of the window's scrolling area, out of sight on a laptop screen (and Escape did not close it). Now the title and the actions stay put and the rows between them scroll; there is a close button in the top corner, and Escape closes it.
+- Tests: `seq44.py` checks a look while the sequencer plays (no disk read, the engine stays, it plays on); the editor test checks Send to FZ / Close in sight at 1280 x 720 and 1280 x 600, Escape, and that a port opening leaves the output enabled (all four failed on RH44b's editor).
+
 ## Sequencer Start/Stop, Steady Steps While Controls Move (next, RH44b)
 
 - FZED: **SEQ IN START/STOP** (FZED 61, add 32): the sequencer plays only from a MIDI Start or Continue to the next MIDI Stop, even with the clock still running; the note sounding stops on the Stop. Start goes back to step 1, Continue carries on. Works with MIDI clock or the FZ's own tempo. Changing only START/STOP keeps the notes held (the channel or LATCH still lets them go).

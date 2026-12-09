@@ -265,37 +265,6 @@ SLNAME:             ; RH43: slice CHI (voice di) named after its source, up to 9
     jmp short .p
 .r: pop si
     ret
-LPSHOW:             ; RH42: FZED 48 LOOP TIME: 'L012.3 C004.5 MS': the main loop's longest pass and the longest wait of
-    mov ax,[LPMX]           ; a MIDI clock byte (ms, since the last look; fx/sched.asm), then both start again
-    mov di,S_LPT+1
-    call .t
-    mov ax,[SCHLM]
-    mov di,S_LPT+9
-    call .t
-    xor ax,ax
-    mov [LPMX],ax
-    mov [SCHLM],ax
-    mov bx,S_LPT
-    jmp NMSG
-.t: mov cx,99               ; [40Ah] units (20h a tick of 0.3086 ms) -> 0.1 ms: x 99 / 1024
-    mul cx
-    mov al,ah
-    mov ah,dl
-    shr ax,1
-    shr ax,1
-    cmp ax,9999
-    jbe .k
-    mov ax,9999
-.k: xor dx,dx
-    mov bx,10
-    div bx                  ; ax = whole ms, dx = tenths
-    add dl,'0'
-    mov [di+4],dl
-    xor dx,dx
-    add di,2
-    mov cx,3
-    jmp DECN
-S_LPT: db 'L000.0  C000.0MS',0
 
 %if ($-$$) > 0x3A0
 %error the CHOP slices overlay reaches the top of its sector (keep D7A0h-D7BDh clear for the FZ-call stack margin)

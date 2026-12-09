@@ -37,7 +37,7 @@ const mock=()=>{
  const out={id:'out',name:'FZ out',state:'connected',send:b=>{sent.push([...b]);fz([...b]);}};
  const midi={sysexEnabled:false,inputs:new Map([['in',input]]),outputs:new Map([['out',out]])};
  Object.defineProperty(navigator,'requestMIDIAccess',{value:async o=>{midi.sysexEnabled=!!(o&&o.sysex);return midi;}});
- window.__fz={log,voices};
+ window.__fz={log,voices,midi};
 };
 function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b50){const n=buf.readUInt32LE(o+18),nl=buf.readUInt16LE(o+26);const name=buf.slice(o+30,o+30+nl).toString();files[name]=buf.slice(o+30+nl,o+30+nl+n);o+=30+nl+n;}return files;}
 (async()=>{
@@ -65,6 +65,11 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await page.waitForSelector('#sampleView[open]',{timeout:8000});await page.waitForTimeout(200);
  const sa=await page.evaluate(()=>({slot:window.FZ_EDITOR.sample.fzSlot,val:document.getElementById('smpSendAs').value,opts:[...document.getElementById('smpSendAs').options].map(o=>o.text)}));
  check(sa.slot===5&&sa.val==='5'&&sa.opts.join()==='New voice,Replace V05','sample view knows V05; SEND AS offers Replace V05, chosen '+JSON.stringify(sa));
+ // RH44c: Send to FZ and Close in sight without scrolling (they were below the dialog's scroll on a laptop screen)
+ for(const h of [720,600]){await page.setViewportSize({width:1280,height:h});await page.waitForTimeout(150);
+  const vis=await page.evaluate(()=>{const d=document.getElementById('sampleView').getBoundingClientRect();return [...document.querySelectorAll('#sampleView button')].filter(b=>/^(Send to FZ|Close)$/.test(b.textContent.trim())||b.classList.contains('smp-x')).map(b=>{const r=b.getBoundingClientRect();return r.height>0&&r.top>=d.top-1&&r.bottom<=d.bottom+1&&r.bottom<=innerHeight;});});
+  check(vis.length===3&&vis.every(Boolean),`sample view at 1280 x ${h}: Send to FZ, Close and the corner close button in sight without scrolling (${vis})`);}
+ await page.setViewportSize({width:1280,height:720});
  await page.locator('#sampleView button',{hasText:'Send to FZ'}).click();
  await page.waitForFunction(()=>window.__fz.log.some(x=>x[0]==='replace'),null,{timeout:15000}).catch(()=>{});await page.waitForTimeout(300);
  const lg=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='put-done'||x[0]==='replace'));
@@ -75,6 +80,11 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await page.locator('#sampleView button',{hasText:'Send to FZ'}).click();await page.waitForTimeout(1500);
  const lg2=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='replace').length);
  check(lg2===1,'SEND AS New voice: no replace asked');
+ await page.locator('#sampleOpen').click();await page.waitForSelector('#sampleView[open]');await page.keyboard.press('Escape');await page.waitForTimeout(150);
+ check(!(await page.evaluate(()=>document.getElementById('sampleView').open)),'Escape closes the sample view');
+ const armT=await page.evaluate(()=>{const m=window.__fz.midi,arm=()=>document.getElementById('arm').getAttribute('aria-pressed');const a=arm();
+  m.onstatechange?.({port:{id:'out',type:'output',state:'connected',connection:'open'}});m.onstatechange?.({port:{id:'in',type:'input',state:'connected',connection:'open'}});const b=arm();return [a,b];});
+ check(JSON.stringify(armT)==='["true","true"]','a MIDI port opening (statechange) leaves the output enabled ('+JSON.stringify(armT)+')');
  // to Batch
  await page.locator('#fzVoices').click();await page.waitForSelector('#voiceTable[open]');
  await page.locator('#voiceTable button',{hasText:'Select all'}).click();await page.locator('#voiceTable button',{hasText:'Selected to Batch'}).click();
@@ -109,6 +119,8 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await page.locator('#seqView button',{hasText:'Stop'}).click();await page.waitForTimeout(300);
  const st=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===52).map(x=>x[2]));
  check(JSON.stringify(st)==='[32,0]','Stop sends FZED 52 0');
+ const armD=await page.evaluate(()=>{const m=window.__fz.midi,o=m.outputs.get('out');o.state='disconnected';m.onstatechange?.({port:{id:'out',type:'output',state:'disconnected'}});const r=document.getElementById('arm').getAttribute('aria-pressed');o.state='connected';return r;});
+ check(armD==='false','the chosen output disconnected: output locked');
  check(errors.length===0,'no page errors '+JSON.stringify(errors));
  await browser.close();server.close();console.log(ok?'ALL PASS':'SOME FAIL');process.exit(ok?0:1);
 })();

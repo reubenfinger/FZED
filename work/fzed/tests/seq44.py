@@ -277,4 +277,15 @@ check(len(lt) - l0 >= 5 and not far, 'a CC stream while it plays: %d LCD lines, 
 dt = [(b - a) & 0xffff for a, b in zip(st, st[1:])]
 check(len(dt) > 10 and all(abs(x - STEP) <= 400 for x in dt), 'and the steps keep time: %r' % dt[:8])
 seqset(52, 0); run(100000)
+
+# ---- RH44c: LOOP TIME while it plays: no disk read, the engine stays, the look itself is not measured
+seqset(52, 16); run(400000); keys(60, 64, 67); run(400000)
+d0 = len(disk); l0 = len(lcds(g)); fzed(g, 48, 127); run(20000)
+check(disk[d0:] == [] and c.rd16(0xd400) == 0x404c, 'LOOP TIME while the sequencer runs: shown from its own part, nothing read from the disk (%r)' % disk[d0:])
+check(any(x.startswith('L0') for x in lcds(g)[l0:]), 'the LOOP TIME line shown (%r)' % [x for x in lcds(g)[l0:] if x.startswith('L0')])
+n0 = len(ev); run(800000)
+check(len(ons(n0)) >= 4, 'and it plays on')
+fzed(g, 48, 0); keys(60, 64, 67, st=0x8f, v=0); seqset(52, 0); run(100000)
+d0 = len(disk); fzed(g, 48, 127); run(20000)
+check(disk[d0:] in ([], [76]), 'sequencer off: LOOP TIME reads the sequencer part if needed (%r)' % disk[d0:])
 print('ALL PASS' if ok else 'SOME FAIL')

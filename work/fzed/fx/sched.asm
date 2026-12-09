@@ -1,5 +1,5 @@
 ; ---------- RH42: timing. The main loop's longest pass, and how long a MIDI clock byte waits before the main loop takes
-; it: FZED 48 LOOP TIME shows both on the LCD (LPSHOW, fx/ov24.asm) and starts again. The clock bytes are noted the
+; it: FZED 48 LOOP TIME shows both on the LCD (LPSHOW, fx/ov28.asm) and starts again. The clock bytes are noted the
 ; moment they arrive by a short handler chained on the FZ's timer interrupt (vector 20h, about 3,240 ticks a second;
 ; work/ghidra/FZ1_ROM_filter_timer_recording.md), the start of the scheduler: in while FZED runs (SCHON at start-up,
 ; SCHOFF before leaving, again if leaving fails), it only reads, then goes on to the FZ's own handler.

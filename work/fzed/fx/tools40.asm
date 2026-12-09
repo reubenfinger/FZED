@@ -190,12 +190,12 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     jnz .s48
     mov [MDWH],al
     ret
-.s48: cmp bl,28               ; RH42: 48 LOOP TIME (64-127): the longest pass and clock wait on the LCD (fx/ov24.asm)
-    jnz .s49
+.s48: cmp bl,28               ; RH42: 48 LOOP TIME (64-127): the longest pass and clock wait on the LCD (RH44c: fx/ov28.asm,
+    jnz .s49                ; the sequencer's first part: no disk read while the sequencer runs)
     cmp al,64
     jb .r48
     push word LPSHOW
-    push word 0x4048
+    push word 0x404C
     jmp OVCALL
 .r48: ret
 .s49: cmp bl,29               ; RH43: 49 RATE CONVERT: below 64 arms; 64-79 36K, 80-95 18K, 96-111 9K, 112-127 4.5K

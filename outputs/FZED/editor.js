@@ -1023,7 +1023,9 @@ function sampleViewInit(){
   button('Save FZED voice','save',()=>{const {rec}=smpRecord();fzSave(fzVoiceFile(rec,smpWords()),(smp.name.trim()||'SOUND').replace(/[^A-Za-z0-9_-]+/g,'_')+'.fzedv');}),
   (()=>{const l=node('label',{},'SEND AS');l.append(node('select',{id:'smpSendAs'}));return l;})(),button('Send to FZ','send',smpSend),
   button('Close','x',()=>{smpStop();dlg.close();}));
- dlg.append(head,cv,facts,row1,row2,row3,row4,row5,acts);document.body.append(dlg);
+ const x=button('','x',()=>{smpStop();dlg.close();});x.className='smp-x';x.title='Close';x.setAttribute('aria-label','Close');  // RH44c: always in sight
+ const body=node('div',{class:'smp-body'});body.append(cv,facts,row1,row2,row3,row4,row5);  // RH44c: the rows scroll; the title and the actions (Send to FZ, Close) stay
+ dlg.append(x,head,body,acts);document.body.append(dlg);
  // markers: drag the nearest (S, E; L ones when looping); wheel zooms, shift-wheel scrolls; snaps to a rising zero crossing unless Shift
  let drag=null;const idx=e=>{const r=cv.getBoundingClientRect();return smp.va+(e.clientX-r.left)/r.width*(smp.vb-smp.va);};
  cv.oncontextmenu=e=>{if(!smp.f||!(smp.cuts||[]).length)return;e.preventDefault();const i=idx(e),px=(smp.vb-smp.va)/cv.clientWidth;let k=-1,bd=1e9;smp.cuts.forEach((c,j)=>{const d=Math.abs(c-i)/px;if(d<bd){bd=d;k=j;}});if(bd<=12){smpPush();smp.cuts.splice(k,1);smpInfo();}};
@@ -1101,7 +1103,8 @@ function zipStore(files){  // RH40: a plain (stored, uncompressed) zip
 const midiSeen=new Set();  // RH38d: every MIDI input ever given a handler, so a new connection can take the old ones off
 function useAccess(a){  // RH38d: one live MIDI connection; a second one left listening doubled every incoming message
  for(const i of midiSeen)i.onmidimessage=null;midiSeen.clear();if(access&&access!==a)access.onstatechange=null;
- access=a;fillPorts();access.onstatechange=()=>{setArmed(false);fillPorts();status('MIDI ports changed · output locked');};}
+ access=a;fillPorts();access.onstatechange=e=>{const p=e&&e.port,sel=$('outputPort').value;fillPorts();  // RH44c: a port opening (the editor's own first send, the SysEx connection) no longer locks the output; only the chosen output going does
+  if(armed&&(!output()||p&&p.type==='output'&&p.id===sel&&p.state==='disconnected')){setArmed(false);status('MIDI output disconnected · output locked');}};}
 async function connect(){try{if(!navigator.requestMIDIAccess)throw Error('Web MIDI requires a supported browser on localhost or HTTPS');if(access){fillPorts();status('MIDI already connected · ports refreshed');return;}useAccess(await navigator.requestMIDIAccess({sysex:false}));status('MIDI connected · select ports, then enable output');}catch(e){status(e.message);}}
 // ---- Novation ReMOTE SL with the FZED templates: every CC from the SL input port, any channel. ----
 // CC n = a PERF CC with its FZED value. NRPN (CC99 / CC98, value on CC6): 0 / p = PERF parameter p (CC10 / CC11),
@@ -1277,7 +1280,8 @@ window.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPU
  const d=NUMKEYS.indexOf(e.key);if(d<0||e.repeat)return;const note=numKeyNote(d);if(note===null)return;e.preventDefault();numHeld.set(e.key,'num:'+e.key);noteOn('num:'+e.key,note,Math.max(1,Math.min(127,Number($('velocity').value)||90)));});
 window.addEventListener('keyup',e=>{const id=numHeld.get(e.key);if(id){numHeld.delete(e.key);noteOff(id);}});
 $('octaveDown').onclick=()=>{octave=Math.max(0,octave-1);keyboard();};$('octaveUp').onclick=()=>{octave=Math.min(5,octave+1);keyboard();};$('keysToggle').onclick=()=>{releaseNotes();$('keys').hidden=!$('keys').hidden;};
-window.addEventListener('blur',()=>{cancelQueue();releaseNotes();});window.addEventListener('pagehide',()=>{cancelQueue();releaseNotes();});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelQueue();releaseNotes();}});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirmation').open){learning=null;releaseNotes();document.querySelectorAll('.learning').forEach(x=>x.classList.remove('learning'));}});
+window.addEventListener('blur',()=>{cancelQueue();releaseNotes();});window.addEventListener('pagehide',()=>{cancelQueue();releaseNotes();});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelQueue();releaseNotes();}});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirmation').open&&$('sampleView')?.open&&!learning){smpStop();$('sampleView').close();return;}  // RH44c: Escape closes the sample view
+ if(e.key==='Escape'&&!$('confirmation').open){learning=null;releaseNotes();document.querySelectorAll('.learning').forEach(x=>x.classList.remove('learning'));}});
 window.FZ_EDITOR=Object.freeze({encode,validate,profile,key,parseUserBank,bankEntries,presetSlotBytes,presetIndex,fzEcho,fzLines,fzSt,get userBank(){return userBank;},get sample(){return smp;},get sampleVoices(){return smpVoices;},get octave(){return octave;}});
 try{const stored=localStorage.getItem(BANK_STORE);userBank=parseUserBank(stored?Uint8Array.from(atob(stored),ch=>ch.charCodeAt(0)):bundledBank());}catch(e){try{userBank=parseUserBank(bundledBank());}catch{userBank=null;}status('Stored bank refused: '+e.message);}
 const initialFx=state.values['cc:112'];if(initialFx!==undefined)state.variants.fx=fxVariant(initialFx);render();keyboard();icons();
