@@ -348,6 +348,42 @@ S_SQMN: db 'SEQ ARP',0,0,0,0,0,'SEQ EUCLID',0,0,'SEQ TURING',0,0,'SEQ WOLFRAM',0
 SQSCL: dw 0xfff,0xab5,0x5ad,0x6ad,0x5ab,0xad5,0x6b5,0x9ad,0x295,0x4a9,0x4e9,0x555,0x001,0x081,0x091,0x089
 QRU: db 0                   ; WOLFRAM's rule
 
+; ---------- RH44d: humanise (HUMAN VEL, HUMAN TIME: FZED 64, 65); the first part waits a step and calls these
+SQHF:               ; RH44d: a step waiting (HUMAN TIME) plays now
+    cmp byte [QHP],0
+    jz .r
+    mov byte [QHP],0
+    call SQSTEP
+    cmp word [QHD],0x400    ; (its gate counts MIDI clock ticks from the grid: a note 10 ms or more late gets one tick
+    jb .l                   ; more, so a late note is not cut short)
+    cmp word [SQOFC],0x7fff
+    jae .l
+    inc word [SQOFC]
+.l: jmp SQLCD
+.r: ret
+SQHV:               ; RH44d: HUMAN VEL: cl = the velocity, moved at random by up to +/- [SQP+12] (1-127); keeps al
+    cmp byte [SQP+12],0
+    jz .r
+    push ax
+    push dx
+    mov dl,cl
+    call RAND
+    sub al,128
+    imul byte [SQP+12]      ; (-128 .. 127) x amount / 128
+    sar ax,7
+    xor dh,dh
+    add ax,dx
+    cmp ax,1
+    jge .a
+    mov ax,1
+.a: cmp ax,127
+    jle .b
+    mov ax,127
+.b: mov cl,al
+    pop dx
+    pop ax
+.r: ret
+
 %if ($-$$) > 0x3BE
 %error the second part of the sequencer is too big for its sector
 %endif

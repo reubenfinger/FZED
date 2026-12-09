@@ -118,7 +118,7 @@ PTOOL:              ; parameters 121-127 (CC10 chooses, CC11 sets): 121 output o
 STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its value, in tools overlay 2)
     cmp bl,88
     jnz .s9
-    and al,63               ; (RH4: 0-63, for FZED 30-33; was 0-31)
+    and al,127              ; (RH4: 0-63, for FZED 30-33; was 0-31. RH44d: 0-127, for FZED 64 up)
     mov [STSEL],al
     ret
 .s9: cmp bl,89
@@ -248,8 +248,8 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     push word UPREPN
     push word 0x4040
     jmp OVCALL
-.s52: sub bl,32               ; RH44: 52-63 the sequencer's settings (fx/seqset.asm)
-    cmp bl,12
+.s52: sub bl,32               ; RH44: 52-63 the sequencer's settings (fx/seqset.asm; RH44d: and 64-65)
+    cmp bl,14
     jae .s10
     xor bh,bh
     jmp SQSET

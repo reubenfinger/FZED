@@ -116,6 +116,9 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await page.waitForTimeout(600);
  const sq=await page.evaluate(()=>[52,53,54,56,57,61,62].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
  check(JSON.stringify(sq)==='[[32],[40],[0],[43],[56],[79,111],[32,96]]','Sequencer: EUCLID, 1/8T, MIDI clock only, 3 hits of 8 steps, SEQ IN 16 + LATCH, + START/STOP (RH44b), CUE + REVERSE ('+JSON.stringify(sq)+')');
+ await setRange('Humanise velocity',30);await setRange('Humanise timing',64);await page.waitForTimeout(400);
+ const hu=await page.evaluate(()=>[64,65].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
+ check(JSON.stringify(hu)==='[[30],[64]]','Humanise velocity / timing send FZED 64 30, FZED 65 64 (RH44d) ('+JSON.stringify(hu)+')');
  await page.locator('#seqView button',{hasText:'Stop'}).click();await page.waitForTimeout(300);
  const st=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===52).map(x=>x[2]));
  check(JSON.stringify(st)==='[32,0]','Stop sends FZED 52 0');

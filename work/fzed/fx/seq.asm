@@ -18,6 +18,8 @@ SQP: db 0                   ; 52 MODE: 0-15 OFF, 16-31 ARP, 32-47 EUCLID, 48-63 
                             ; Continue to the next Stop); + 64 LATCH
     db 0                    ; 62 OUTPUT: 0-31 NOTES, 32-63 CUE, 64-95 NOTES + REVERSE steps, 96-127 CUE + REVERSE steps
     db 0                    ; 63 VELOCITY: 0 as played (100 with nothing played), 1-127 fixed
+    db 0                    ; 64 HUMAN VEL (RH44d): each note's velocity moved at random by up to +/- this
+    db 0                    ; 65 HUMAN TIME (RH44d): each note late at random by up to this x 0.31 ms (127: 39 ms)
 SQHN: db 0                  ; notes held (or latched) on SEQ IN, 0-8
 SQPR: db 0                  ; keys down on SEQ IN (LATCH: a key after all are up starts a new chord)
 SQHK: times 8 db 0          ; their keys, in the order played

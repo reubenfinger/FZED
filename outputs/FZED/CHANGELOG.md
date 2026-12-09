@@ -1,5 +1,13 @@
 # FZED Menu Revision
 
+## Sequencer Humanise (next, RH44d)
+
+- FZED: **FZED 64 HUMANISE VELOCITY** (0 off, 1-127: each note's velocity moved at random by up to +/- this, kept 1-127) and **FZED 65 HUMANISE TIMING** (0 off, 1-127: each note late at random by up to value x 0.31 ms, 39 ms at 127; never early, so the tempo holds on average). A late note's gate still counts from it (a tick more when 10 ms or more late). Every mode, MIDI clock or own tempo; START/STOP and turning the sequencer off drop a note still waiting.
+- FZED: the FZED setting number (CC10 88, CC11 n) now takes 0-127 (was 0-63), for FZED 64 and up.
+- Editor: **Humanise velocity** and **Humanise timing** in the Sequencer panel.
+- Gills: Core 154 adds P4 HUMAN VEL and P5 HUMAN TIME to the SEQ IN view.
+- Tests: `seq44.py` checks both (velocities spread round the fixed one; notes up to 39 ms late, no drift, order kept, gates kept).
+
 ## LOOP TIME Measures The Sequencer Fairly (next, RH44c)
 
 - FZED: **FZED 48 LOOP TIME** no longer disturbs what it measures. Its display was read from the disk (the CHOP slices overlay, sector 72) into the room the sequencer's engine uses, so each look while the sequencer played read two sectors (the display, then the engine back) and the next look reported that disk time (on the FZ: L073.0 after a look, L392.2 for the first look after starting the sequencer). The display is now in the sequencer's own first part (sector 76): while the sequencer plays a look reads nothing. A look also leaves its own pass (writing the line) and any clock byte waiting meanwhile out of the next look.

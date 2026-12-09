@@ -38,7 +38,14 @@ SQRUN:
 .in: cmp byte [SQLM],0
     jnz .go
     call SQINIT
-.go: mov ax,[0x40a]         ; dx = the time since the last pass (at most 8000h: after a long disk read, no burst)
+.go: cmp byte [QHP],0        ; RH44d: a step waiting (HUMAN TIME) plays when its time comes
+    jz .g0
+    mov ax,[0x40a]
+    sub ax,[QHT]
+    cmp ax,[QHD]
+    jb .g0
+    call SQHF
+.g0: mov ax,[0x40a]         ; dx = the time since the last pass (at most 8000h: after a long disk read, no burst)
     mov dx,ax
     xchg dx,[SQLT]
     sub ax,dx
@@ -99,6 +106,7 @@ SQRUN:
     sub al,0xfa
     cmp al,2
     jb .t1
+    mov byte [QHP],0        ; (RH44d: and a step waiting is dropped)
     call SQNOFF
     xor cx,cx
 .t1: jcxz .z
@@ -117,18 +125,21 @@ SQRUN:
     jb .s1
     xor cx,cx               ; (more than a step behind: one step now, the rest dropped)
 .s1: mov [SQTA],cx
-    call SQSTEP
-    mov ax,[0x40a]          ; RH44b: a paced LCD line (a CC's echo, an FX value) may be written now, just after the
-    mov [QLS],ax            ; step (at most one each 60 ms still), but not between steps, where the time it takes
-    mov dx,ax               ; held up the next step
-    sub dx,[QLW]
-    cmp dx,LCDINT
-    jb .h
-    mov [QLW],ax
-    sub ax,LCDINT
-.h: mov [LCDT],ax
-    clc
-    ret
+    cmp byte [SQP+13],0     ; RH44d: HUMAN TIME: the step waits a random time (the one before it played first)
+    jz .s2
+    call SQHF
+    call RAND
+    mul byte [SQP+13]
+    mov al,ah
+    xor ah,ah
+    shl ax,5                ; (0 .. amount - 1) x 20h: 0.31 ms each
+    mov [QHD],ax
+    mov ax,[0x40a]
+    mov [QHT],ax
+    mov byte [QHP],1
+    jmp short .z
+.s2: call SQSTEP
+    jmp SQLCD
 .sv: add cx,ax
     mov [SQTA],cx
 .z: mov ax,[0x40a]          ; no step: the paced LCD waits, unless no step came for 0.32 s (stopped, slow rates)
@@ -143,8 +154,22 @@ SQRUN:
     clc
     ret
 
+SQLCD:              ; RH44b: a paced LCD line (a CC's echo, an FX value) may be written now, just after the step (at most
+    mov ax,[0x40a]          ; one each 60 ms still), but not between steps, where the time it takes held up the next step
+    mov [QLS],ax
+    mov dx,ax
+    sub dx,[QLW]
+    cmp dx,LCDINT
+    jb .h
+    mov [QLW],ax
+    sub ax,LCDINT
+.h: mov [LCDT],ax
+    clc
+    ret
+
 SQINIT:             ; a mode chosen: clock from now, the mode's name; TURING a random register (kept through stop / start)
     mov byte [SQLM],1
+    mov byte [QHP],0        ; RH44d: no step waiting
     mov ax,[0x40a]
     mov [SQLT],ax
     mov ax,[PCNT]
@@ -237,7 +262,8 @@ SQSTEP:             ; a step: the mode's degree (or a rest), then the note
     or cl,cl
     jnz .v
     mov cl,[SQLV]
-.v: mov ah,[SQSN]
+.v: call SQHV               ; RH44d: HUMAN VEL
+    mov ah,[SQSN]
     mov [QO],ah
     cmp ah,al
     jnz .on
@@ -284,6 +310,9 @@ QNN: db 0                   ; notes in SQL
 QRT: db 0                   ; the scale's root
 QLS: dw 0                   ; RH44b: 40Ah at the last step
 QLW: dw 0                   ; RH44b: 40Ah when the LCD was last let write after a step
+QHP: db 0                   ; RH44d: 1 = a step is waiting (HUMAN TIME): QHT when it was due, QHD how long it waits
+QHT: dw 0
+QHD: dw 0
 SQL: times 8 db 0           ; the held notes, sorted
 
 ; RH44c: LOOP TIME's display lives here, in the sequencer's first part (was the CHOP slices overlay, sector 72): with

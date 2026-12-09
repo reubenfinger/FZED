@@ -5,7 +5,7 @@
 # register (locked; density); WOLFRAM's generations; GATE; CUE (a bend before each note, the voice in CUE play mode)
 # and REVERSE steps; stopping (the note off, the play mode and bend back); a live FX or capture stops it; the engine read
 # again after another overlay or THT used its room (capture stops it by the same test as a live FX: not run here).
-# RH44b: SEQ IN START/STOP; paced LCD lines only just after a step.
+# RH44b: SEQ IN START/STOP; paced LCD lines only just after a step. RH44c: LOOP TIME while it plays. RH44d: HUMAN VEL, TIME.
 #   python3 seq44.py BUILD
 import os, sys
 os.environ['FZTIMER'] = '1'
@@ -288,4 +288,25 @@ check(len(ons(n0)) >= 4, 'and it plays on')
 fzed(g, 48, 0); keys(60, 64, 67, st=0x8f, v=0); seqset(52, 0); run(100000)
 d0 = len(disk); fzed(g, 48, 127); run(20000)
 check(disk[d0:] in ([], [76]), 'sequencer off: LOOP TIME reads the sequencer part if needed (%r)' % disk[d0:])
+
+# ---- RH44d: HUMAN VEL (FZED 64), HUMAN TIME (FZED 65)
+seqset(52, 16); seqset(53, 32); seqset(54, 60); seqset(56, 0); seqset(60, 0); seqset(63, 100); seqset(64, 40); run(400000); keys(60, 64, 67)
+n0 = len(ev); run(2_400_000)
+vs = [e[3] for e in ons(n0)]
+check(len(vs) > 10 and len(set(vs)) > 4 and all(60 <= v <= 127 for v in vs) and abs(sum(vs) / len(vs) - 100) < 15, 'HUMAN VEL 40, VELOCITY 100: each note 60-127, spread round 100 (%r)' % vs[:10])
+seqset(64, 0); seqset(65, 127); run(100000)
+n0 = len(ev); c.m[M('SQAI')] = 0; run(3_000_000)
+t = [e[0] for e in ons(n0)]
+dt = [(b - a) & 0xffff for a, b in zip(t, t[1:])]
+check(len(dt) > 10 and all(STEP - 4300 <= x <= STEP + 4300 for x in dt) and len(set(x // 400 for x in dt)) > 3, 'HUMAN TIME 127: each note up to 39 ms late, steps apart %r' % dt[:8])
+check(abs(sum(dt) / len(dt) - STEP) < 600, 'and no drift: a step every %d units on average' % (sum(dt) / len(dt)))
+got = notes(n0)
+check(same(got, arp_model([60, 64, 67], 0, 0, 8, len(got))), 'and the notes in order (%r)' % got[:7])
+gl = []
+for a in ons(n0)[:-1]:
+    off = next((b for b in ev[ev.index(a) + 1:] if b[1] == 0x80 and b[2] == a[2]), None)
+    if off: gl.append((off[0] - a[0]) & 0xffff)
+check(gl and all(5100 <= x <= 8800 for x in gl), 'GATE 64 (6,400 units) kept within about half a clock tick (or one more) of the note as played (%r)' % gl[:6])
+seqset(65, 0); keys(60, 64, 67, st=0x8f, v=0); seqset(63, 0); seqset(52, 0); run(100000)
+check(P(12) == 0 and P(13) == 0, 'FZED 64 / 65 stored (SQP+12, +13)')
 print('ALL PASS' if ok else 'SOME FAIL')

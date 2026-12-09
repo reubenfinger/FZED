@@ -546,6 +546,8 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 
 **Start/Stop** (SEQ IN, RH44b) makes it obey your sequencer's transport: it plays only from a MIDI Start or Continue to the next MIDI Stop, even if the clock keeps running while stopped, and the note sounding stops on the Stop. Start goes back to step 1; Continue carries on. It also works with the FZ's own tempo. Turned on, it waits for the next Start or Continue. Changing only Start/Stop keeps the notes held.
 
+**Humanise** (RH44d) loosens the playing: **velocity** moves each note's velocity at random (around the played or fixed velocity), **timing** plays each note a little late at random. A late note keeps its gate length (within about half a MIDI clock tick). Both work in every mode and with MIDI clock or the FZ's own tempo.
+
 **Timing while you turn controls.** While it plays, the FZ writes a control's value to its screen just after a step, not between steps, so moving a control (the cutoff, say) does not hold up the next note. The value may show a step late. FZED 48 LOOP TIME shows how long the FZ's longest pass takes, if you want to measure it: look once to start it, play and turn controls for a few seconds, then look again. A pass that read from the disk (choosing a mode, a render tool, sending a voice) shows as a long one (a disk read takes tens to hundreds of ms). From RH44c a look reads nothing from the disk while the sequencer plays, and leaves itself out of the next.
 
 | Setting | FZED | Values |
@@ -562,6 +564,8 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 | SEQ IN | 61 | MIDI channel 1-16 (0-15); add 32 for START/STOP (RH44b), add 64 for LATCH |
 | Output | 62 | 0-31 NOTES, 32-63 CUE, 64-95 NOTES + REVERSE steps, 96-127 CUE + REVERSE steps |
 | Velocity | 63 | 0 as played (100 before anything is played); 1-127 fixed |
+| Humanise velocity | 64 | RH44d: 0 off; 1-127: each note's velocity moved at random by up to plus or minus this (kept within 1-127) |
+| Humanise timing | 65 | RH44d: 0 off; 1-127: each note played late at random by up to value x 0.31 ms (127: about 39 ms). Never early, so the steps keep their tempo on average |
 
 **ARP** plays the notes held, in the order chosen, over 1-4 octaves. Hold **one** note and choose a scale other than CHROMATIC, and it runs up that scale from the note instead (Range: octaves). A chord is played as you hold it; its notes are not moved into the scale.
 
