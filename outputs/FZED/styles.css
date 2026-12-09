@@ -182,3 +182,6 @@ header label:has(#followMode){gap:7px}
 
 /* RH43: Rate convert, a rate and a button side by side */
 .rate-conv{display:flex;gap:6px;align-items:stretch}.rate-conv select{flex:0 0 auto}.rate-conv button{flex:1}
+
+/* RH44: the Sequencer panel */
+.seq-view .seq-row{display:grid;grid-template-columns:7em 1fr;gap:.15em .8em;align-items:center;margin:.4em 0}.seq-view .seq-row small{grid-column:2;opacity:.7}.seq-rng{display:flex;gap:.7em;align-items:center}.seq-rng input[type=range]{flex:1;min-width:10em}.seq-rng output{min-width:8em}

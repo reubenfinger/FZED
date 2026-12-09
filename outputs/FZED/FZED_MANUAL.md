@@ -49,7 +49,7 @@ The bank is the first empty one on the FZ; a bank holds 64 places. If something 
 
 ### FZ Voices (RH37)
 
-**Loop time** (sidebar, RH42) asks the FZ for FZED 48 LOOP TIME: its display shows the main loop's longest pass and the longest MIDI clock wait since the last look. **Rate convert** (RH43): pick a rate and press it; the FZ copies its edit voice into a new voice at that rate and shows the new voice's number. **Auto root** (RH43): the FZ finds the edit voice's pitch and sets its original key. **Loop crossfade** (RH43): pick an amount and press it; the FZ smooths the loop's join (A/B undoes it).
+**Sequencer** (sidebar, RH44) opens the sequencer's settings (section 18). **Loop time** (sidebar, RH42) asks the FZ for FZED 48 LOOP TIME: its display shows the main loop's longest pass and the longest MIDI clock wait since the last look. **Rate convert** (RH43): pick a rate and press it; the FZ copies its edit voice into a new voice at that rate and shows the new voice's number. **Auto root** (RH43): the FZ finds the edit voice's pitch and sets its original key. **Loop crossfade** (RH43): pick an amount and press it; the FZ smooths the loop's join (A/B undoes it).
 
 Names (RH43): a finished take is named `TAKE001 36K ` unless the voice already has a name of its own; CHOP's slices are named after their source and their number (`BREAKBEAT 03`).
 
@@ -164,7 +164,7 @@ Page navigation changes the controls you see, **not the FZ's recording/capture s
 | Original Key | Sets the sample's reference/root key (named notes, C2 = 36) |
 | Highest / Lowest Key | Set the playable range. The firmware keeps it within three octaves of the original key; the browser cannot read back any clamping |
 
-Choosing a voice to edit, bank selection and bank adds are on **Bank Builder** (section 20). Play Mode is on Play / Loop.
+Choosing a voice to edit, bank selection and bank adds are on **Bank Builder** (section 21). Play Mode is on Play / Loop.
 
 **Tape Speed (CC71)** is playback speed, not recording quality. Each step down halves playback speed, so the sample plays one octave lower, lasts twice as long and sounds duller. Each step up doubles speed, raising it one octave and halving its duration. The four CC71 bands are 0-31 = 36K, 32-63 = 18K, 64-95 = 9K and 96-127 = 4.5K words per second. Changing Tape Speed does not rewrite or resample the stored audio.
 
@@ -339,6 +339,8 @@ There are ten routes. In the FZED browser editor, select Source, then Destinatio
 | LFO2 Rate / Depth | Modulate the second LFO itself |
 | FX Mix | Effect mix (RH28b: no longer the filter's resonance: the filter is render-only) |
 | FX Parameter | Effect parameter (RH28b: no longer the filter's cutoff) |
+
+Turning a route's **destination** (LFO 2 Dest 2 is route 10) silences the route at once, so the destination it had goes back to its own value; the new one is taken about a quarter of a second after the control stops moving (RH44). Destinations passed on the way are not touched: turning to Loop Window no longer moves Sample Start.
 
 Amount is signed, with raw 64 neutral. The display uses -64 to +63 as controller units, not semitones, milliseconds or a universal percentage. Several routes can influence a target, so begin with one route and small amounts. Avoid self-modulation or overlapping routes until the basic result is understood.
 
@@ -534,7 +536,42 @@ On the Gills (Core 129) it is ENV STEPS P5. SPREAD LOOP and LAST WIDE loop each 
 
 The browser confirms destructive actions and rearms slice creation before repeating it. Samples and voices need enough available memory and valid bounds. A normalised sample is not recovered merely by lowering the volume afterwards.
 
-## 18. Slices
+## 18. Sequencer
+
+The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own tempo. Open **Sequencer** in the editor's sidebar; every setting is an FZED number (52-63), so a sequencer or controller can send them too (CC10 = 88, CC11 = the number, CC10 = 89, CC11 = the value). The FZ shows `SEQ ARP` (the mode) when it starts and `SEQ 53 048` (the FZED number and the value) for each setting.
+
+**Where its notes come from.** The FZ's own keys play the FZ directly, so they cannot feed the sequencer. Play it from MIDI notes on **SEQ IN**, a channel the FZ itself does not play (16 to start with; set the FZ's MIDI to listen on its basic channel only). Up to 8 notes are held. **Latch** keeps them after you let go; the next key after all are up starts a new chord. EUCLID, TURING and WOLFRAM need no notes: with none held they play SCALE up from the voice's original key; with notes held, those notes (and their octaves above) are their scale.
+
+**Clock.** It follows MIDI clock as soon as one comes (24 a beat; MIDI Start puts it back to step 1). Before that, and after you move **Tempo**, it runs at its own tempo (61-187 BPM). **MIDI clock only** (Tempo at the bottom) waits for a clock. When the clock stops, the note sounding stops after 0.4 s.
+
+| Setting | FZED | Values |
+| --- | --- | --- |
+| Mode | 52 | OFF 0-15, ARP 16-31, EUCLID 32-47, TURING 48-63, WOLFRAM 64-127 |
+| Rate | 53 | value x 13 / 128: 1/32T, 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4T, 1/4, 1/2T, 1/2, 1 bar, 2 bars, 4 bars |
+| Tempo | 54 | 0 MIDI clock only; 1-127 = 61-187 BPM |
+| Gate | 55 | how long each note plays: (value + 1) / 128 of the step; 127 TIE (each note runs into the next) |
+| Shape | 56 | ARP order (value / 16): UP, DOWN, UP-DOWN, DOWN-UP, UP + DOWN (the ends twice), RANDOM, AS PLAYED. EUCLID: hits (value x (steps + 1) / 128). TURING: the chance a bit flips as it goes round (0 locked). WOLFRAM: the rule (value / 8): 30, 45, 57, 60, 73, 86, 89, 90, 101, 105, 110, 124, 135, 150, 165, 225 |
+| Length | 57 | steps 1-16 (value / 8 + 1): EUCLID's pattern, TURING's loop, WOLFRAM's cells (at least 3) |
+| Rotate | 58 | EUCLID: rotation (value / 8 steps). TURING: density (a rest when the register is below it; 0 every step). WOLFRAM: the seed (below 8 one cell in the middle, else a pattern) |
+| Scale | 59 | value / 8: CHROMATIC, MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MINOR, PENTATONIC MAJOR, PENTATONIC MINOR, BLUES, WHOLE TONE, OCTAVES, FIFTHS, MAJOR TRIAD, MINOR TRIAD |
+| Range | 60 | EUCLID / TURING / WOLFRAM: notes of the scale used, 1-16 (value / 8 + 1). ARP: octaves 1-4 (value / 32 + 1) |
+| SEQ IN | 61 | MIDI channel 1-16 (0-15); add 64 for LATCH |
+| Output | 62 | 0-31 NOTES, 32-63 CUE, 64-95 NOTES + REVERSE steps, 96-127 CUE + REVERSE steps |
+| Velocity | 63 | 0 as played (100 before anything is played); 1-127 fixed |
+
+**ARP** plays the notes held, in the order chosen, over 1-4 octaves. Hold **one** note and choose a scale other than CHROMATIC, and it runs up that scale from the note instead (Range: octaves). A chord is played as you hold it; its notes are not moved into the scale.
+
+**EUCLID** spreads its hits as evenly as it can over the steps (3 of 8: x..x..x.), each hit the next note of Range.
+
+**TURING** is a looping shift register: each step the bit leaving the loop comes back in, flipped with the Shape chance. At 0 the loop of Length steps repeats exactly; turned up, it changes a little each time round; at the top it is random. Its low bits give the note.
+
+**WOLFRAM** reads a row of cells one by one: a live cell plays, the cells after it give the note; after the last cell the row's next generation is worked out by the rule. Rules 30, 45 and 110 keep changing; 90 and 150 make patterns that repeat.
+
+**Output CUE** uses the FZ's CUE play mode: each step jumps to a place in the sample (the note's degree of Range, from the start to the end) and plays the voice's first note there, so one sample is sliced into steps without chopping it. The sequencer puts the voice in CUE play mode itself. **Reverse steps** play some steps backwards: ARP and EUCLID every other note, TURING and WOLFRAM where their flip bit is set. Stopping puts the play mode (and the bend) back.
+
+The sequencer and live FX share the FZ's memory: choosing a mode turns live FX off, and turning a live FX on, or capturing, stops the sequencer. Using a render tool, or sending a voice from the editor, makes it read its code from the disk again (a short pause). Notes are played one at a time, inside the voice's key range.
+
+## 19. Slices
 
 Slices edits the result of the last chop.
 
@@ -551,7 +588,7 @@ Slices edits the result of the last chop.
 
 Slices stay on one MIDI channel. A shared sample is protected: Delete Unused is refused on it, and recording into a copy gives it new memory.
 
-## 19. FX
+## 20. FX
 
 Choose the effect before editing its context-dependent controls. The FZED browser editor changes labels and MIDI bindings with the selected effect. Because there is no device readback, select the effect explicitly if it has been changed outside the editor.
 
@@ -651,7 +688,7 @@ Echo delay and window sizes are shown in **sample words**, not universal millise
 
 Changing a live effect or rendering can alter sample memory. There is no promised non-destructive undo or unlimited CPU headroom. The current engine may not respond like a high-rate modern effects unit, particularly while multiple modulation routes are active.
 
-## 20. Bank Builder
+## 21. Bank Builder
 
 Bank Builder gathers the controls for building a bank of sounds without leaving the optional software, in the order you use them.
 
@@ -677,7 +714,7 @@ Bank Builder gathers the controls for building a bank of sounds without leaving 
 
 Recording, New Voice and capture are refused while a bank is playing. A bank holds 64 places.
 
-## 21. User Presets And Saving
+## 22. User Presets And Saving
 
 The editor keeps a preset bank in the same format as `USER_FZ.BIN`: 100 slots. It starts with the supplied 26 whole-voice presets (INIT, modulation examples, effects, echo / position and pattern examples) and 21 page presets: seven stretches, five patterns, six effects and three LFO 1 settings. These are **parameter presets**, not samples or complete FZ voice dumps.
 
@@ -702,7 +739,7 @@ The editor's bank lives in this browser until you download it; changing it does 
 
 Use the FZ's Enter/ESC workflow to accept and leave the FZED optional software as appropriate, then verify the voice in the normal OS and save it normally. Browser JSON does not preserve sample audio. Additional FZED facilities such as LFO2/matrix/live-engine state are not ordinary FZ voice fields and should not be assumed to survive as part of a stock voice file. Save the FZED browser editor's settings separately.
 
-## 22. Three Practical Starting Points
+## 23. Three Practical Starting Points
 
 ### Playable Looped Instrument
 
@@ -728,7 +765,7 @@ Use the FZ's Enter/ESC workflow to accept and leave the FZED optional software a
 4. On that same page add intervals, stagger and a finite fade. Check the voice's key range.
 5. Leave capture explicitly before trying ordinary chop or render.
 
-## 23. Troubleshooting And Limits
+## 24. Troubleshooting And Limits
 
 | Symptom | Check |
 | --- | --- |
@@ -915,6 +952,7 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 | Rate Convert | FZED 49 | RH43: below 64 arms; 64-79 36K, 80-95 18K, 96-111 9K, 112-127 4.5K: the edit voice copied into a new voice at that rate (start, end and loops kept in place, named 'NAME 18K'); the source is left as it was |
 | Auto Root | FZED 50 | RH43: below 64 arms; 64-127 finds the edit voice's pitch and sets its original key to the nearest note ('ROOT: A_3'); no clear pitch: left alone |
 | Loop Xfade | FZED 51 | RH43: below 64 arms; 64-127 (1/64 .. all of what fits) blends the loop's end into the words before its start; undo copy first (A/B) |
+| Sequencer | FZED 52-63 | RH44: Mode, Rate, Tempo, Gate, Shape, Length, Rotate, Scale, Range, SEQ IN, Output, Velocity (section 18) |
 | Render FX | FZED 34 | below 64 arms, 120-127 renders the FX Type effect, whatever EXT module is chosen (the module stays chosen) |
 | Exit FZED | FZED 14, then FZED 13 | FZED 13 = 0-63 leaves as ESC (edits put back). To leave as ENTER, first set FZED 14 to what is kept (0-42 the sound edits, 43-85 all of the edit voice, 86-127 everything, bank voices too), then FZED 13 = 64-127 |
 

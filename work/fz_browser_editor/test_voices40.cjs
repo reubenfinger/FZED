@@ -93,6 +93,22 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await page.locator('#autoRoot').click();await page.selectOption('#xfAmt','95');await page.locator('#loopXf').click();await page.waitForTimeout(500);
  const ar=await page.evaluate(()=>[50,51].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
  check(JSON.stringify(ar)==='[[0,127],[0,95]]','Auto root sends FZED 50 0, 127; Loop crossfade FZED 51 0, 95 ('+JSON.stringify(ar)+')');
+ // RH44: the Sequencer panel sends FZED 52-63 as it is set
+ await page.locator('#seqOpen').click();await page.waitForSelector('#seqView[open]',{timeout:5000});
+ const srow=t=>page.locator('#seqView .seq-row').filter({hasText:t});
+ const setRange=async(t,v)=>{await srow(t).locator('input[type=range]').evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'));},v);await page.waitForTimeout(250);};
+ await srow('Mode').locator('select').selectOption('32');await page.waitForTimeout(250);
+ check(await srow('Hits').count()===1&&await srow('Order').count()===0,'EUCLID shows Hits, not Order');
+ await setRange('Steps',8);await setRange('Hits',3);
+ await srow('Rate').locator('select').selectOption({label:'1/8T'});
+ await srow('Output').locator('select').selectOption('32');await srow('Output').locator('input[type=checkbox]').check();
+ await srow('SEQ IN').locator('input[type=checkbox]').check();await setRange('Tempo',60);
+ await page.waitForTimeout(600);
+ const sq=await page.evaluate(()=>[52,53,54,56,57,61,62].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
+ check(JSON.stringify(sq)==='[[32],[40],[0],[43],[56],[79],[32,96]]','Sequencer: EUCLID, 1/8T, MIDI clock only, 3 hits of 8 steps, SEQ IN 16 + LATCH, CUE + REVERSE ('+JSON.stringify(sq)+')');
+ await page.locator('#seqView button',{hasText:'Stop'}).click();await page.waitForTimeout(300);
+ const st=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===52).map(x=>x[2]));
+ check(JSON.stringify(st)==='[32,0]','Stop sends FZED 52 0');
  check(errors.length===0,'no page errors '+JSON.stringify(errors));
  await browser.close();server.close();console.log(ok?'ALL PASS':'SOME FAIL');process.exit(ok?0:1);
 })();

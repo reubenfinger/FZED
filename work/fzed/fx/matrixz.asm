@@ -267,6 +267,7 @@ PARSE:              ; MIDI in (running status): notes/pressure/bend/CC1-4 feed t
     jnz .non
     or al,al
     jz .nof                 ; velocity 0 = note off
+    call SQIN               ; RH44: notes on SEQ IN for the sequencer (fx/seq.asm)
     mov [bx+CVEL],al
     call PNON2
     mov [bx+CNOTE],ah
@@ -283,7 +284,8 @@ PARSE:              ; MIDI in (running status): notes/pressure/bend/CC1-4 feed t
     jz .isb
     cmp dl,0x80             ; note off
     jnz PARSE
-.nof: call PNOFF
+.nof: call SQINF
+    call PNOFF
     jmp PARSE
 .isb:
     cmp ah,10
@@ -484,11 +486,15 @@ PARAM:              ; CC11 = value of the parameter chosen with CC10 on this cha
     ret
 .am: mov [di+MXA],al
     ret
-.ds: mov [di+MXD],al
+.ds: jmp MXDSET             ; RH44: a destination only once its control has rested (fx/seq.asm)
+..@MXDCOM: mov [di+MXD],al  ; (MXREST: di = the route, al = its destination)
     cmp al,12               ; LFO 2 rate/depth, FX mix/param: start from their current value
     jb .r
     mov cl,al
-    mov bl,[ACTIVE]
+    mov ax,di               ; RH44: the route's own record (di = record x 10 + slot), not the one being edited now
+    mov bl,10
+    div bl
+    mov bl,al
     xor bh,bh
     shl bx,1
     mov dx,[bx+MXUSE]
@@ -513,6 +519,7 @@ PARAM:              ; CC11 = value of the parameter chosen with CC10 on this cha
     ret
 .clr: cmp al,64
     jb .r
+    mov word [MXP],0xffff   ; RH44: no destination waiting to be taken after the clear
     mov bl,[ACTIVE]
     xor bh,bh
     jmp MXCLR

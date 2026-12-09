@@ -22,6 +22,7 @@ TESTS = [
     ('rate43',      ['rate43.py', '{N}'],                                         2400, {}, True),
     ('root43',      ['root43.py', '{N}'],                                         2400, {}, True),
     ('xfade43',     ['xfade43.py', '{N}'],                                        2400, {}, True),
+    ('seq44',       ['seq44.py', '{N}'],                                          2400, {}, True),
     ('rep40',       ['rep40.py', '{N}'],                                          2400, {}, True),
     ('bank38',      ['bank38.py', '{N}'],                                         2400, {}, False),
     ('pick37',      ['pick37.py', '{N}'],                                         2400, {}, True),

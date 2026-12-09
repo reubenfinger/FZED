@@ -58,6 +58,9 @@ SCHON:              ; start-up (and after a failed leave): our handler in front 
     sti
 .r: ret
 SCHOFF:             ; leaving: the FZ's handler back (keeps every register: XGO needs al)
+    pusha
+    call SQSTOP             ; RH44: first the sequencer off (its note off, the play mode back)
+    popa
     cmp word [0x80],SCHISR
     jnz .r
     push ax

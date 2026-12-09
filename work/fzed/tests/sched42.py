@@ -39,6 +39,7 @@ for _ in range(400000):
     if c.ip == M('LPMEAS'): break
     g['u'].tick(); c.step()
 check(c.ip == M('LPMEAS'), 'the main loop measures each pass (LPMEAS reached)')
+c.wr16(M('LPMX'), 0)                  # (RH44: the test's own timer jumps above may have landed inside a pass: not this check's)
 c.wr16(M('LPT'), c.rd16(0x40a) - 25 * 0x20)
 g['run'](c, g['u'], 50000)
 lp = c.rd16(M('LPMX'))

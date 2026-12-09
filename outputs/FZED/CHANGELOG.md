@@ -1,5 +1,13 @@
 # FZED Menu Revision
 
+## Sequencer, Matrix Destinations Taken On Rest (next, RH44)
+
+- FZED: **the sequencer** (FZED 52-63): ARP (up, down, up-down, down-up, up + down, random, as played; 1-4 octaves; one note held runs up the scale), EUCLID (hits over steps, rotation), TURING (a looping shift register: locked, changing, or random; density) and WOLFRAM (a cellular automaton: 16 rules, 3-16 cells, seeds), played by the FZ itself on MIDI clock (Start resets it) or its own tempo (61-187 BPM). Rate 1/32T to 4 bars, gate to tie, 16 scales, range, velocity as played or fixed. Notes come in on SEQ IN (a MIDI channel the FZ does not play, 16 to start with), with LATCH. **Output CUE** jumps each step to a place in the sample (the CUE play mode, set by the sequencer), **Reverse steps** play steps backwards. The FZ shows `SEQ ARP`, and `SEQ 53 048` for a setting.
+- FZED: the sequencer's code stays in memory while it runs, in two parts: disk sector 76 in the overlay room and sector 77 in the live FX curve's room. So live FX and the sequencer cannot run together (choosing a mode turns live FX off; a live FX on, or capture, stops it); after a render tool or a voice sent from the editor it reads its code again. No idle delay in the main loop while it runs (steps keep time within a pass).
+- FZED: **matrix destinations are taken once their control has rested** (about 0.25 s). Turning a route's destination silences the route at once (its old destination back to its own value) and nothing on the way is applied: turning LFO 2 Dest 2 to LOOP WINDOW no longer passes through SAMPLE START and throws the wavetable off. Turning another route meanwhile takes the first one's destination at once.
+- Editor: **Sequencer** in the sidebar: every setting by name (the controls for the mode chosen), sent as FZED 52-63.
+- Tests: `seq44.py` (the sequencer and the matrix change against models); 54 tests.
+
 ## Auto-Naming, RATE CONVERT, AUTO ROOT, LOOP XFADE (next, RH43)
 
 - FZED: **auto-naming**. A finished take (RECORD) is named `TAKE001 36K ` (a count since FZED started, and its rate), unless the voice already has a name of its own; a voice still called TAKE... gets the next number. CHOP's slices are named after their source (its first 9 characters) and their number: `BREAKBEAT 03`, or `SLICE 03` when the source has no name. (Capture takes, which reuse one voice, are left as they are.)

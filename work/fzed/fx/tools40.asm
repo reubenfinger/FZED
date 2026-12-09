@@ -229,7 +229,7 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     jmp OVCALL
 .r50: ret
 .s51: cmp bl,31               ; RH43: 51 LOOP XFADE: below 64 arms; 64-127 (the amount, 1/64 .. all) blends the loop's
-    jnz .s10                ; end into what leads to its start, once: the undo copy first, then fx/ov27.asm
+    jnz .s52                ; end into what leads to its start, once: the undo copy first, then fx/ov27.asm
     cmp al,64
     jae .c51
     mov byte [XFARM],0
@@ -248,6 +248,11 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     push word UPREPN
     push word 0x4040
     jmp OVCALL
+.s52: sub bl,32               ; RH44: 52-63 the sequencer's settings (fx/seqset.asm)
+    cmp bl,12
+    jae .s10
+    xor bh,bh
+    jmp SQSET
 .s10: cmp byte [STSEL],11     ; PERF40H: 11 voice pick, 12 voice select, 13 exit: tools overlay 3
     jb .s
     cmp byte [STSEL],16     ; PERF40L: 16-18 (next, order, skew) are STRETCH too

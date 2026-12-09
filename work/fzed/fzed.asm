@@ -218,6 +218,7 @@ MAIN:               ; FZED41A: the one-time start-up runs from sector 51 (fx/ov7
 .np:
     call CAPTICK            ; PERF38M: capture mode, then LFOALL
     call MATRIX
+    call SQTICK             ; RH44: the sequencer (fx/seq.asm)
     call RVPATCH
     call STSTAT             ; FZED41K: STATUS OUT, then (FZED41I) Window Snap GLIDE's next step (fx/glide.asm)
     call LVRUNX             ; PERF38H: paced LCD, curve steps, then live FX
@@ -247,7 +248,9 @@ MAIN:               ; FZED41A: the one-time start-up runs from sector 51 (fx/ov7
     jmp .lp
 .slow:
     call ENDW
-    cmp byte [LVON],0       ; live TapeHack: no idle delay, keep rendering
+    mov al,[SQP]            ; live TapeHack: no idle delay, keep rendering (RH44: nor while the sequencer runs: its steps
+    shr al,4                ; would wait for it)
+    or al,[LVON]
     jnz .lp
     call LPMEAS             ; RH42: (the idle delay is waiting, not work)
     call L6398              ; pattern only stepped every 25 ms when nothing else was happening)
@@ -2432,6 +2435,7 @@ L639D:
 %include "fx/fx5ak.asm"
 %include "fx/capr4a.asm"
 %include "fx/tools40.asm"
+%include "fx/seqset.asm"                       ; RH44: the sequencer's settings
 %include "fx/ext.asm"
 %include "fx/dis1.asm"
 %include "fx/glide.asm"
@@ -2541,6 +2545,7 @@ section xt follows=lv vstart=0xDC00
 %include "fx/capr3u.asm"
 %include "fx/dis3.asm"
 %include "fx/mdump.asm"                        ; RH33: fast MIDI SEND
+%include "fx/seq.asm"                          ; RH44: the sequencer's always-loaded part (the engine: fx/ov28.asm, fx/ov29.asm)
 XTEND:
 %if ($-$$) > 0x1000
 %error code sectors 40-43 full
@@ -2606,3 +2611,7 @@ section ov26 follows=ov25 vstart=0xD400         ; RH43: sector 74, AUTO ROOT
 %include "fx/ov26.asm"
 section ov27 follows=ov26 vstart=0xD400         ; RH43: sector 75, LOOP XFADE
 %include "fx/ov27.asm"
+section ov28 follows=ov27 vstart=0xD400         ; RH44: sector 76, the sequencer engine (stays in D400h while it runs)
+%include "fx/ov28.asm"
+section ov29 follows=ov28 vstart=0xBE00         ; RH44: sector 77, the sequencer's second part (read into THT by the first)
+%include "fx/ov29.asm"
