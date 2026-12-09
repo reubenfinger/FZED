@@ -110,8 +110,8 @@ PTOOL:              ; parameters 121-127 (CC10 chooses, CC11 sets): 121 output o
     push word COPYV         ; PERF40F: copy voice is in tools overlay 2 (sector 47)
     push word 0x402F
     jmp OVCALL
-.k0: push word SLTOOL        ; 122-125, 127: slice keys and output, in the tools overlay
-    push word 0x402E
+.k0: push word SLTOOL        ; 122-125, 127: slice keys and output, in tools overlay 2 (RH41; was tools overlay 1)
+    push word 0x402F
     jmp OVCALL
 .r: ret
 
@@ -293,8 +293,8 @@ CHPMV:              ; PERF40G CHPROP: copy 54h-ADh, or in per-slice mode 54h-75h
     jmp MOVB
 
 STNXT: db 0,0x10,0x20,0x40,0x30,0x60   ; FZED41J: Stretch NEXT band -> TRACE, JOIN, TRACE CUT, SKIP, JOIN CUT, SKIP CUT (fx/ov5.asm)
-CHSLO: push word CHSLICE    ; FZED41H: CHOP's slice loop (tools overlay 2, sector 47; replaces the bank choice's overlay)
-    push word 0x402F
+CHSLO: push word CHSLICE    ; FZED41H: CHOP's slice loop (RH41: its own overlay, sector 72, fx/ov24.asm; was tools overlay 2)
+    push word 0x4048
     jmp OVCALL
 CHBSELO: push word CHBSEL   ; PERF40J: choose the chop's bank (tools overlay 3)
     push word 0x4030
@@ -302,17 +302,6 @@ CHBSELO: push word CHBSEL   ; PERF40J: choose the chop's bank (tools overlay 3)
 ADDCB: add bx,[CHBANK]      ; PERF40J: bx = slice + this chop's bank + its first place
     add bx,[CHBASE]
     ret
-CHCHAN: mov al,[RAWCH]      ; PERF40J: slices' MIDI channel: Gills' (target bank) or the FZ's (own CHOP bank)
-    cmp byte [CHMOD],0
-    jnz .r
-    mov al,[0xdeb]
-    and al,0x0f
-.r: ret
-CHNMD: mov di,[CHBANK]      ; PERF40J: where the CHOP name's 'Vnn' goes; for a target bank, spare bytes (800Ch-800Eh)
-    cmp byte [CHMOD],0
-    jz .r
-    mov di,0x800C-0x287
-.r: ret
 NORMO: push word NORMCC     ; PERF40H: normalise is in tools overlay 3
     push word 0x4030
     jmp OVCALL
@@ -375,26 +364,6 @@ VLINE:              ; si = voice, al = first character: 'V05 name' on line 2 ('V
     xor cx,cx
     mov dx,2
     jmp PRT
-NOTE3:              ; PERF40H: al = key -> 3 characters at [di]: 'C_2', 'C#2' (36 = C2, as Casio); octave -1 'C-1' / 'C#-'
-    xor ah,ah
-    mov bl,12
-    div bl
-    mov bl,ah
-    xor bh,bh
-    shl bx,1
-    mov bx,[cs:bx+NOTET]
-    mov [di],bx
-    dec al
-    js .m
-    add al,'0'
-    mov [di+2],al
-    ret
-.m: mov byte [di+2],'-'
-    cmp bh,'_'
-    jnz .r
-    mov word [di+1],'-1'
-.r: ret
-NOTET: db 'C_C#D_D#E_F_F#G_G#A_A#B_'
 S_L2: db 'V00 EMPTY       ',0
 S_OVD: db 'TOOLS NOT LOADED',0
 S_OUT: db 'OUTPUT OFF',0

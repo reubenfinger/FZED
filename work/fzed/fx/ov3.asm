@@ -102,142 +102,7 @@ NVSCAN:             ; FZED41C (from NEWVOICE, fx4m.asm): first empty voice, then
     call PSETUP
     jmp STAT2               ; PERF40H: line 2 shows the new voice
 
-CHSLICE:            ; FZED41H (from CHOP in fzed.asm, for room): 4. each slice; bx = 0 done, else the message
-    mov byte [CHI],0
-.sl: mov al,[CHI]           ; 4. each slice
-    cmp al,[NBND]
-    jae .sld
-    mov bx,[CHBANK]         ; PERF40J: a bank holds 64 places
-    cmp word [bx],64
-    jb .s0
-.sld: jmp CHFIN.done        ; FZED41K: on into the finish (from CHOP, for room)
-.s0: call L61DB
-    mov di,0x2288           ; free voice slot
-    mov cx,64
-.fv: cmp di,si
-    jz .fn
-    cmp word [di+0x10],0
-    jz .got
-.fn: add di,0xc0
-    loop .fv
-    mov bx,S_CV
-    jmp CHFIN.err
-.got: mov bl,[CHI]           ; length = SBND[i+1] - SBND[i]
-    xor bh,bh
-    shl bx,2
-    mov ax,[bx+SBND+4]
-    mov dx,[bx+SBND+6]
-    sub ax,[bx+SBND]
-    sbb dx,[bx+SBND+2]
-    mov [CHL],ax
-    mov [CHL+2],dx
-    push di
-    push dx
-    push ax
-    push word 0
-    push di
-    APIC 117,8              ; FZ allocates wave memory for the slice
-    pop di
-    or bx,bx
-    jz .al
-    mov bx,S_CM
-    jmp CHFIN.err
-.al: call L61DB
-    push si                 ; copy all settings except addresses
-    push di
-    mov ax,[si+0x10]
-    mov [di+0x10],ax
-    add si,0x54
-    add di,0x54
-    mov cx,0xc0-0x54
-    call MOVB
-    pop di
-    pop si
-    mov word [di+0x12],0x0808   ; one-shot, loops parked at the slice end, no loop time
-    mov ax,[di+0xc]
-    mov dx,[di+0xe]
-    and dx,0x1f
-    xor bx,bx
-.lp: mov [bx+di+0x14],ax
-    mov [bx+di+0x16],dx
-    mov [bx+di+0x34],ax
-    mov [bx+di+0x36],dx
-    add bx,4
-    cmp bx,32
-    jb .lp
-    xor bx,bx
-.lt: mov word [bx+di+0x64],0
-    inc bx
-    inc bx
-    cmp bx,16
-    jb .lt
-    call CHKEY              ; FZED41R: keys by LAYOUT (fzed.asm; ONE KEY: C2 + slice)
-    push di                 ; wave data: SBND[i] -> slice start, CHL words
-    mov bl,[CHI]
-    xor bh,bh
-    shl bx,2
-    mov ax,[bx+SBND]
-    mov dx,[bx+SBND+2]
-    mov cx,[di+8]
-    mov bx,[di+0xa]
-    call WCOPY
-    pop di
-    mov bx,[CHBANK]         ; bank area
-    mov al,[CHI]
-    xor ah,ah
-    mov si,ax
-    add bx,si
-    add bx,[CHBASE]         ; PERF40J: after the places already in the bank
-    mov al,[di+0xae]        ; FZED41R: the bank area's keys as the slice's
-    mov [bx+2],al
-    mov al,[di+0xaf]
-    mov [bx+0x42],al
-    mov al,[di+0xb0]
-    mov [bx+0x102],al
-    mov byte [bx+0x82],0x7f
-    mov byte [bx+0xc2],0
-    mov byte [bx+0x1c2],0
-    mov al,[CHOKV]          ; PERF40A: FFh all outputs, 01h output 1 = choke
-    mov [bx+0x182],al
-    call CHCHAN             ; PERF40J: the FZ's channel (own CHOP bank) or Gills' (CHOP INTO TARGET)
-    mov [bx+0x142],al
-    mov bx,[CHBANK]
-    shl si,1
-    mov [si+CHV],di
-    add bx,[CHBASE]
-    add bx,[CHBASE]
-    mov [bx+si+0x202],di
-    mov bx,[CHBANK]
-    inc word [bx]
-    inc byte [CHI]
-    mov al,[CHI]
-    mov [CHCNT],al
-    jmp .sl
 
-CHFIN:              ; FZED41K (from CHOP in fzed.asm, for room): 5. after the slices: .err with bx = why it stopped,
-.err: mov [CHWHY],bx
-    call NMSG
-    cmp byte [CHCNT],0
-    jz .r
-    jmp .dz
-.done: mov word [CHWHY],0
-.dz: call L61DB
-    mov [CHOWN],si
-    mov ax,si               ; bank name 'CHOP Vnn' = source voice number
-    sub ax,0x2288
-    mov cl,0xc0
-    div cl
-    inc al
-    call CHNMD              ; PERF40J: (a chop into a target bank leaves the bank's name alone)
-    mov byte [di+0x287],'V'
-    add di,0x288
-    call DEC2
-    call CHPROP
-    call CHON
-    push word CHOPMSG       ; FZED41P: the message from the wave overlay (sector 50; fx/ov6.asm), for room
-    push word 0x4032
-    jmp OVCALL
-.r: ret
 STRET2:             ; PERF40L: STRETCH-style controls kept in this overlay (from tools overlay 4): 6 CHOP INTO, 7 CAPTURE ON,
     mov bl,[STSEL]          ; 10 slices' filter / envelopes / LFO 1
     cmp bl,10
@@ -313,6 +178,121 @@ S_PSO: db 'SLICES: OWN F/E',0
 S_CI0: db 'CHOP INTO: OWN  ',0
 S_CI1: db 'CHOP INTO TARGET',0
 S_PSS: db 'SLICES: SHARED ',0
+; RH41: SLTOOL and its strings from tools overlay 1 (fx/ov2.asm), NOTE3 / NOTET (fx/tools40.asm) and S_NEVF (fx/multi.asm),
+; for room: CHSLICE and CHFIN went to their own overlay (sector 72, fx/ov24.asm)
+SLTOOL:             ; 122 SLICE, 123 move it, 124 its lowest key, 125 its highest key, 127 its output (bl), value al
+    mov cl,[CHCNT]
+    or cl,cl
+    jz .r
+    cmp bl,127
+    jnz .k1
+    call .sb                ; 127 SLICE OUTPUT: this slice only (OFF / 1-8, as parameter 121)
+    push bx
+    call OUTB
+    pop bx
+    mov [bx+0x182],ah
+    mov al,[SLSEL]
+    inc ax
+    mov di,S_SO+2
+    call DEC2
+    mov bx,S_SO
+    jmp OUTM
+.k1:
+    cmp bl,122
+    jnz .k
+    mov cl,[CHN]            ; 122 SLICE: 0-127 over the slice count asked for (CC99), as Gills shows it
+    mul cl
+    shl ax,1
+    cmp ah,[CHCNT]
+    jae .nm
+    mov [SLSEL],ah
+    jmp .show
+.nm: mov al,ah              ; (a transient chop found fewer: that slice wasn't made)
+    inc ax
+    mov di,S_NM+2
+    call DEC2
+    mov bx,S_NM
+    jmp NMSG
+.k: mov dh,bl
+    call .sb
+    and al,0x7f
+    mov dl,66               ; 125: highest = original + value (semitones)
+    cmp dh,124
+    jb .mv
+    mov ah,[bx+0x102]       ; PERF40E: 124 / 125 are semitones from the original key (Gills sends 0-24)
+    ja .hi
+    neg al                  ; 124: lowest = original - value
+    inc dx
+.hi: add al,ah
+    jmp .set
+.mv: mov ah,al              ; 123: move the slice, keeping its width (original key = the value)
+    sub ah,[bx+0x102]
+    add [bx+2],ah
+    add [bx+0x42],ah
+    mov dl,68
+.set: call BKKEY.set        ; store and keep lowest <= original <= highest, within 3 octaves
+    shl di,1                ; the slice voice takes the same keys (the FZ ignores keys outside a voice's range)
+    mov si,[di+CHV]
+    mov al,[bx+2]
+    mov [si+0xae],al
+    mov al,[bx+0x42]
+    mov [si+0xaf],al
+    mov al,[bx+0x102]
+    mov [si+0xb0],al
+.show: call .sb             ; 'SL01 C_2-C_2-C_2' (PERF40H: note names): slice, lowest, original, highest (DEC3 uses bx)
+    mov si,bx
+    mov al,[SLSEL]
+    inc ax
+    mov di,S_SL+2
+    call DEC2
+    mov al,[si+0x42]
+    mov di,S_SL+5
+    call NOTE3
+    mov al,[si+0x102]
+    mov di,S_SL+9
+    call NOTE3
+    mov al,[si+2]
+    mov di,S_SL+13
+    call NOTE3
+    mov bx,S_SL
+    jmp NMSG
+.r: ret
+.sb: mov bl,[SLSEL]         ; bx = CHOP bank + slice, di = slice (kept inside the chop)
+    xor bh,bh
+    cmp bl,[CHCNT]
+    jb .sb1
+    mov bl,[CHCNT]
+    dec bx
+    mov [SLSEL],bl
+.sb1: mov di,bx
+    call ADDCB              ; (PERF40J: this chop's places)
+    nop
+    ret
+S_SL:  db 'SL00 C_2-C_2-C_2',0
+S_SO:  db 'SL00 ->OFF      ',0
+S_NM:  db 'SL00 NOT MADE   ',0
+NOTE3:              ; PERF40H: al = key -> 3 characters at [di]: 'C_2', 'C#2' (36 = C2, as Casio); octave -1 'C-1' / 'C#-'
+    xor ah,ah
+    mov bl,12
+    div bl
+    mov bl,ah
+    xor bh,bh
+    shl bx,1
+    mov bx,[cs:bx+NOTET]
+    mov [di],bx
+    dec al
+    js .m
+    add al,'0'
+    mov [di+2],al
+    ret
+.m: mov byte [di+2],'-'
+    cmp bh,'_'
+    jnz .r
+    mov word [di+1],'-1'
+.r: ret
+NOTET: db 'C_C#D_D#E_F_F#G_G#A_A#B_'
+S_NEVF: db 'NO EMPTY VOICE',0
+
 %if ($-$$) > 0x3BE
 %error tools overlay 2 reaches its end signature (D7BEh) (FZED41K: it keeps no scratch at D7A0h, so the code may go on to it)
 %endif

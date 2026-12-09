@@ -67,12 +67,7 @@ LVPHS equ 0x839E
 LVCPOS equ 0x83A0
 LVPHO equ 0x83A4
 LVSV equ 0x83A8
-KSP equ 0x83AE
-KSFB equ 0x83B0
-KSIN equ 0xC3E0          ; Karplus-Strong input gain (keeps resonant peaks near +6 dB)
-KSI equ 0x83B2
 LVNN equ 0x83B4
-LVKS equ 0x83B6
 FXTP equ 0x83B8
 TPAD equ 0x83BA
 TPOW equ 0x83BC

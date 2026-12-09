@@ -7,6 +7,12 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT/'outputs/FZED'
 standalone = ROOT/'outputs/FZED.html'
+import sys; sys.path.insert(0, str(Path(__file__).parent)); import profile_codec
+profile = profile_codec.read(APP/'profile.js')
+# RH41: the profile names the built program (fzedflat.bin), not a copy of fzed.asm alone (fx/ changes never showed)
+profile.pop('firmwareSourceSHA256', None)
+profile['firmwareSHA256'] = hashlib.sha256((ROOT/'work/fzed/fzedflat.bin').read_bytes()).hexdigest()
+profile_codec.write(APP/'profile.js', profile)
 html = (APP/'index.html').read_text()
 html = html.replace('<link rel="stylesheet" href="styles.css">', '<style>'+(APP/'styles.css').read_text()+'</style>')
 scripts = ''
@@ -14,18 +20,17 @@ for name in ('lucide.min.js','profile.js','user-bank.js','editor.js'):
     html = html.replace(f'<script defer src="{name}"></script>', '')
     scripts += '<script>\n'+(APP/name).read_text().replace('</script','<\\/script')+'\n</script>\n'
 standalone.write_text(html.replace('</body>',scripts+'</body>'))
-profile = json.loads((APP/'profile.js').read_text().split(' = ',1)[1].rstrip(';\n'))
 import os
 gills = Path(os.environ.get('GILLS', str(ROOT.parent/'Gills')))
 sources = {
     'Core110 patch':gills/'outputs/Gills_Controller_Core_110.axp',
     'Core110 header':gills/'outputs/gills_core110/gills_shared.h',
-    'FZED source':ROOT/'outputs/FZ1_FZED.asm',
+    'FZED program':ROOT/'work/fzed/fzedflat.bin',
     'FZED disk':ROOT/'outputs/FZ1_FZED.img',
     'Gills user bank':gills/'outputs/SD_CARD_PERF38H/USER_FZ.BIN',
 }
 hashes = {label:hashlib.sha256(file.read_bytes()).hexdigest() for label,file in sources.items() if file.exists()}   # the Gills files are optional
-assert hashes['FZED source']==profile['firmwareSourceSHA256']
+assert hashes['FZED program']==profile['firmwareSHA256']
 if 'Core110 patch' in hashes: assert hashes['Core110 patch']==profile['coreSHA256']
 if 'Core110 header' in hashes: assert hashes['Core110 header']==profile['headerSHA256']
 if 'Gills user bank' in hashes:
@@ -45,7 +50,8 @@ manifest = {'name':'FZED','target':'FZED','controller':'Core110','hardwareVerifi
     'unchangedFirmwareAndPresetBank':['Gills user bank'],
     'notInPackage':['FZED_SL_1_SOUND.syx','FZED_SL_2_MOD.syx','FZED_SL_3_SAMPLE.syx','FZED_SL_LAYOUT.json','FZED_REMOTE_SL.md']}   # ReMOTE SL files stay in the repository
 (APP/'MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
-excluded = {'SHA256SUMS.txt','Gills_Core71_FZED_Menu.zip','CORE71_VERIFICATION.json','NORM_FILTER_VERIFICATION.md','NORM_FILTER_VERIFICATION.json','DEVELOPER.md',*manifest['notInPackage']}
+excluded = {'index.html','editor.js','profile.js','lucide.min.js','styles.css','user-bank.js',   # RH41: inside FZED.html already
+    'SHA256SUMS.txt','Gills_Core71_FZED_Menu.zip','CORE71_VERIFICATION.json','NORM_FILTER_VERIFICATION.md','NORM_FILTER_VERIFICATION.json','DEVELOPER.md',*manifest['notInPackage']}
 entries = {p.name:p for p in sorted(APP.iterdir()) if p.is_file() and p.name not in excluded}
 entries[standalone.name]=standalone
 (APP/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+name+'\n' for name,p in entries.items()))

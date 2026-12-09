@@ -39,50 +39,9 @@ MDCC:               ; STRP: FZED 45, al = value
     jz .st
     mov byte [MDC],1        ; sending: cancel at the end of this message
     ret
-.st: mov al,[RST]           ; not while armed / waiting / recording
-    dec al
-    cmp al,3
-    mov bx,S_MDR
-    jb .m
-    call L61DB
-    mov al,[MDWH]           ; RH40: SEND WHICH: that voice instead of the edit voice (once)
-    mov byte [MDWH],0
-    dec al
-    cmp al,64
-    jae .ev
-    mov ah,0xc0
-    mul ah
-    add ax,0x2288
-    mov si,ax
-.ev: mov bx,S_MDE
-    cmp word [si+0x10],0
-    jz .m
-    mov [MDV],si
-    mov ax,[si]             ; the area: +0 .. +4 (21 bits)
-    mov dx,[si+2]
-    and dx,0x1f
-    mov [MDA],ax
-    mov [MDA+2],dx
-    mov cx,[si+4]
-    mov di,[si+6]
-    and di,0x1f
-    sub cx,ax
-    sbb di,dx
-    jc .m                   ; (upside down: nothing to send)
-    mov ax,cx
-    or ax,di
-    jz .m
-    mov [MDN],cx
-    mov [MDN+2],di
-    mov [MDT],cx
-    mov [MDT+2],di
-    xor ax,ax
-    mov [MDK],ax
-    mov [MDQ],ax
-    mov [MDC],al
-    mov byte [MDS],1
-    mov bx,S_MDS
-.m: jmp NMSG
+.st: push word MDST          ; RH41: the start (the voice, its area, the message) is in the receive bank overlay
+    push word 0x4047        ; (sector 71, fx/ov23.asm), for room. (OVCALL turns live FX off first, as any overlay does)
+    jmp OVCALL
 
 MDRUN:              ; STSTAT, while MDS > 0: whole messages into the FZ's own MIDI OUT queue (9DAh, 256 bytes), as many
     pusha                   ; as fit; the FZ's MIDI interrupt sends them, a byte as soon as the 8251 takes one, so the
@@ -314,11 +273,8 @@ MDLOAD:             ; MW = the next 49 words (fewer at the end: zeros after)
     ret
 
 MDHD: db 0xf0,0x7d,0x46,0x5a,0
-S_MDS: db 'MIDI SEND...',0
 S_MDD: db 'MIDI SEND: DONE',0
 S_MDX: db 'MIDI SEND: CANCEL',0
-S_MDR: db 'MIDI SEND: REC ON',0
-S_MDE: db 'MIDI SEND: EMPTY',0
 S_MDT: db 'VOICE TABLE SENT',0
 MDTCC:              ; RH37: STRP: FZED 46 VOICE TABLE (>= 120, again after < 64): the 64 voice records to MIDI OUT
     cmp al,64

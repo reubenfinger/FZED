@@ -33,12 +33,11 @@ class CPU:
     def push(s,v): s.r['sp']=(s.r['sp']-2)&0xffff; s.wr16(s.r['sp'],v)
     def pop(s): v=s.m[s.r['sp']]|(s.m[(s.r['sp']+1)&0xffff]<<8); s.r['sp']=(s.r['sp']+2)&0xffff; return v
     def modrm(s):
-        b=s.fetch8(); mod=b>>6; reg=(b>>3)&7; rm=b&7
+        b=s.m[s.ip]; s.ip=(s.ip+1)&0xffff; mod=b>>6; reg=(b>>3)&7; rm=b&7
         if mod==3: return mod,reg,rm,None
-        base=[lambda:s.r['bx']+s.r['si'],lambda:s.r['bx']+s.r['di'],lambda:s.r['bp']+s.r['si'],lambda:s.r['bp']+s.r['di'],
-              lambda:s.r['si'],lambda:s.r['di'],lambda:s.r['bp'],lambda:s.r['bx']]
         if mod==0 and rm==6: return mod,reg,rm,s.fetch16()
-        a=base[rm]()
+        r=s.r                       # RH41: the base without building a list of lambdas each time
+        a=(r['bx']+r['si'],r['bx']+r['di'],r['bp']+r['si'],r['bp']+r['di'],r['si'],r['di'],r['bp'],r['bx'])[rm]
         if mod==1: d=s.fetch8(); a+=d-256 if d>127 else d
         elif mod==2: a+=s.fetch16()
         return mod,reg,rm,a&0xffff
@@ -84,13 +83,15 @@ class CPU:
     def step(s):
         s.steps+=1
         start=s.ip
-        if not (0x6000<=start<s.codeend or 0xDC00<=start<0xEC00 or 0xB800<=start<0xBE00 or (s.ovl and 0xD400<=start<0xDBE0) or (0xD402<=start<0xD7BE and s.m[0xD401]==0x40 and s.m[0xD7BF]==0x40) or (0xBE02<=start<0xC000 and s.m[0xBE00]==0x39 and s.m[0xBE01]==0x40)): raise Bad('ip out of code %04x'%start)
+        if not (0x6000<=start<s.codeend) and not (0x6000<=start<s.codeend or 0xDC00<=start<0xEC00 or 0xB800<=start<0xBE00 or (s.ovl and 0xD400<=start<0xDBE0) or (0xD402<=start<0xD7BE and s.m[0xD401]==0x40 and s.m[0xD7BF]==0x40) or (0xBE02<=start<0xC000 and s.m[0xBE00]==0x39 and s.m[0xBE01]==0x40)): raise Bad('ip out of code %04x'%start)
         rep=0; s.pfx=None
         op=s.fetch8()
         while op in (0x2e,0x26,0x3e,0x36,0xf3,0xf2):
             if op in(0xf3,0xf2): rep=1
             if op==0x26: s.pfx='es'
             op=s.fetch8()
+        h=FAST[op]                  # RH41: the commonest opcodes first, without the long chain below (same behaviour)
+        if h is not None and not rep: h(s,op); return
         if op==0x0f: raise Bad('0F (386) opcode at %04x'%start)
         if op<0x40 and (op&7)<6 and op not in(0x26,0x2e,0x36,0x3e):
             alu=op>>3; f=op&7; w=f&1
@@ -280,6 +281,16 @@ class CPU:
             if reg==4 and w: s.ip=x; return
             raise Bad('grp5 %d'%reg)
         raise Bad('opcode %02x at %04x'%(op,start))
+    def idle(s,u,budget):
+        # The idle delay (nop / loop back to the nop: L6398) runs cx times two steps doing nothing else: done in one go,
+        # with the UART / timer moved on by the same number of steps. Returns the steps used (0: not at such a loop).
+        m=s.m; ip=s.ip
+        if m[ip]!=0x90 or m[(ip+1)&0xffff]!=0xe2 or m[(ip+2)&0xffff]!=0xfd: return 0
+        k=s.r['cx'] or 0x10000; j=min(k,budget>>1)
+        if j<=0: return 0
+        u.advance(2*j); s.steps+=2*j; s.r['cx']=(s.r['cx']-j)&0xffff
+        if not s.r['cx']: s.ip=(ip+3)&0xffff
+        return 2*j
     def int3(s):
         sp=s.r['sp']; fn=s.rd16(sp); args=[s.rd16(sp+2*i) for i in range(1,7)]
         s.api.append((fn,args))
@@ -293,3 +304,64 @@ class CPU:
         elif fn==0x33:
             if args[0]==0x90: s.m[0x5420]=1
             s.log.append(('note',hex(args[1]),args[2]))
+
+# ---- RH41: a direct table for the commonest opcodes (each does exactly what the chain in step() does for it)
+def _jcc(s,op):
+    d=s.m[s.ip]; s.ip=(s.ip+1)&0xffff
+    if s.cond(op-0x70): s.ip=(s.ip+(d-256 if d>127 else d))&0xffff
+def _mov(s,op):
+    w=op&1; mod,reg,rm,a=s.modrm()
+    if op&2:
+        v=s.getrm(w,mod,rm,a)
+        if w: s.r[R16[reg]]=v
+        else: s.s8(reg,v)
+    else: s.setrm(w,mod,rm,a,s.r[R16[reg]] if w else s.g8(reg))
+def _call(s,op): d=s.fetch16(); s.push(s.ip); s.ip=(s.ip+d)&0xffff
+def _ret(s,op): s.ip=s.pop()
+def _jmp(s,op): d=s.fetch16(); s.ip=(s.ip+d)&0xffff
+def _jmps(s,op): d=s.m[s.ip]; s.ip=(s.ip+1+(d-256 if d>127 else d))&0xffff
+def _loop(s,op):
+    d=s.m[s.ip]; s.ip=(s.ip+1)&0xffff; c=(s.r['cx']-1)&0xffff; s.r['cx']=c
+    if c: s.ip=(s.ip+(d-256 if d>127 else d))&0xffff
+def _inc(s,op): k=R16[op-0x40]; c=s.cf; s.r[k]=s.alu(0,s.r[k],1,1); s.cf=c
+def _dec(s,op): k=R16[op-0x48]; c=s.cf; s.r[k]=s.alu(5,s.r[k],1,1); s.cf=c
+def _push(s,op): s.push(s.r[R16[op-0x50]])
+def _pop(s,op): s.r[R16[op-0x58]]=s.pop()
+def _movi8(s,op): s.s8(op-0xb0,s.fetch8())
+def _movi16(s,op): s.r[R16[op-0xb8]]=s.fetch16()
+FAST=[None]*256
+for _o in range(0x70,0x80): FAST[_o]=_jcc
+for _o in range(0x88,0x8c): FAST[_o]=_mov
+FAST[0xe8]=_call; FAST[0xc3]=_ret; FAST[0xe9]=_jmp; FAST[0xeb]=_jmps; FAST[0xe2]=_loop
+for _o in range(0x40,0x48): FAST[_o]=_inc
+for _o in range(0x48,0x50): FAST[_o]=_dec
+for _o in range(0x50,0x58): FAST[_o]=_push
+for _o in range(0x58,0x60): FAST[_o]=_pop
+for _o in range(0xb0,0xb8): FAST[_o]=_movi8
+for _o in range(0xb8,0xc0): FAST[_o]=_movi16
+def _grp1(s,op):
+    w=op!=0x80; mod,reg,rm,a=s.modrm(); x=s.getrm(w,mod,rm,a)
+    if op==0x81: imm=s.fetch16()
+    else:
+        imm=s.fetch8()
+        if op==0x83 and imm>127: imm|=0xff00
+    r=s.alu(reg,x,imm,w)
+    if reg!=7: s.setrm(w,mod,rm,a,r)
+def _shf(s,op):
+    w=op&1; mod,reg,rm,a=s.modrm(); x=s.getrm(w,mod,rm,a)
+    n=s.fetch8() if op<0xd0 else (1 if op<0xd2 else s.g8(1))
+    s.setrm(w,mod,rm,a,s.shift(reg,x,n,w))
+def _test(s,op):
+    w=op&1; mod,reg,rm,a=s.modrm(); s.alu(4,s.getrm(w,mod,rm,a),s.r[R16[reg]] if w else s.g8(reg),w)
+def _lea(s,op): mod,reg,rm,a=s.modrm(); s.r[R16[reg]]=a
+def _ma0(s,op): s.s8(0,s.rd8(s.fetch16()))
+def _ma1(s,op): s.r['ax']=s.rd16(s.fetch16())
+def _ma2(s,op): s.wr8(s.fetch16(),s.g8(0))
+def _ma3(s,op): s.wr16(s.fetch16(),s.r['ax'])
+def _movmi(s,op):
+    w=op&1; mod,reg,rm,a=s.modrm(); v=s.fetch16() if w else s.fetch8(); s.setrm(w,mod,rm,a,v)
+for _o in (0x80,0x81,0x83): FAST[_o]=_grp1
+for _o in (0xc0,0xc1,0xd0,0xd1,0xd2,0xd3): FAST[_o]=_shf
+FAST[0x84]=FAST[0x85]=_test; FAST[0x8d]=_lea
+FAST[0xa0]=_ma0; FAST[0xa1]=_ma1; FAST[0xa2]=_ma2; FAST[0xa3]=_ma3
+FAST[0xc6]=FAST[0xc7]=_movmi

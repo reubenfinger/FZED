@@ -448,10 +448,6 @@ function render(){
  }
  $('diagram').hidden=!['adsr','envelope'].includes(state.group);updateControls();icons();
 }
-async function loadWave(){const d=profile.controls.find(c=>c.code===111);const raw=state.values[key(d)];if(raw===undefined||raw<8){status('Select a preset wave first');return;}
- if(!armed||!output()){status('Enable MIDI output before loading a wave');return;}
- if(await confirmAction('Replace with '+human(d,raw)+'?', 'The current voice/sample may be replaced. This cannot be undone by the editor.'))enqueue([[111,raw],[9,0],[9,127]],'Load preset wave');
-}
 function drawEnvelope(){if($('diagram').hidden)return;const c=$('envelopeCanvas');const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(state.group==='envelope'){ctx.fillStyle='rgba(24,36,94,.13)';ctx.fillRect(24+(state.variants.envelope-1)*105,12,105,78);}ctx.strokeStyle='rgba(24,36,94,.3)';ctx.lineWidth=1;for(let i=0;i<9;i++){ctx.beginPath();ctx.moveTo(24+i*105,12);ctx.lineTo(24+i*105,90);ctx.stroke();}
  for(const [kind,color] of [[0,'#18245e'],[1,'#3d5aa8']]){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(24,88);
   if(state.group==='adsr'){
@@ -773,15 +769,6 @@ function sendVoice(){  // RH36: choose a file; it opens in the sample view (play
  pick.onchange=async()=>{const file=pick.files[0];if(!file)return;sampleOpenFile(file);};
  pick.click();
 }
-function sendVoiceOld(){
- const pick=node('input',{type:'file',accept:'.fzedv,audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg'});
- pick.onchange=async()=>{const file=pick.files[0];if(!file)return;
-  const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
-  if(String.fromCharCode(...head)==='FZEDVOX1'){putVoice(file,0);return;}
-  const sel=node('select',{'aria-label':'FZ sample rate'});['36 kHz','18 kHz','9 kHz','4.5 kHz'].forEach((t,i)=>sel.append(node('option',{value:String(i)},t)));sel.value='1';
-  const box=$('dumpInfo');box.hidden=false;box.replaceChildren(node('span',{},`${file.name}: send at`),sel);const row=node('div',{class:'dump-actions'});row.append(button('Send to FZ','send',()=>putVoice(file,Number(sel.value))),button('Cancel','x',()=>{box.hidden=true;}));box.append(row);icons();};
- pick.click();
-}
 // ---- RH36 SAMPLE VIEW: play and shape a sound before it goes to the FZ, or a voice that came from it. The sound is
 // kept as floats at its FZ rate (f); markers: start, end, loop start, loop end (loop 1 of the FZ's 8); edits have undo.
 // A sound file goes with the editor's playing settings (whole keyboard, the root key found or chosen, loop or one-shot);
@@ -822,7 +809,6 @@ function smpInfo(){
  $('smpFacts').textContent=`${smp.f.length} words · ${(smp.f.length/rate).toFixed(2)} s at ${rate/1000} kHz · plays ${t(smp.end-smp.start+1)}${smp.loop?` · loop ${t(smp.le-smp.ls+1)}`:''} · ${smp.rec?'a voice: its own settings kept':'a sound file: whole keyboard, the rest from a voice on the FZ'}`;
  $('smpRate').value=String(smp.rate);$('smpLoop').value=smp.loop?'loop':'one';$('smpName').value=smp.name;$('smpRoot').value=String(smp.root);
  $('smpUndo').disabled=!smp.undo.length;$('smpRedo').disabled=!(smp.redo||[]).length;smpRefresh();const nc=(smp.cuts||[]).length;$('smpCutInfo').textContent=nc?`${nc+1} slices, on the keys from ${noteName(batchKeys(0,nc+1,Number($('smpChopLay').value)).k[1])} (keys 1-0 play slices 1-10, - / + the next ten)`:'no cuts (Alt-click adds one)';smpDraw();}
-function smpSet(fields){Object.assign(smp,fields);smpClamp();smpInfo();}
 function smpOpen(o){  // o: {f (floats at FZ rate), rate (code), name, start, end, ls, le, loop, root, rec|null, origin}
  smpStop();Object.assign(smp,{fzSlot:0,on:true,undo:[],redo:[],va:undefined,vb:undefined,edited:false,dirty:true},o);smpClamp();
  const dlg=$('sampleView');if(!dlg.open)dlg.show();$('smpTitle').textContent=`SAMPLE · ${o.origin}`;

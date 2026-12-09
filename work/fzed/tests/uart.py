@@ -4,17 +4,28 @@ import os
 TIMER=os.environ.get('FZTIMER')=='1'
 class UART:
     def __init__(s,cpu,per=60):
-        s.c=cpu; s.per=per; s.q=[]; s.buf=None; s.t=0; s.lost=0; s.err=0
+        s.c=cpu; s.per=per; s.q=[]; s.buf=None; s.t=0; s.lost=0; s.err=0; s.tn=0
         cpu.ports=s
     def feed(s,bs): s.q+=list(bs)
     def tick(s):
         s.t+=1
         if TIMER:
-            s.tn=getattr(s,'tn',0)+1
+            s.tn+=1
             if s.tn>=200:
                 s.tn=0; m=s.c.m; v=(m[0x40a]|(m[0x40b]<<8))+0x20; m[0x40a]=v&0xff; m[0x40b]=(v>>8)&0xff
         if s.q and s.t>=s.per:
             s.t=0
+            if s.buf is not None: s.lost+=1; s.err=0x10
+            s.buf=s.q.pop(0)
+    def advance(s,n):   # the same as n calls of tick(), in one go (the idle delay loop's fast path: emu.idle)
+        if TIMER:
+            s.tn+=n; k=s.tn//200; s.tn%=200
+            if k: m=s.c.m; v=(m[0x40a]|(m[0x40b]<<8))+0x20*k; m[0x40a]=v&0xff; m[0x40b]=(v>>8)&0xff
+        while n>0:
+            if not s.q: s.t+=n; return
+            d=max(1,s.per-s.t)
+            if d>n: s.t+=n; return
+            n-=d; s.t=0
             if s.buf is not None: s.lost+=1; s.err=0x10
             s.buf=s.q.pop(0)
     def get(s,p,d=0):

@@ -1,7 +1,7 @@
 """Build the manual's CC appendix (Appendix A) from profile.js and the editor's page layouts, in menu page order."""
 import json, re, subprocess, pathlib
 root = pathlib.Path(__file__).resolve().parents[2]; app = root / 'outputs/FZED'
-P = json.loads(subprocess.run(['node', '-e', 'global.window={};require(process.argv[1]);console.log(JSON.stringify(Object.values(window)[0]))',
+P = json.loads(subprocess.run(['node', '-e', 'global.window={};require(process.argv[1]);console.log(JSON.stringify(window.FZ_PROFILE))',
                                str(app / 'profile.js')], capture_output=True, text=True, check=True).stdout)['controls']
 js = (app / 'editor.js').read_text()
 lit = lambda name: subprocess.run(['node', '-e', 'console.log(JSON.stringify(' + re.search(r'const ' + name + r'\s*=\s*(.*?);[ \t]*(?://[^\n]*)?\n', js, re.S).group(1) + '))'],

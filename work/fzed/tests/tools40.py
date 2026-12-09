@@ -1,6 +1,8 @@
 # PERF40A tools: chop through the tools overlay, choke, slice keys, copy voice (shared wave), shared-wave guards
+# RH41: the slice tools load from tools overlay 2 (sector 47) since RH41, tools overlay 1 (46) before: either is accepted.
 import os
 V = os.environ.get('VER', 'perf40e')
+VC = 'perf99' if V.startswith('fzed') else V   # RH41: FZED builds are newer than every PERF version these checks name
 exec(open('romfix.py').read())
 src = romfix(open('cap_t.py').read()).replace('perf38t', V)
 exec(src.split("cc(102, 64); cc(103, 5 * 8)")[0])
@@ -53,15 +55,15 @@ try:
     res('a new chop uses the OUTPUT setting (2 = 02h)', all(c.m[B + 0x182 + i] == 2 for i in range(c.m[MAP['CHCNT']])), repr(lcd1()))
     for i in range(0x400): c.m[0xd400 + i] = 0x33          # live FX / curve build used D400h meanwhile
     loads.clear(); par(122, 40); par(127, 127)
-    res('SLICE OUTPUT: only slice 3 on out 8 (overlay reloaded)', [c.m[B + 0x182 + i] for i in range(n)] == [2, 2, 0x80, 2, 2, 2, 2, 2] and loads == [46], '%s %r' % (loads, lcd1()))
+    res('SLICE OUTPUT: only slice 3 on out 8 (overlay reloaded)', [c.m[B + 0x182 + i] for i in range(n)] == [2, 2, 0x80, 2, 2, 2, 2, 2] and loads in ([46], [47]), '%s %r' % (loads, lcd1()))
     loads.clear(); par(127, 0); res('SLICE OUTPUT OFF, no reload', c.m[B + 0x182 + 2] == 0xff and loads == [], repr(lcd1()))
     par(122, 0)
-    res('SLICE 1 shown', lcd1().startswith('SL01 C_2-C_2-C_2' if V >= 'perf40h' else 'SL01 036-036-036'), repr(lcd1()))
+    res('SLICE 1 shown', lcd1().startswith('SL01 C_2-C_2-C_2' if VC >= 'perf40h' else 'SL01 036-036-036'), repr(lcd1()))
     for i in range(0x400): c.m[0xd400 + i] = 0x33          # live FX / curve build used D400h meanwhile
     loads.clear(); par(122, 0)
-    res('overlay reloaded after D400h was reused', loads == [46] and lcd1().startswith('SL01'), '%s %r' % (loads, lcd1()))
+    res('overlay reloaded after D400h was reused', loads in ([46], [47]) and lcd1().startswith('SL01'), '%s %r' % (loads, lcd1()))
     loads.clear(); par(122, 0); res('no reload while it is still there', loads == [])
-    par(124, 12 if V >= 'perf40e' else 24)   # slice 1 lowest key C1 (40E: 12 semitones below)
+    par(124, 12 if VC >= 'perf40e' else 24)   # slice 1 lowest key C1 (40E: 12 semitones below)
     sv = c.rd16(MAP['CHV'])
     res('slice 1 lowest C1: place and voice', (c.m[B + 0x42], c.m[B + 0x102], c.m[B + 2]) == (24, 36, 36) and (c.m[sv + 0xaf], c.m[sv + 0xb0], c.m[sv + 0xae]) == (24, 36, 36), repr(lcd1()))
     par(122, 40)                            # slice 3 (40*8/128 = 2.5 -> 2)
@@ -69,9 +71,9 @@ try:
     par(123, 50)
     s3 = c.rd16(MAP['CHV'] + 4)
     res('slice 3 moved to D3 (50)', (c.m[B + 2 + 2], c.m[B + 0x42 + 2], c.m[B + 0x102 + 2]) == (50, 50, 50) and c.m[s3 + 0xb0] == 50, repr(lcd1()))
-    par(125, 5 if V >= 'perf40e' else 55)
+    par(125, 5 if VC >= 'perf40e' else 55)
     res('slice 3 highest G3 (55)', c.m[B + 2 + 2] == 55 and c.m[s3 + 0xae] == 55, repr(lcd1()))
-    if V >= 'perf40e':
+    if VC >= 'perf40e':
         par(125, 24); res('highest 24 semitones above (D5, 74)', c.m[B + 2 + 2] == 74, repr(lcd1()))
     else:
         par(125, 120)

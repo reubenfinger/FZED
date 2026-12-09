@@ -3,7 +3,8 @@ Each preset holds only its page's settings, so it layers onto the current voice.
 ('S' + Gills STRETCH-view keys 0-8, 10, 9), which Gills Core 109 replays; older cores ignore them."""
 import json,hashlib,base64,pathlib
 root=pathlib.Path(__file__).resolve().parents[2];app=root/'outputs/FZED'
-prof=json.loads((app/'profile.js').read_text().split(' = ',1)[1].rstrip(';\n'))
+import sys; sys.path.insert(0,str(pathlib.Path(__file__).parent)); import profile_codec   # RH41: profile.js is packed
+prof=profile_codec.read(app/'profile.js')
 C=prof['controls']
 EXT=[0,1,2,3,4,5,6,7,8,10,9]
 def ctl(code,fx=None):

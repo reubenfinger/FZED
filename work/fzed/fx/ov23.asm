@@ -226,6 +226,56 @@ MRRP:               ; RH40: F0 7D 46 5A 16 t n ck F7: voice n (just received) ta
     pop di
     ret
 
+MDST:               ; RH41 (from MDCC, fx/mdump.asm, for room): MIDI SEND starts: the voice (SEND WHICH or the edit
+    mov al,[RST]            ; voice), its area, the message. Not while armed / waiting / recording
+    dec al
+    cmp al,3
+    mov bx,S_MDR
+    jb .m
+    call L61DB
+    mov al,[MDWH]           ; RH40: SEND WHICH: that voice instead of the edit voice (once)
+    mov byte [MDWH],0
+    dec al
+    cmp al,64
+    jae .ev
+    mov ah,0xc0
+    mul ah
+    add ax,0x2288
+    mov si,ax
+.ev: mov bx,S_MDE
+    cmp word [si+0x10],0
+    jz .m
+    mov [MDV],si
+    mov ax,[si]             ; the area: +0 .. +4 (21 bits)
+    mov dx,[si+2]
+    and dx,0x1f
+    mov [MDA],ax
+    mov [MDA+2],dx
+    mov cx,[si+4]
+    mov di,[si+6]
+    and di,0x1f
+    sub cx,ax
+    sbb di,dx
+    jc .m                   ; (upside down: nothing to send)
+    mov ax,cx
+    or ax,di
+    jz .m
+    mov [MDN],cx
+    mov [MDN+2],di
+    mov [MDT],cx
+    mov [MDT+2],di
+    xor ax,ax
+    mov [MDK],ax
+    mov [MDQ],ax
+    mov [MDC],al
+    mov byte [MDS],1
+    mov bx,S_MDS
+.m: jmp NMSG
+S_MDS: db 'MIDI SEND...',0
+S_MDR: db 'MIDI SEND: REC ON',0
+S_MDE: db 'MIDI SEND: EMPTY',0
+
+
 %if ($-$$) > 0x3A0
 %error the bank overlay reaches the top of its sector
 %endif

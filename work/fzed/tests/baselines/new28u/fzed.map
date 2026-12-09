@@ -1,0 +1,2799 @@
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  _m.asm
+Output file:  /dev/null
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00008018  STATE
+0000D2DB  CCN
+00008019  LASTCC
+00008020  BUF
+000080D0  ORIG
+000080DA  LASTV
+000080DC  NE
+000080E0  SS2
+00008000  MODE
+00008001  ERRC
+00008003  FLAG
+000080F0  AEL
+000080F2  AEH
+000080F4  REF
+000080F6  ADL
+000080F8  ADH
+000080FA  CNTV
+000080E8  GSAVE
+00008010  RST
+00008012  LEN
+00008014  PREADY
+00008015  AFL
+000080FC  APB
+000080FE  ASV
+00008100  LBUF
+00008140  LSV
+00008142  LIDX
+00008150  PBSV
+00008152  PNEG2
+00008154  E00SV
+00008156  PBFIX
+00008158  LK
+00008170  ESNAP
+0000815A  LSTEP
+000081A0  LRATE
+000081A1  LDEPTH
+000081A2  LSHAPE
+000081A3  LDEST
+000081A4  LMODE
+000081A5  LYOUNG
+000081A6  LTM2
+000081A8  LPH2
+000081AA  LOUT
+000081AC  LRND
+000081AE  LCNT
+000081B0  LCLKT
+000081B2  LCLKL
+000081B4  LB74
+000081B6  LPREV
+000081B8  LSHV
+000081B9  LDONE
+000081BA  LWARB
+000081BB  LSLOW
+000081BC  LACC
+000081BE  STOUT
+000081C0  RVP
+000081C2  G6
+000081E0  NARM
+000081E2  NPK
+000081E4  NG
+000081E6  NCNT
+000081EA  NBANK
+000081EC  CHN
+000081ED  CHARM
+000081EE  DARM
+000081EF  CHCNT
+000081F0  CHBANK
+000081F2  CHPLAY
+000081F4  DFCSV
+000081F6  CHL
+000081FA  CHSRC
+000081FE  CHI
+00008200  CHV
+00008240  CHSB
+00008241  CHDB
+00008242  ZCM
+00008243  TSENS
+00008244  NBND
+00008246  TFAST
+00008248  TSLOW
+0000824A  THOLD
+0000824C  TGAP
+0000824E  TCNT
+00008280  SBND
+00008250  CHWHY
+00008252  CHOWN
+00008254  LRAW
+00008256  CBITS
+00008257  CARM
+00008258  CMASK
+0000825A  CHALF
+0000C325  NFV
+000083F6  CHOKV
+000083F7  SLSEL
+000083F8  CPARM
+00008004  VPICK
+00008005  EXITR
+00008006  L7F
+00008007  KEEPA
+00008008  CHTO
+00008009  CHBASE
+0000801D  STMV
+0000801E  STRS
+0000800F  STRSH
+0000800B  CHMOD
+000083F9  STSEL
+000083FA  STN
+000083FB  STT
+000083FC  STG
+000083FD  STX
+000083FE  STZ
+000083FF  STSU
+00008310  FXMODE
+00008311  FXREZ
+00008312  FXDF
+00008313  FXIN
+00008314  FXOUT
+00008315  FXMIX
+00008316  FXARM
+00008317  FXM
+00008318  FXW
+0000831A  FXFREQ
+0000831C  FXOS
+0000831E  FXMASK
+00008320  FXPOS
+00008322  FXHELD
+00008324  FXPREV
+00008326  FXLAST
+00008328  FXN
+0000832C  FXT
+00008330  FXTL
+00008332  FXPC
+00008334  FXD
+00008336  FXGIN
+00008338  FXGOUT
+0000833A  FXA
+0000833C  FXSG
+0000833E  FXF
+00008340  FXW2
+00008342  FXLP
+00008344  LVON
+00008345  LVDIRTY
+00008346  LVV
+00008348  LVPOS
+0000834C  LVLEN
+00008350  LVSRC
+00008354  LVLP
+00008356  LVRS
+0000835A  LVRE
+0000835E  LVN
+0000D2F0  LVBUF
+00008360  FXRF
+00008361  FXRSH
+00008362  FXRII
+00008364  FXRIF
+00008366  FXRPI
+00008368  FXRPF
+0000BE00  RTAB
+00008370  LVCP
+00008374  CHG0
+00008378  CHSBV
+00008379  LVDV
+0000837A  LVDS
+0000837B  LVSEGI
+0000837C  LVCLN
+00008380  LVCS
+00008384  LVCD
+00008388  LVCL
+0000838C  LVSO
+00008390  LVSD
+00008394  LVSL
+00008398  LVWAS
+00008399  LVPM
+0000839A  LVEV
+0000839C  LVCNT
+0000839D  LVCSG
+0000839E  LVPHS
+000083A0  LVCPOS
+000083A4  LVPHO
+000083A8  LVSV
+000083AE  KSP
+000083B0  KSFB
+0000C3E0  KSIN
+000083B2  KSI
+000083B4  LVNN
+000083B6  LVKS
+000083B8  FXTP
+000083BA  TPAD
+000083BC  TPOW
+000083BE  TGS
+000083C0  LVTMP
+0000D400  KSB
+0000BE00  THT
+000083C2  BKON
+000083C3  CCCH
+000083C4  CURV
+000083C6  CURCH
+000083C7  ACTIVE
+000083C8  ADDV
+000083C9  BKARM
+000083CA  DEASV
+000083CB  MRK
+000083CC  BKBANK
+000083CE  RV
+000083DE  RC
+000083E6  RA
+000083EE  BKTMP
+000083F0  LVVOI
+000083F2  LVG0
+0000C400  CTX
+00000198  CTXSZ
+0000D0C0  LFOTMP
+0000C210  MISC
+0000C210  LFDLY
+0000C218  LFFAD
+0000C220  LFYNG
+0000C228  LFENV
+0000C238  LFTM3
+0000C248  LREC
+0000C249  PRAW
+0000C24A  MXQ
+0000C24B  MXSD
+0000C24C  MXTM
+0000C24E  MXST
+0000C250  PSEL
+0000C260  EFSAVE
+0000C280  CVEL
+0000C290  CNOTE
+0000C2A0  CAT
+0000C2B0  CMW
+0000C2C0  CRND
+0000C2D0  CBEND
+0000C2E0  CM2
+0000C2F0  CM3
+0000C300  CM4
+0000C3E4  IQP
+0000C3E6  IQS
+0000C3E8  IQD
+0000C3EA  IQC
+0000C310  RSTAT
+0000C311  RDCNT
+0000C312  RD1
+0000D2DC  RTI
+0000C314  RNDS
+0000C316  MXR
+0000C317  MXCH
+0000C318  MXBLK
+0000C31A  MXNU
+0000C31C  MXOLD
+0000C31E  MXI
+0000C320  MXD0
+0000C326  RAWCH
+0000C324  MXLW
+0000C322  MXLF
+0000C323  MXSAV
+0000C328  MXLU
+0000C330  MXUSE
+0000C340  LFRAW
+0000C350  LWSNAP
+0000C358  LWL
+0000C35C  LWS
+0000D100  MTX
+0000D100  MXS
+0000D150  MXA
+0000D1A0  MXD
+0000D1F0  MXB
+0000D230  MXL
+0000D270  MXF
+0000D2B0  MSUM
+0000D2DA  CAPON
+0000D2E8  WST
+0000D2EC  SWSP
+0000D2EE  SWBX
+0000D2E4  SWCX
+0000D2D6  WTV
+0000D2D8  WNEW
+0000D0DC  PATN
+0000D0DD  PATR
+0000D0DE  PATS
+0000D0DF  PSTEP
+0000D0E0  PV
+0000D0E1  PRTG
+0000D0E2  PACC
+0000D0E4  PLAST
+0000D0E6  PCNT
+0000D0E8  LCDP
+0000D0EA  LCDE
+0000D0EB  GAPF
+0000D0EC  LCDT
+0000D0EE  CBK
+0000D0F0  CGIN
+0000D0F2  CGOUT
+0000D0F4  TGSN
+0000D0F6  GAPT
+0000D0F8  GAPM
+0000D0FA  CKEY
+0000D0FD  CVAL
+0000D0FF  RSHC
+0000D0FE  GAPC
+0000D2D0  CBKEY
+0000D2D3  SVMOFF
+0000D2D4  PGTM
+00001200  PGINT
+0000D400  CSH
+00001800  LCDINT
+00006590  GAPA
+0000D3F0  FMBUF
+0000C360  SVF
+0000C362  SVD
+0000C364  SVIN
+0000C366  SVT
+0000C368  SVLL
+0000C36A  SVBL
+0000C36C  SVLH
+0000C36E  SVBH
+0000C370  SVS
+0000C390  SVSTR
+0000C392  SVDRY
+0000C3DA  SVTMP
+0000D400  SVSCR
+0000DBF0  SVA
+0000DBF4  SVE
+0000DBF8  SVWF
+0000DBFA  SVN
+0000DBFC  SVLS
+0000D800  SVMAP
+000003D0  SVMAPN
+0000DBE0  SVSNAP
+0000DBEC  SVSKD
+0000DBED  SVPH
+0000DBEE  SVNW
+0000DBD0  SPLS
+0000DBD4  SPLE
+0000DBD8  SPLON
+0000DBDA  SPLL
+0000C394  PGT
+0000C395  PGM
+0000C396  PK
+0000C398  PBDEP
+0000C399  PBON
+0000C39A  PG
+0000C3BA  PHELD
+0000C3CA  PHN
+0000C3EC  RCK
+0000C3EE  RCDC
+0000C3F0  DCN
+0000C3F2  MGM
+0000C3F4  DCTMP
+0000C3F6  PTYPE
+0000C3F8  PW
+0000C3FA  ED
+0000C3FC  EG
+0000D400  DBUF
+0000D600  TBUF
+0000D7F0  PPOS
+0000D7F4  PB
+0000D7F8  PO
+0000D7FA  PWW
+0000D7FC  PQ
+0000D400  CAPBASE
+0000CBAC  CVB
+0000D3B0  CREM
+0000D3AA  DCP
+0000D370  CRLM
+0000D372  CHM
+0000D373  CCH
+0000D374  CVM
+0000D375  CRQ
+0000D376  CNN
+0000D377  CNS
+0000D378  CPRN
+0000D37A  CNK
+0000D37E  CNV
+0000D384  CSGI
+0000D382  CSGL
+0000D385  CFAD
+0000D386  CTW
+0000D392  CAW
+0000D38A  CPRT
+0000D38B  CPGN
+0000D38C  CST
+0000D38D  CLEN
+0000D38F  CTR
+0000D390  CSYN
+0000D391  CFST
+0000D396  CLAST
+0000D398  CEL
+0000D39C  CHLD
+0000D3A0  CPCV
+0000D3A2  CGS
+0000DBFE  CAPSIG
+0000801A  STNX
+0000801B  STOR
+0000801C  STSK
+0000D7C0  STK
+0000D7C2  STA
+0000D7C6  STL
+0000D7CA  STW
+0000D7CE  STTV
+0000D7D0  STSD
+0000D7D2  STB
+0000D7D4  STO
+00000147  ADLEN
+0000D330  ADLV
+00008000  ADNEG
+0000BFF0  LBOLD
+00000050  LBSEC
+00000013  LBNT
+0000003F  LBNS
+0000BFF2  LBNF
+0000BFF4  LBTOT
+0000BFE0  LDM
+0000BFE2  LDA
+0000BFE6  LDN
+0000BFE8  LDC
+0000BFEA  LDSUM
+0000BE00  SMB
+0000BF00  SMS
+0000BF04  SMN
+0000BF08  SMP
+0000BF0C  SMNF
+0000BF0E  SMSP
+0000BF10  SML
+0000BF12  SMTOT
+0000BF16  SMM
+0000BF18  SMK
+0000BF1A  SMQ
+0000BF1E  SMAF
+0000BF20  SMA
+0000BF24  SMZ
+0000BF28  SMC
+0000BF2C  SMST
+0000BF30  SMJ
+0000BF32  SMT
+0000BF34  SMR
+0000BF38  SMD0
+0000BF3C  SMD1
+0000BF40  SMD2
+0000BF44  SMLO
+0000BF46  SMHI
+0000BF48  SMPS
+0000BF4A  SME
+0000D2E2  WCKN
+0000D2DE  WCKS
+0000D2E0  WCLIB
+0000D2E6  WCPK
+0000D2E1  WCPS
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+            6004              6004  L6004
+            600E              600E  ENTRY
+            603D              603D  SAVSP
+            603F              603F  SAVBP
+            6041              6041  SAVDS
+            6043              6043  SAVES
+            6045              6045  MAIN0
+            604B              604B  MAIN0.ld
+            606E              606E  MAIN0.ld2
+            6077              6077  MAIN0.ld4
+            6082              6082  MAIN0.ld5
+            60A4              60A4  MAIN0.bad
+            60B2              60B2  MAIN0.w
+            60C4              60C4  PRT
+            60D4              60D4  S_LE
+            60DD              60DD  MAIN
+            60E5              60E5  MAIN.nt
+            60F8              60F8  MAIN.lp
+            612F              612F  MAIN.n3
+            6139              6139  MAIN.np
+            6152              6152  MAIN.pa
+            6155              6155  MAIN.pj
+            616A              616A  MAIN.idle
+            6178              6178  MAIN.fp
+            6180              6180  MAIN.slow
+            6193              6193  keep
+            619D              619D  done
+            61A8              61A8  XGO
+            61B0              61B0  XGO.x
+            61C0              61C0  XGO.y
+            61C1              61C1  XGO.o
+            61CA              61CA  COPY
+            61D7              61D7  COPY.go
+            61DF              61DF  INIT
+            61E8              61E8  INIT.i
+            61FD              61FD  WRITE
+            621B              621B  WRITE.i
+            622D              622D  WRITE.wr
+            6235              6235  WRITE.ret
+            6236              6236  WRITE.kc
+            6240              6240  WRITE.kcv
+            624D              624D  WRITE.k1
+            6258              6258  WRITE.k2
+            625C              625C  WRITE.cl
+            6270              6270  WRITE.h1
+            627C              627C  WRITE.h2
+            6282              6282  WRITE.h3
+            6290              6290  WRITE.l1
+            6299              6299  WRITE.l2
+            629F              629F  WRITE.l3
+            62A4              62A4  WRITE.ded
+            62AC              62AC  WRITE.d0
+            62E0              62E0  WRITE.mw
+            62E6              62E6  WRITE.sr
+            62EE              62EE  WRITE.rawd
+            62F9              62F9  WRITE.se
+            632F              632F  WRITE.r1
+            6330              6330  WRITE.en
+            6354              6354  WRITE.xf
+            6367              6367  WRITE.env
+            6378              6378  WRITE.g0
+            638D              638D  WRITE.e1
+            6393              6393  WRITE.e2
+            6399              6399  WRITE.st
+            639C              639C  SLIDEALL
+            63A1              63A1  SLIDEALL.sl
+            63C5              63C5  SLIDEALL.s0
+            63C9              63C9  SLIDEALL.sp
+            63EA              63EA  SLIDEALL.r
+            63EB              63EB  LOOPCC
+            63F3              63F3  LOOPCC.n126
+            640B              640B  LOOPCC.org
+            6419              6419  ..@ORGKEEP
+            641F              641F  LOOPCC.tim
+            6430              6430  LOOPCC.one
+            6444              6444  ..@PARK0
+            645B              645B  LOOPCC.pt
+            6463              6463  LOOPCC.pt2
+            646F              646F  LOOPCC.st
+            6490              6490  LOOPCC.le
+            64A2              64A2  LOOPCC.wr
+            64D2              64D2  LOOPCC.e16
+            64E7              64E7  LOOPCC.fix
+            64FB              64FB  LOOPCC.ok
+            64FE              64FE  SLD
+            651F              651F  SLD.ok
+            652C              652C  PSETUP
+            653F              653F  PSETUP.g
+            6557              6557  PSETUP.ret
+            6587              6587  PSETUP.li
+            6590              6590  AFTER
+            65A0              65A0  AFTER.r
+            65A1              65A1  VDIRECT
+            65B3              65B3  ASSIGN
+            65E0              65E0  ASSIGN.s
+            65E4              65E4  ASSIGN.r
+            65E5              65E5  UPOLL
+            65EF              65EF  UPOLL.ne
+            6603              6603  UPOLL.r
+            6604              6604  ENDCHK
+            6637              6637  ENDCHK.r
+            6638              6638  STOP
+            664C              664C  ABORT
+            6658              6658  WDEL
+            6672              6672  WDEL.del
+            6685              6685  WDEL.r
+            6686              6686  RWRITE
+            6698              6698  RWRITE.c3
+            66A0              66A0  RWRITE.lc
+            66B9              66B9  RWRITE.c4
+            66D0              66D0  RWRITE.c5
+            66DB              66DB  RWRITE.c6
+            66F7              66F7  RWRITE.vmr
+            670C              670C  RWRITE.a0
+            6721              6721  RWRITE.a0d
+            6724              6724  RWRITE.a1
+            6733              6733  RWRITE.sh
+            673F              673F  RWRITE.a2
+            6773              6773  RWRITE.f45
+            677B              677B  RWRITE.ret
+            677C              677C  RWRITE.used
+            6782              6782  RWRITE.mem
+            6788              6788  RWRITE.c7
+            67AB              67AB  RWRITE.c8
+            67C8              67C8  RWRITE.c8m
+            67CB              67CB  RWRITE.c8a
+            67D6              67D6  RWRITE.c9
+            67E3              67E3  RWRITE.c9b
+            67F7              67F7  RWRITE.keep
+            6809              6809  SHOWR
+            6870              6870  SHOWR.g
+            688D              688D  RATT
+            689D              689D  S_G0
+            68A7              68A7  S_L6
+            68B8              68B8  WRITEL
+            68BB              68BB  WRITEL0
+            68DD              68DD  WRLIVE
+            68E2              68E2  WRLIVE.g
+            6917              6917  WRLIVE.sl
+            691A              691A  WRLIVE.sx
+            691F              691F  WRLIVE.mine
+            6932              6932  WRLIVE.s1
+            693A              693A  WRLIVE.s2
+            693D              693D  WRLIVE.s3
+            6957              6957  WRLIVE.lp
+            695E              695E  WRLIVE.n
+            6969              6969  LENV
+            696B              696B  LENV.e
+            6991              6991  LENV.dr
+            6996              6996  LENV.dl
+            699B              699B  LENV.fr
+            69A0              69A0  LENV.fl
+            69A3              69A3  LENV.lev
+            69B2              69B2  LENV.l1
+            69B9              69B9  LENV.l2
+            69BE              69BE  LENV.rate
+            69D7              69D7  LENV.r1
+            69DF              69DF  LENV.r2
+            69E4              69E4  LENV.nx
+            69EB              69EB  LSUS
+            6A10              6A10  LSUS.u
+            6A16              6A16  LSUS.f
+            6A3C              6A3C  LSUS.v
+            6A42              6A42  LSUS.r
+            6A43              6A43  ENDW
+            6A60              6A60  ENDW.g
+            6A88              6A88  ENDW.st
+            6A94              6A94  ENDW.p
+            6A96              6A96  ENDW.n
+            6A9D              6A9D  ENDW.r
+            6A9E              6A9E  GAREAD
+            6AAF              6AAF  GAREAD.w
+            6ABA              6ABA  GAREAD.rd
+            6AC6              6AC6  GAREAD.x
+            6ACA              6ACA  LLOOP
+            6B72              6B72  LLOOP.x
+            6B77              6B77  LLOOP.r
+            6B78              6B78  GA1
+            6B7F              6B7F  GA1.t
+            6B96              6B96  GA1.go
+            6BAD              6BAD  GA2
+            6BB1              6BB1  GA2.t
+            6BC7              6BC7  GA2.go
+            6BD9              6BD9  INV
+            6BE5              6BE5  INV.r
+            6BE6              6BE6  RTB
+            6C0C              6C0C  RTB.r
+            6C0D              6C0D  RTB.fa
+            6C1E              6C1E  LFOCC
+            6C2F              6C2F  LFOCC.c90
+            6C38              6C38  LFOCC.c91
+            6C47              6C47  LFOCC.c92
+            6C61              6C61  LFOCC.r
+            6C62              6C62  LFOCC.c93
+            6C75              6C75  SCL
+            6C7A              6C7A  NOWE
+            6C8B              6C8B  LFOOFF
+            6CAA              6CAA  LFOOFF.nb
+            6CBA              6CBA  LFOOFF.n
+            6CC3              6CC3  LFO2
+            6CDA              6CDA  LFO2.go
+            6D16              6D16  LFO2.f1
+            6D1C              6D1C  LFO2.nof
+            6D1E              6D1E  LFO2.f2
+            6D36              6D36  LFO2.free
+            6D69              6D69  LFO2.fs
+            6D7A              6D7A  LFO2.fb
+            6D82              6D82  LFO2.fa
+            6D95              6D95  LFO2.y
+            6DA7              6DA7  LFO2.yn
+            6DC8              6DC8  LFO2.yo
+            6DCC              6DCC  LFO2.shape
+            6DD9              6DD9  LFO2.nw
+            6E08              6E08  LFO2.wn
+            6E0A              6E0A  LFO2.s0
+            6E14              6E14  LFO2.t1
+            6E1A              6E1A  LFO2.s1
+            6E2F              6E2F  LFO2.q1
+            6E3F              6E3F  LFO2.s2
+            6E48              6E48  LFO2.s3
+            6E53              6E53  LFO2.s4
+            6E62              6E62  LFO2.s5
+            6E7D              6E7D  LFO2.h
+            6E82              6E82  LFO2.s6
+            6E8B              6E8B  LFO2.o1
+            6E96              6E96  LFO2.o2
+            6E98              6E98  LFO2.out
+            6E9E              6E9E  LFO2.o3
+            6EB5              6EB5  LFO2.ap
+            6ECF              6ECF  LFO2.d2
+            6EDF              6EDF  LFO2.d7c
+            6F0A              6F0A  LFO2.pgb
+            6F0B              6F0B  LFO2.d3
+            6F28              6F28  LFO2.du
+            6F32              6F32  LFO2.d6
+            6F41              6F41  LFO2.d7
+            6F42              6F42  SINT
+            6F63              6F63  RVPATCH
+            6F82              6F82  RVPATCH.k
+            6F91              6F91  RVPATCH.me
+            6FA4              6FA4  RVPATCH.new
+            6FB2              6FB2  RVPATCH.ina
+            6FBA              6FBA  RVPATCH.nx
+            6FC3              6FC3  RVPATCH.r
+            6FC4              6FC4  RVONE
+            7022              7022  RVONE.nsw
+            7036              7036  RVONE.m
+            703B              703B  RVONE.x
+            703E              703E  NMSG
+            7046              7046  NMSG.m
+            7054              7054  NSETUP
+            7095              7095  NSETUP.bad
+            7097              7097  NNEXT
+            70AE              70AE  NNEXT.c
+            70C0              70C0  ISSLICE
+            70CF              70CF  ISSLICE.l
+            70D9              70D9  ISSLICE.no
+            70DB              70DB  ISSLICE.y
+            70DE              70DE  CHPROP
+            70F8              70F8  CHPROP.l
+            711D              711D  CHPROP.r
+            711E              711E  CHLOOP
+            7126              7126  CHLOOP.l
+            7139              7139  CHLOOP.k
+            7154              7154  CHLOOP.one
+            715F              715F  CHLOOP.p
+            718A              718A  CHLOOP.sl
+            71AF              71AF  CHLOOP.nx
+            71BB              71BB  CHLAY
+            71BC              71BC  CHKEY
+            71DF              71DF  CHKEY.s
+            71F3              71F3  CHKEY.w
+            7208              7208  CHKEY.one
+            720E              720E  CHKEY.set
+            721B              721B  CHPT
+            7238              7238  CHPT.p
+            724D              724D  CHPT.nm
+            725B              725B  CHPT.nd
+            726F              726F  CHPT.full
+            7272              7272  CHPT.hf
+            72A8              72A8  CHMIN
+            72C7              72C7  CHMIN.fix
+            72E9              72E9  CHMIN.cl
+            72F2              72F2  CHMIN.st
+            7300              7300  CHMIN.ok
+            7301              7301  CHFINDO
+            730A              730A  CHOPCC
+            731C              731C  CHOPCC.c100
+            7325              7325  CHOPCC.c98
+            733D              733D  CHOPCC.p1
+            734A              734A  CHOPCC.mk
+            735D              735D  CHOPCC.rr
+            735E              735E  CHOK
+            7370              7370  CHOK.ok
+            7375              7375  CHOK.no
+            7377              7377  ADDREF
+            7381              7381  ADDREF.g
+            73A8              73A8  CP40
+            73B4              73B4  CHON
+            73D8              73D8  CHON.r
+            73D9              73D9  CHOP
+            73ED              73ED  CHOP.dl
+            740C              740C  CHOP.d2
+            7410              7410  CHOP.dd
+            741F              741F  CHOP.bnd
+            7425              7425  CHOP.bok
+            7428              7428  CHOP.short
+            742E              742E  CHOP.r
+            742F              742F  DEC2
+            7439              7439  WCOPY
+            745D              745D  WCOPY.w
+            747D              747D  WCOPY.s
+            7485              7485  WCOPY.d
+            7497              7497  RDW
+            74B9              74B9  ZCAT
+            74DA              74DA  ZCAT.y
+            74DC              74DC  ZCAT.x
+            74E0              74E0  ZCNEAR
+            74E4              74E4  ZCNEAR.l
+            750A              750A  ZCNEAR.f
+            7510              7510  ZCBACK
+            7514              7514  ZCBACK.l
+            7521              7521  ZCBACK.r
+            7523              7523  SNAPV
+            7562              7562  SNAPV.lp
+            758F              758F  SNAPV.ud
+            759C              759C  SNAPV.ok
+            75A0              75A0  SNAPV.one
+            75C0              75C0  SNAPV.r
+            75C1              75C1  RNG
+            75E2              75E2  ENVT
+            75E6              75E6  RT
+            75E9              75E9  IGN
+            75F6              75F6  INITT
+            7616              7616  S_P
+            7626              7626  S_USD
+            7634              7634  S_ST
+            765E              765E  S_C
+            7668              7668  S_CW
+            7674              7674  S_MCU
+            7678              7678  S_CB
+            7686              7686  S_CV
+            7695              7695  S_CM
+            76A5              76A5  S_CS
+            76B5              76B5  L61DB
+            76D2              76D2  L61F0
+            76D3              76D3  L62D5
+            76E3              76E3  L6331
+            7703              7703  L634D
+            7705              7705  L6372
+            7714              7714  L6372.k
+            7735              7735  L638E
+            773A              773A  L638F
+            773D              773D  L6392
+            7744              7744  RGUARD
+            775A              775A  RGUARD.r
+            775B              775B  L6398
+            7760              7760  L639D
+            7766              7766  PSYN
+            776E              776E  PTAB
+            77A6              77A6  FMNAME
+            77B7              77B7  FMNAME.f
+            77BB              77BB  FMNAME.s
+            77C2              77C2  FMNAME.c
+            77CC              77CC  FMNAME.k
+            77D4              77D4  FMNAME.p
+            77D6              77D6  FMNAME.q
+            77DF              77DF  FMNAME.e
+            77EA              77EA  FMNAME.r
+            77EB              77EB  S_FMN
+            7876              7876  ECHOF
+            789A              789A  ECHOF.c
+            78AF              78AF  ECHOF.s
+            78B5              78B5  CHNM
+            78D9              78D9  S_COFF
+            769B              769B  S_CMEM
+            78E5              78E5  MXFAIR
+            78ED              78ED  MXFAIR.w
+            78F2              78F2  NFAP
+            7919              7919  NFAP.r
+            791A              791A  NFT
+            791E              791E  MOVB
+            7926              7926  OVCALL
+            7939              7939  OVCALL.ld
+            7968              7968  OVCALL.no
+            7975              7975  OVCALL.go
+            797B              797B  MKBNDO
+            7983              7983  SHARED
+            798C              798C  SHARED.l
+            79A7              79A7  SHARED.n
+            79AF              79AF  SHARED.y
+            79B3              79B3  PTOOL
+            79D3              79D3  PTOOL.cl
+            79DA              79DA  PTOOL.c2
+            79DB              79DB  PTOOL.cm
+            79E1              79E1  PTOOL.s
+            79EF              79EF  PTOOL.k0
+            79F8              79F8  PTOOL.r
+            79F9              79F9  STRP
+            7A04              7A04  STRP.s9
+            7A18              7A18  STRP.s20
+            7A22              7A22  STRP.ly
+            7A2E              7A2E  STRP.bn
+            7A40              7A40  STRP.bw
+            7A43              7A43  STRP.so
+            7A51              7A51  STRP.dis
+            7A54              7A54  STRP.fx
+            7A65              7A65  STRP.ad
+            7A7A              7A7A  STRP.a1
+            7A81              7A81  STRP.s38
+            7A8C              7A8C  STRP.s10
+            7A9A              7A9A  STRP.s
+            7AA3              7AA3  STRP.v
+            7AAC              7AAC  STRP.r
+            7AAD              7AAD  OUTB
+            7AC2              7AC2  OUTB.r
+            7AC3              7AC3  OUTM
+            7AD4              7AD4  OUTM.m
+            7ADD              7ADD  OUTM.m2
+            7AE0              7AE0  WVSH
+            7AF1              7AF1  WVSH.r
+            7AF2              7AF2  PSW
+            7B21              7B21  PSW.y
+            7B44              7B44  PSW.n
+            7B48              7B48  L61S
+            7B65              7B65  L61S.p
+            7B66              7B66  L61S.r
+            7B67              7B67  CHPMV
+            7B74              7B74  CHPMV.sp
+            7B86              7B86  STNXT
+            7B8C              7B8C  CHSLO
+            7B95              7B95  CHBSELO
+            7B9E              7B9E  ADDCB
+            7BA7              7BA7  CHCHAN
+            7BB6              7BB6  CHCHAN.r
+            7BB7              7BB7  CHNMD
+            7BC5              7BC5  CHNMD.r
+            7BC6              7BC6  NORMO
+            7BCF              7BCF  L7CHK
+            7BF0              7BF0  L7CHK.p
+            7BF1              7BF1  L7CHK.r
+            7BF2              7BF2  STAT2
+            7C1D              7C1D  STAT2.v
+            7C22              7C22  VLINE
+            7C46              7C46  VLINE.e
+            7C49              7C49  VLINE.nm
+            7C4F              7C4F  VLINE.c
+            7C59              7C59  VLINE.b
+            7C5B              7C5B  VLINE.k
+            7C6C              7C6C  NOTE3
+            7C89              7C89  NOTE3.m
+            7C97              7C97  NOTE3.r
+            7C98              7C98  NOTET
+            7CB0              7CB0  S_L2
+            7CC1              7CC1  S_OVD
+            7CD2              7CD2  S_OUT
+            7CDD              7CDD  EXTS
+            7CDE              7CDE  EXTSEL
+            7CF0              7CF0  EXTPREP
+            7CFB              7CFB  EXTPREP.s
+            7D04              7D04  EXTHDR
+            7D0E              7D0E  EXTHDR.c
+            7D35              7D35  EXTHDR.tl
+            7D40              7D40  EXTHDR.r
+            7D41              7D41  EXTHDR.bad
+            7D49              7D49  EXTSTMP
+            7D51              7D51  S_EXN
+            7D58              7D58  S_EXB
+            7D63              7D63  DISH
+            7D64              7D64  DISD
+            7D65              7D65  DISP
+            7D66              7D66  DIS4
+            7D67              7D67  DTM
+            7D69              7D69  DAGE
+            7D6D              7D6D  ADP
+            7D71              7D71  DISSET
+            7D85              7D85  DISSET.m
+            7D86              7D86  DISAGE
+            7D92              7D92  DISAGE.t
+            7DB0              7DB0  DISAGE.r
+            7DB1              7DB1  DISPRM
+            7E14              7E14  DISPRM.r
+            7E15              7E15  DCOV
+            7E2B              7E2B  DCOV.r
+            7E2C              7E2C  GLC
+            7E2E              7E2E  GLT
+            7E30              7E30  GLV
+            7E32              7E32  GLTM
+            7E34              7E34  GLP
+            7E35              7E35  GLIDX
+            7E69              7E69  GLIDX.up
+            7E74              7E74  GLIDX.n
+            7E78              7E78  GLIDX.j
+            7E78              7E78  GLIDX.s
+            7E7D              7E7D  GLDUE
+            7E97              7E97  GLDUE.b
+            7EA3              7EA3  SOL
+            7EA6              7EA6  STSTAT
+            7ECD              7ECD  STSTAT.s
+            7EE2              7EE2  STSTAT.tx
+            7EE6              7EE6  STSTAT.t1
+            7EF0              7EF0  STSTAT.r1
+            7EF1              7EF1  GLSTEP
+            7F2C              7F2C  GLSTEP.r
+            7F2F              7F2F  NEWTK
+            7F40              7F40  NEWTK.l
+            7F68              7F68  LOWEND
+            8400              8400  FXCC
+            8416              8416  FXCC.r0
+            8416              8416  FXCC.rg
+            844F              844F  FXCC.c95
+            845C              845C  FXCC.sm
+            845F              845F  FXCC.hi96
+            8467              8467  FXCC.n119
+            846F              846F  FXCC.set
+            847B              847B  FXCC.s0
+            848E              848E  FXCC.m1
+            84A2              84A2  FXCC.m2
+            84B3              84B3  FXCC.m3
+            84C2              84C2  FXCC.m3t
+            84E1              84E1  FXCC.m4
+            84F3              84F3  FXCC.tl
+            8508              8508  FXCC.m4m
+            8526              8526  FXCC.m5
+            8532              8532  FXCC.go
+            853C              853C  FXCC.hi
+            8553              8553  FXCC.r
+            8554              8554  DEC3
+            8564              8564  FXRUN
+            8576              8576  FXRUN.u2
+            857D              857D  FXRUN.nu
+            85A0              85A0  FXRUN.ne
+            85AA              85AA  FXRUN.r2
+            85B8              85B8  FXRUN.nt
+            85F4              85F4  FXRUN.fast
+            85FA              85FA  FXRUN.lp
+            860F              860F  FXRUN.sl
+            861F              861F  FXRUN.dn
+            862C              862C  FXRUN.t5
+            8646              8646  FXRUN.sv
+            864B              864B  FXRUN.sx
+            8667              8667  FXPAR
+            8695              8695  FXPAR.h0
+            86B6              86B6  FXPAR.m
+            86F9              86F9  FXPAR.w
+            86FD              86FD  LPW
+            8719              8719  LPM
+            8735              8735  RINGPAR
+            87AE              87AE  RINGPAR.cy
+            87C0              87C0  RINGPAR.tab
+            87DB              87DB  RINGPAR.bt
+            87EB              87EB  RINGPAR.t
+            8801              8801  RINGPAR.s
+            880A              880A  RINGPAR.tr
+            880B              880B  LVCC
+            8819              8819  LVCC.o2
+            882E              882E  LVCC.on
+            883E              883E  LVCC.md
+            8855              8855  LVCC.nw
+            889E              889E  LVCC.fv
+            88A8              88A8  LVCC.fn
+            88B4              88B4  LVCC.got
+            88D3              88D3  LVCC.al
+            8909              8909  LVCC.r
+            890A              890A  LVOFF
+            8912              8912  LVOFF.go
+            8944              8944  LVOFF.sl
+            8952              8952  LVOFF.s1
+            8990              8990  LVOFF.del
+            89B6              89B6  LVOFF.m
+            89BC              89BC  LVOFF.r
+            89BF              89BF  LVCOPY
+            89BF              89BF  LVCOPY.l
+            89DC              89DC  LVCOPY.c
+            8A11              8A11  LVCOPY.r
+            8A14              8A14  LVSOK
+            8A36              8A36  LVSOK.no
+            8A38              8A38  LVSLM
+            8A41              8A41  LVSLM.no
+            8A43              8A43  LVSLICE
+            8A90              8A90  LVSEG
+            8AA5              8AA5  LVSEG.s
+            8AAA              8AAA  LVSEG.v
+            8AC9              8AC9  LVSEG.s1
+            8AFB              8AFB  LVSEG.e0
+            8B02              8B02  LVSEG.e1
+            8B21              8B21  LVSEG.bad
+            8B23              8B23  LVSETLEN
+            8B43              8B43  LVSETLEN.v
+            8B4D              8B4D  LVSETLEN.st
+            8B55              8B55  LVFINDPH
+            8B6F              8B6F  LVFINDPH.g
+            8B86              8B86  LVFINDPH.sm
+            8B88              8B88  LVFINDPH.f
+            8B9E              8B9E  LVFINDPH.fs
+            8BA2              8BA2  LVFINDPH.hit
+            8BC6              8BC6  LVFINDPH.ok
+            8BDE              8BDE  LVFINDPH.x
+            8BE0              8BE0  LVFINDPH.n
+            8BEF              8BEF  LVRUN
+            8BF9              8BF9  LVRUN.a
+            8C0A              8C0A  LVRUN.ok
+            8C11              8C11  LVRUN.n1
+            8C18              8C18  LVRUN.n4
+            8C31              8C31  LVRUN.p1
+            8C39              8C39  LVRUN.nd
+            8C78              8C78  LVRUN.jp
+            8C8D              8C8D  LVRUN.kp
+            8CE2              8CE2  LVRUN.sw
+            8D0D              8D0D  LVRUN.cv
+            8D12              8D12  LVRUN.cs
+            8D18              8D18  LVRUN.r
+            8D1B              8D1B  LVCHK
+            8D29              8D29  LVCHK.sg
+            8D46              8D46  LVCHK.big
+            8D49              8D49  LVCHK.nn
+            8D50              8D50  LVCHK.nx
+            8D53              8D53  LVCHK.go
+            8D5F              8D5F  LVCHK.go2
+            8D5F              8D5F  LVCHK.go3
+            8D83              8D83  LVCHK.nt7
+            8D8A              8D8A  LVCHK.nt10
+            8D98              8D98  LVCHK.n12
+            8DA6              8DA6  LVCHK.n13
+            8DD6              8DD6  LVCHK.dd
+            8DE7              8DE7  LVCHK.dv
+            8DEC              8DEC  LVCHK.wr
+            8E0A              8E0A  LVCHK.adv
+            8E1E              8E1E  LVCHK.next
+            8E3A              8E3A  LVCHK.s2
+            8E3D              8E3D  LVCHK.r
+            8E40              8E40  LVCPY
+            8E5C              8E5C  LVCPY.c
+            8E91              8E91  LVCPY.done
+            8EA1              8EA1  LVCPY.r
+            8EA4              8EA4  LVSET
+            8EBD              8EBD  LVRD
+            8EC0              8EC0  LVRDX
+            8EC6              8EC6  LVRDX.l
+            8EDD              8EDD  LVRDX.r
+            8EDE              8EDE  LVWR
+            8EE7              8EE7  LVWR.l
+            8EFA              8EFA  LVWR.r
+            8EFB              8EFB  SINR
+            8F0D              8F0D  SINR.a
+            8F1C              8F1C  SINR.p
+            8F1E              8F1E  LVRUNN
+            8F29              8F29  LVRUNN.a
+            8F2F              8F2F  LVRUNN.b
+            8F32              8F32  LVBK
+            8F44              8F44  DECN
+            8F44              8F44  DECN.l
+            8F5F              8F5F  FXTICK
+            8F76              8F76  THNEED
+            8F87              8F87  THNEED.y
+            8F88              8F88  ISTUBE
+            8F90              8F90  THENT
+            8FAF              8FAF  THENT.fm
+            8FBD              8FBD  THENT.th
+            8FDB              8FDB  THENT.ip
+            8FF7              8FF7  THENT.sv
+            8FFF              8FFF  THENT.st
+            9002              9002  FXONE
+            900C              900C  FXONE.nsv
+            9028              9028  FXONE.ch
+            9033              9033  FXONE.a
+            903B              903B  FXONE.b
+            904B              904B  FXONE.c
+            907D              907D  FXONE.d
+            9086              9086  FXONE.x
+            9089              9089  FXLG
+            9089              9089  FXLG.l
+            909C              909C  FXLT
+            909C              909C  FXLT.l
+            90D8              90D8  FXLTM
+            90D8              90D8  FXLTM.l
+            9116              9116  FXLTM.j
+            9129              9129  FXLTM.of
+            912E              912E  FXLC
+            912E              912E  FXLC.l
+            913A              913A  FXLC.m
+            9147              9147  FXLCM
+            9147              9147  FXLCM.l
+            9153              9153  FXLCM.m
+            9162              9162  FXLCM.j
+            9175              9175  FXLCM.of
+            917A              917A  FXFQ
+            91BA              91BA  FXLKW
+            91C4              91C4  FXLKW.k
+            91D2              91D2  FXLKW.l
+            91DC              91DC  FXLKW.h
+            91E6              91E6  FXLKW.n
+            91EC              91EC  FXLKM
+            91F6              91F6  FXLKM.k
+            9202              9202  FXLKM.l
+            920E              920E  FXLKM.h
+            921B              921B  FXLKM.j
+            9231              9231  FXLKM.n
+            9237              9237  FXLKM.of
+            923C              923C  FXLR
+            9244              9244  FXLR.l
+            9271              9271  FXLRM
+            9279              9279  FXLRM.l
+            929A              929A  FXLRM.j
+            92BD              92BD  FXLRM.of
+            92C2              92C2  FXLBW
+            92C5              92C5  FXLBW.l
+            92CE              92CE  MIXOV
+            92D9              92D9  MIXOV.p
+            92E2              92E2  TUINIT
+            9316              9316  TUENT
+            9323              9323  TUENT.k
+            9333              9333  TUENT.pd
+            9341              9341  TUENT.a1
+            9354              9354  TUENT.ng
+            9356              9356  TUENT.sh
+            9360              9360  TUENT.a2
+            937C              937C  TUENT.a3
+            9382              9382  TUENT.pw
+            939D              939D  TUENT.an
+            939F              939F  TUENT.a4
+            93BA              93BA  TUENT.hi
+            93BF              93BF  TUENT.lo
+            93C9              93C9  TUENT.lo2
+            93CC              93CC  TUENT.sv
+            93CE              93CE  SQRTQ
+            93DC              93DC  SQRTQ.n
+            93E8              93E8  SQRTQ.t
+            9411              9411  SQRTQ.r
+            9412              9412  TLOOK
+            9439              9439  FXLU
+            9439              9439  FXLU.l
+            945C              945C  FXLU.dp
+            946B              946B  FXLU.sg
+            9487              9487  FXLU.j
+            9491              9491  FXLU.st
+            949D              949D  FXLU.x
+            949E              949E  FXLU.of
+            94A3              94A3  FXSMP
+            94B6              94B6  FXSMP.cm
+            94CC              94CC  FXSMP.ch
+            94D5              94D5  FXSMP.np
+            94E6              94E6  FXSMP.pk
+            94E9              94E9  FXSMP.mix
+            9509              9509  THS
+            9511              9511  THS.p
+            9537              9537  THS.r
+            9538              9538  PKS
+            9556              9556  PKS.ab
+            9571              9571  PKS.z
+            9573              9573  PKS.h
+            9586              9586  PKS.nh
+            95B5              95B5  PKS.pv
+            95B8              95B8  PKS.st
+            95C1              95C1  MU
+            95C9              95C9  MU.nz
+            95CD              95CD  MU.p
+            95DA              95DA  MU.n
+            95E6              95E6  MU.nd
+            95F0              95F0  MU.i0
+            9671              9671  MU.sh
+            9679              9679  MU.s
+            9689              9689  MU.full
+            968C              968C  MU.sg
+            9696              9696  MU.r
+            9697              9697  FXOST
+            969F              969F  FXFTT
+            96A7              96A7  S_FR
+            96AF              96AF  S_FD
+            96BA              96BA  S_FI
+            96C6              96C6  S_FO
+            96D2              96D2  S_FX
+            96DB              96DB  S_FW
+            96E5              96E5  S_L1
+            96F0              96F0  S_L0
+            96FC              96FC  S_LP
+            970C              970C  S_TP
+            971A              971A  S_TA
+            9728              9728  S_LC
+            9736              9736  S_LR
+            9744              9744  S_LI
+            9754              9754  S_RF
+            9762              9762  S_RS0
+            976C              976C  S_RS1
+            9778              9778  S_LM
+            9788              9788  S_LV
+            9797              9797  S_FT
+            979E              979E  STAB
+            99A0              99A0  LOGT
+            9BA2              9BA2  DEXT
+            9DA4              9DA4  SINQ
+            9E26              9E26  FREQT
+            9F26              9F26  SQN2
+            9FE8              9FE8  CTXP
+            9FF7              9FF7  CTXSAVE
+            A016              A016  CTXLOAD
+            A037              A037  RSWITCH
+            A04E              A04E  RSWITCH.cv
+            A065              A065  MROUTE
+            A072              A072  MROUTE.m15
+            A07A              A07A  MROUTE.m16
+            A082              A082  MROUTE.m0
+            A08B              A08B  MROUTE.bk
+            A095              A095  MROUTE.f
+            A0A7              A0A7  MROUTE.fr
+            A0BD              A0BD  MROUTE.new
+            A0E4              A0E4  MROUTE.got
+            A0E6              A0E6  MROUTE.set
+            A107              A107  MROUTE.ok
+            A10A              A10A  MROUTE.none
+            A118              A118  MROUTE.msg
+            A11E              A11E  BKFIND
+            A131              A131  BKFIND.l
+            A142              A142  BKFIND.y
+            A152              A152  BKFIND.no
+            A154              A154  BKPLAY
+            A185              A185  BKBACK
+            A18F              A18F  BKBACK.b
+            A195              A195  BKSEL
+            A1BA              A1BA  BKSEL.vm
+            A1BF              A1BF  BKSEL.b
+            A1F6              A1F6  BKSEL.p
+            A1FB              A1FB  BKVOI
+            A1FE              A1FE  PBFIND
+            A20D              A20D  PBFIND.find
+            A213              A213  PBFIND.f
+            A22B              A22B  PBFIND.n
+            A237              A237  PBFIND.e
+            A244              A244  PBFIND.mk
+            A244              A244  PBFIND.name
+            A252              A252  PBFIND.c
+            A25A              A25A  PBFIND.y
+            A260              A260  SOMSG
+            A271              A271  SOPND
+            A272              A272  SOTM
+            A274              A274  MSGTAP
+            A284              A284  MSGTAP.c
+            A295              A295  MSGTAP.x
+            A298              A298  SOTEXT
+            A2B9              A2B9  SOTEXT.n
+            A2C3              A2C3  SOTEXT.g
+            A2C6              A2C6  SOTEXT.snd
+            A2DA              A2DA  CHSET
+            A2E3              A2E3  CHSET.c97
+            A2FA              A2FA  CHSET.c99
+            A307              A307  UNN
+            A308              A308  UNDT
+            A309              A309  WTRT
+            A30A              A30A  UNBD
+            A30B              A30B  UNCH
+            A30C              A30C  UNSV
+            A30E              A30E  UNBK
+            A310              A310  UNE
+            A312              A312  UVS
+            A314              A314  USRC
+            A316              A316  UOFF
+            A31A              A31A  UAB
+            A31B              A31B  UWRN
+            A31C              A31C  UARM
+            A31D              A31D  UPRO
+            A326              A326  UPCH
+            A32B              A32B  UPCH.n
+            A32F              A32F  UNSYNC
+            A340              A340  UNSYNC.e
+            A372              A372  UNSYNC.n
+            A375              A375  UNSYNC.r
+            A376              A376  BKADDO
+            A37F              A37F  BKKEY
+            A399              A399  BKKEY.set
+            A3A5              A3A5  BKKEY.k1
+            A3AF              A3AF  BKKEY.k2
+            A3B3              A3B3  BKKEY.cl
+            A3C0              A3C0  BKKEY.h1
+            A3CC              A3CC  BKKEY.h2
+            A3D2              A3D2  BKKEY.h3
+            A3DE              A3DE  BKKEY.l1
+            A3E7              A3E7  BKKEY.l2
+            A3ED              A3ED  BKKEY.l3
+            A3F0              A3F0  BKKEY.r
+            A3F1              A3F1  LFOALL
+            A3FB              A3FB  LFOALL.l
+            A425              A425  LFOALL.ot
+            A43D              A43D  LFOALL.run
+            A49F              A49F  LFOALL.n
+            A4B1              A4B1  S_BE
+            A4BE              A4BE  S_NARM
+            A4C8              A4C8  S_NEVF
+            A4D7              A4D7  S_NV
+            A4E5              A4E5  S_TM
+            A4F5              A4F5  S_NBX
+            A502              A502  S_VE
+            A50E              A50E  S_RS
+            A51E              A51E  S_PB
+            A52A              A52A  LVRUNW
+            A542              A542  LVRUNW.r
+            A543              A543  S_EMP
+            A54F              A54F  S_BL
+            A560              A560  S_MOS
+            A569              A569  S_MOG
+            A572              A572  DISPATCH
+            A58A              A58A  DISPATCH.cf
+            A59F              A59F  DISPATCH.n10
+            A5AC              A5AC  DISPATCH.n11
+            A5B6              A5B6  DISPATCH.n126
+            A5CB              A5CB  DISPATCH.n112
+            A5E0              A5E0  DISPATCH.n101
+            A5ED              A5ED  DISPATCH.n98
+            A5FA              A5FA  DISPATCH.n94
+            A607              A607  DISPATCH.wr
+            A613              A613  DISPATCH.rc
+            A61B              A61B  DISPATCH.x
+            A61D              A61D  FOFF
+            A625              A625  SLOWCC
+            A62D              A62D  MXBDEF
+            A635              A635  MXCLR
+            A662              A662  MXCLR.s
+            A67B              A67B  MXCLR.b
+            A698              A698  RAND
+            A6AB              A6AB  RTSCAN
+            A6AB              A6AB  RTSCAN.l
+            A6C8              A6C8  RTSCAN.g
+            A6CB              A6CB  PARSE
+            A6E1              A6E1  PARSE.st
+            A6EB              A6EB  PARSE.dat
+            A70A              A70A  PARSE.chk
+            A712              A712  PARSE.cat
+            A718              A718  PARSE.nat
+            A72E              A72E  PARSE.d2
+            A73C              A73C  PARSE.npa
+            A75A              A75A  PARSE.non
+            A76A              A76A  PARSE.npb
+            A777              A777  PARSE.nof
+            A77D              A77D  PARSE.isb
+            A78E              A78E  PARSE.c2
+            A7A3              A7A3  PARSE.c5
+            A7AE              A7AE  PARSE.c9
+            A7B1              A7B1  PARSE.cc
+            A7BB              A7BB  PARSE.pn
+            A7C4              A7C4  PARSE.n123
+            A7D8              A7D8  PARSE.r
+            A7D9              A7D9  MXCAP
+            A7EA              A7EA  MXCAP.f
+            A7F7              A7F7  MXCAP.r
+            A7F8              A7F8  MXCAP.h
+            A80F              A80F  PARAM
+            A837              A837  PARAM.r
+            A838              A838  PARAM.p1
+            A84F              A84F  PARAM.pf
+            A854              A854  PARAM.p3
+            A872              A872  PARAM.pw
+            A898              A898  PARAM.p5
+            A8A0              A8A0  PARAM.p10
+            A902              A902  PARAM.s1
+            A904              A904  PARAM.ix
+            A90C              A90C  PARAM.rt
+            A914              A914  PARAM.rn
+            A921              A921  PARAM.lv
+            A923              A923  PARAM.wr
+            A93C              A93C  PARAM.p66
+            A946              A946  PARAM.pq
+            A949              A949  PARAM.p90
+            A984              A984  PARAM.am
+            A989              A989  PARAM.ds
+            A9D1              A9D1  PARAM.bs
+            A9D6              A9D6  PARAM.clr
+            A9E6              A9E6  LFENVUP
+            AA07              AA07  LFENVUP.s
+            AA1F              AA1F  LFENVUP.y
+            AA31              AA31  LFENVUP.yn
+            AA4B              AA4B  LFENVUP.yo
+            AA4F              AA4F  LFENVUP.r
+            AA50              AA50  LFGAIN
+            AA7B              AA7B  LFGAIN.fd
+            AAA1              AAA1  LFGAIN.full
+            AAA2              AAA2  LFGAIN.x
+            AAA6              AAA6  LFRSAVE
+            AAB5              AAB5  LFXADD
+            AAD6              AAD6  CLAMP
+            AADF              AADF  CLAMP.a
+            AAE7              AAE7  CLAMP.b
+            AAE8              AAE8  MXLV
+            AAFE              AAFE  MXLV.o
+            AB09              AB09  MXLV.c
+            AB11              AB11  MXLV.k
+            AB13              AB13  MXSRC
+            AB24              AB24  MXSRC.s2
+            AB2D              AB2D  MXSRC.s3
+            AB36              AB36  MXSRC.s4
+            AB45              AB45  MXSRC.s5
+            AB59              AB59  MXSRC.s6
+            AB63              AB63  MXSRC.s7
+            AB73              AB73  MXSRC.s8
+            AB7D              AB7D  MXSRC.s9
+            AB86              AB86  MXSRC.s10
+            AB8F              AB8F  MXSRC.s11
+            AB98              AB98  MXSRC.s12
+            AB9B              AB9B  MXLFP
+            ABB2              ABB2  MXLFP.l3
+            ABC7              ABC7  MXLFP.l4
+            ABD5              ABD5  MXLFP.l5
+            ABEA              ABEA  MXLFP.x
+            ABED              ABED  MATRIX
+            ABFC              ABFC  MATRIX.go
+            AC12              AC12  MATRIX.rl
+            AC26              AC26  MXREC
+            AC37              AC37  MXREC.on
+            AC71              AC71  MXREC.sl
+            AC91              AC91  MXREC.lf
+            AC96              AC96  MXREC.nl
+            ACC4              ACC4  MXREC.sn
+            ACF6              ACF6  MXREC.w
+            ACFC              ACFC  MXREC.fd
+            AD48              AD48  MXREC.nb
+            AD58              AD58  MXREC.sg
+            AD69              AD69  MXREC.fn
+            AD77              AD77  MXREC.sd
+            ADA9              ADA9  MXREC.p0
+            ADB1              ADB1  MXREC.p1
+            ADE5              ADE5  MXREC.wf
+            ADFD              ADFD  MXREC.snx
+            AE0C              AE0C  MXAPPLY
+            AE2C              AE2C  MXAPPLY.nr
+            AE3A              AE3A  MXOFF
+            AE3F              AE3F  MXOFF.l
+            AE89              AE89  MXOFF.s
+            AECA              AECA  MXOFF.sn
+            AED5              AED5  MXOFF.n
+            AEE0              AEE0  EFREST
+            AEF1              AEF1  LOOPWIN
+            AFBB              AFBB  LOOPWIN.cl
+            AFC1              AFC1  LOOPWIN.fr
+            AFCD              AFCD  LOOPWIN.sh
+            AFD7              AFD7  LOOPWIN.s1
+            AFE1              AFE1  LOOPWIN.dv
+            AFEE              AFEE  LOOPWIN.d1
+            AFF0              AFF0  LOOPWIN.d2
+            B022              B022  LOOPWIN.set
+            B04D              B04D  LOOPWIN.up
+            B062              B062  LOOPWIN.x
+            B064              B064  WDDN
+            B074              B074  ENVFIX
+            B080              B080  ENVFIX.a
+            B08D              B08D  ECPREP2
+            B097              B097  ECPREP2.m
+            B0BC              B0BC  ECPREP2.tp
+            B0DE              B0DE  ECPREP2.l
+            B0EC              B0EC  ECTAP
+            B108              B108  ECTAP.z
+            B11B              B11B  ECTAP.rd
+            B11E              B11E  NPAD
+            B133              B133  PMSG
+            B146              B146  LMSG
+            B164              B164  NMSGD
+            B176              B176  LCDCHK
+            B190              B190  LCDCHK.e
+            B1AA              B1AA  LCDCHK.t
+            B1B0              B1B0  LCDCHK.r
+            B1B1              B1B1  PATSRC
+            B1C2              B1C2  PATSRC.r
+            B1C3              B1C3  PATSRC.z
+            B1C6              B1C6  PATPAR
+            B1D2              B1D2  PATPAR.p9
+            B1DB              B1DB  PATPAR.p87
+            B1E6              B1E6  PATPAR.r
+            B1E7              B1E7  ZCOK
+            B1FB              B1FB  ZCOK.a
+            B20E              B20E  ZCOK.z
+            B212              B212  ZCOK.n
+            B216              B216  SVMCHK2
+            B220              B220  SVMCHK2.n
+            B22D              B22D  SVMCHK2.s
+            B234              B234  SVMCHK2.r
+            B235              B235  GAPENT
+            B256              B256  GAPENT.cl
+            B259              B259  GAPENT.cr
+            B25E              B25E  GAPENT.z
+            B278              B278  GAPENT.z0
+            B27C              B27C  GAPENT.mx
+            B292              B292  CAPGO
+            B297              B297  CAPGO.k
+            B2A4              B2A4  CAPGO.vm
+            B2AF              B2AF  CAPGO.ok
+            B2C5              B2C5  CAPGO.e
+            B2FD              B2FD  CAPGO.bad
+            B308              B308  CAPGO.r
+            B309              B309  CMIDI
+            B310              B310  CSYC
+            B318              B318  DISCH
+            B343              B343  DISCH.p
+            B354              B354  DISCH.l
+            B37C              B37C  DISCH.dl
+            B38F              B38F  DISCH.e
+            B396              B396  DISCH.g
+            B3A4              B3A4  DISCH.m
+            B3AE              B3AE  DISCH.dn
+            B3BF              B3BF  DISCH.dc
+            B3C1              B3C1  DISCH.h
+            B3DF              B3DF  DISCH.hl
+            B3FF              B3FF  DISCH.w
+            B40B              B40B  DISCH.x
+            B40E              B40E  DTICK
+            B42B              B42B  DTICK.k
+            B433              B433  DTICK.r
+            B434              B434  S_MSE
+            B439              B439  HIGHEND
+            B7FE              B7FE  SIG
+
+---- Section lv ---------------------------------------------------------------
+
+Real              Virtual           Name
+            B800              B800  L6004X
+            B82F              B82F  L6004X.a
+            B844              B844  L6004X.p
+            B845              B845  L6004X.q
+            B84A              B84A  WDWAIT
+            B858              B858  WDWAIT.p
+            B862              B862  WDWAIT.n
+            B8BA              B8BA  WDWAIT.nx
+            B8C5              B8C5  WDWAIT.r
+            B8C9              B8C9  WDWAIT.rd
+            B8D0              B8D0  FXLXW
+            B8D0              B8D0  FXLXW.l
+            B8E1              B8E1  FXLXW.p
+            B8EA              B8EA  FXLXW.m
+            B8F2              B8F2  FXLDW
+            B8FD              B8FD  FXLDW.l
+            B904              B904  FXLDW.h
+            B90E              B90E  FXLDW.n
+            B91B              B91B  FXLEW
+            B922              B922  FXLEW.l
+            B93B              B93B  FXLEW.m
+            B945              B945  NEWVOICE
+            B955              B955  NEWVOICE.done
+            B957              B957  NEWVOICE.high
+            B970              B970  S_MRV
+            B978              B978  PATIQ
+            B97E              B97E  PATTICK
+            B993              B993  PATTICK.g0
+            B9B2              B9B2  PATTICK.c
+            B9C1              B9C1  PATTICK.free
+            B9DE              B9DE  PATTICK.nr
+            BA01              BA01  PATTICK.a
+            BA04              BA04  PATTICK.st
+            BA0D              BA0D  PATTICK.sp
+            BA1B              BA1B  PATTICK.lvl
+            BA31              BA31  PATTICK.up
+            BA38              BA38  PATTICK.msk
+            BA58              BA58  PATTICK.sm
+            BA73              BA73  PATTICK.n
+            BA78              BA78  PATTICK.p
+            BA7E              BA7E  PATTICK.q
+            BA82              BA82  PATTICK.r
+            BA83              BA83  LVRUNX
+            BA96              BA96  LVRUNX.on
+            BAA0              BAA0  LVRUNX.w
+            BAA3              BAA3  LVLEAD
+            BABB              BABB  FXMOFP
+            BACE              BACE  FXMOFP.r
+            BACF              BACF  CKNOW
+            BAE6              BAE6  CKNOW.k
+            BAEF              BAEF  CINIT
+            BB05              BB05  CINIT.ng
+            BB24              BB24  CINIT.r
+            BB25              BB25  CENT
+            BB39              BB39  CENT.r7
+            BB3A              BB3A  CENT.n7
+            BB44              BB44  CENT.t2
+            BB47              BB47  CBLD
+            BB47              BB47  CBLD.l
+            BB5B              BB5B  CBLD.r
+            BB5C              BB5C  THBUILD
+            BB8B              BB8B  CURVEQ
+            BBAE              BBAE  CURVEQ.ch
+            BBC5              BBC5  CURVEQ.r
+            BBC6              BBC6  CBSTEP
+            BBD6              BBD6  CBSTEP.go
+            BBE8              BBE8  CBSTEP.b
+            BC2E              BC2E  CBSTEP.r
+            BC2F              BC2F  TUPOST
+            BC33              BC33  TUPB
+            BC3D              BC3D  TUPB.a
+            BC5D              BC5D  TUPB.s
+            BC65              BC65  TUPB.k
+            BC78              BC78  TUPB.c1
+            BC81              BC81  TUPB.c2
+            BC98              BC98  TUBAKE
+            BCA1              BCA1  FXLV7
+            BCAB              BCAB  FXLV7.l
+            BCDC              BCDC  FXLV7M
+            BCE6              BCE6  FXLV7M.l
+            BD19              BD19  FXLV7M.j
+            BD2C              BD2C  FXLV7M.of
+            BD31              BD31  DCQ
+            BD59              BD59  DCQ.d
+            BD5C              BD5C  DCQ.r
+            BD5D              BD5D  CRU
+            BD66              BD66  CRU.m
+            BD6B              BD6B  CAPTICK
+            BD75              BD75  CAPTICK.n
+            BD78              BD78  CAPMX
+            BD82              BD82  CAPMX.n
+            BD85              BD85  CAPRE
+            BD92              BD92  DSEED
+            BD94              BD94  DISCAP
+            BDE5              BDE5  DISCAP.k
+            BDE8              BDE8  DISCAP.z
+            BDF1              BDF1  CZERO
+            BE00              BE00  LVEND
+
+---- Section xt ---------------------------------------------------------------
+
+Real              Virtual           Name
+            C000              DC00  SVK8
+            C00F              DC0F  SVK8.tp
+            C022              DC22  SVK8.tm
+            C030              DC30  SVK8.l
+            C057              DC57  ..@19.pos
+            C05A              DC5A  ..@19.ok
+            C067              DC67  ..@20.pos
+            C06A              DC6A  ..@20.ok
+            C08B              DC8B  ..@21.pos
+            C094              DC94  ..@21.ok
+            C0A1              DCA1  ..@22.pos
+            C0A4              DCA4  ..@22.ok
+            C0C5              DCC5  ..@23.pos
+            C0CE              DCCE  ..@23.ok
+            C0CE              DCCE  SVK8.ty
+            C0DD              DCDD  ..@24.pos
+            C0E0              DCE0  ..@24.ok
+            C0E0              DCE0  SVK8.mx
+            C0EE              DCEE  SVK8.j
+            C0FA              DCFA  SVK8.st
+            C106              DD06  SVK8.x
+            C10F              DD0F  SVK8.o
+            C114              DD14  SVPAR
+            C179              DD79  SVPAR.t
+            C184              DD84  SVCLR
+            C193              DD93  SVRANGE
+            C193              DD93  SVRANGE.c
+            C1B4              DDB4  SVRANGE.big
+            C1B7              DDB7  SVRANGE.n
+            C1FA              DDFA  SVRANGE.nw
+            C208              DE08  SVRANGE.x
+            C20B              DE0B  SVLOOP
+            C26F              DE6F  SVLOOP.no
+            C271              DE71  SVRONE
+            C2CE              DECE  SVRONE.st
+            C2FF              DEFF  SVRONE.plain
+            C327              DF27  SVPRE
+            C36B              DF6B  SVPRE.ru
+            C382              DF82  SVPRE.rf
+            C3B9              DFB9  SVPRE.r
+            C3BA              DFBA  SVPOST
+            C3FE              DFFE  SVRESET
+            C409              E009  SVLV
+            C417              E017  SVMAPCC
+            C427              E027  SVMAPCC.a
+            C42E              E02E  SVMAPCC.r
+            C42F              E02F  SVUNMAP
+            C44A              E04A  SVUNMAP.a
+            C451              E051  SVUNMAP.r
+            C452              E052  SVUNMAP.no
+            C455              E055  SVMAPCHK
+            C48E              E08E  SVMAPCHK.clr
+            C4CC              E0CC  SVBIX
+            C4F2              E0F2  SVBIX.v
+            C508              E108  SVBIX.r
+            C50D              E10D  SVSKIP
+            C536              E136  SVSKIP.no
+            C538              E138  SVNOWR
+            C546              E146  SVNOWR.w
+            C548              E148  SVMARK
+            C562              E162  SVMARK.r
+            C563              E163  SVSWN
+            C59F              E19F  SVSWN.nz
+            C5C0              E1C0  SVSWN.bf
+            C5C5              E1C5  SVSWN.in
+            C5CA              E1CA  SVSWN.e
+            C5E3              E1E3  SVSWN.p
+            C5E5              E1E5  SVSWN.r
+            C5E6              E1E6  SVSWADV
+            C633              E233  SVSWADV.p2
+            C63F              E23F  SVSWADV.r
+            C640              E240  SPLOOP
+            C691              E291  SPLOOP.cp
+            C698              E298  SPLOOP.c
+            C6B0              E2B0  SPLOOP.l
+            C6BD              E2BD  SPLOOP.r
+            C6BE              E2BE  SVFT
+            C7BE              E3BE  ENVDIR
+            C7D6              E3D6  ENVDIR.g
+            C7DD              E3DD  ENVDIR.l
+            C7EC              E3EC  ENVDIR.u
+            C7F4              E3F4  IQSCAN
+            C80C              E40C  IQSCAN.q
+            C827              E427  IQSCAN.r
+            C828              E428  IQB
+            C836              E436  IQB.s
+            C83F              E43F  IQB.x
+            C840              E440  IQB.d
+            C85B              E45B  IQB.c
+            C878              E478  IQB.t
+            C8A2              E4A2  IQB.nb
+            C8B0              E4B0  IQB.nc
+            C8BA              E4BA  IQB.qof
+            C8BD              E4BD  IQB.ncb
+            C8C7              E4C7  IQB.n1
+            C8E2              E4E2  IQB.at
+            C8E7              E4E7  PSETT
+            C907              E507  PSETT.s
+            C90B              E50B  PPARAM
+            C913              E513  PPARAM.n8
+            C91B              E51B  PPARAM.n7
+            C922              E522  PPARAM.m
+            C935              E535  PPARAM.s
+            C954              E554  PPARAM.r
+            C955              E555  PPARAM.off
+            C957              E557  PRESTORE
+            C96B              E56B  PRESTORE.l
+            C98C              E58C  PRESTORE.r
+            C98D              E58D  PNON
+            C9A9              E5A9  PNON.ng
+            C9B5              E5B5  PNON.go
+            C9E1              E5E1  PNON.hi
+            C9E6              E5E6  PNON.neg
+            C9F0              E5F0  PNON.lo
+            C9F3              E5F3  PNON.st
+            C9FB              E5FB  PNON.h
+            CA0B              E60B  PNON.r
+            CA0C              E60C  GLDEC
+            CA16              E616  GLDEC.l
+            CA32              E632  GLDEC.d
+            CA3C              E63C  GLDEC.k
+            CA40              E640  GLDEC.n
+            CA44              E644  GLDEC.r
+            CA45              E645  PNOFF
+            CA50              E650  PNOFF.r
+            CA51              E651  PTICK
+            CA59              E659  PTICK.on
+            CA59              E659  PTICK.z
+            CA7F              E67F  PTICK.nm
+            CAB2              E6B2  FXMOF
+            CAC7              E6C7  FXMT
+            CAD6              E6D6  CRB
+            CAE7              E6E7  FXBITS
+            CAFA              E6FA  CRPAR
+            CB20              E720  CRPAR.h
+            CB23              E723  CRPAR.r
+            CB24              E724  NXPAR
+            CB7D              E77D  MIXW
+            CB92              E792  MIXW.j
+            CB9E              E79E  MIXW.r
+            CB9F              E79F  MIXW.o
+            CBA4              E7A4  FXLX
+            CBA4              E7A4  FXLX.l
+            CBB8              E7B8  FXLX.p
+            CBC1              E7C1  FXLX.m
+            CBCD              E7CD  FXLD
+            CBCD              E7CD  FXLD.l
+            CBDD              E7DD  FXLD.h
+            CBF4              E7F4  FXLD.n
+            CC00              E800  FXLB
+            CC00              E800  FXLB.l
+            CC16              E816  DCPREP
+            CC4E              E84E  DCPREP.r
+            CC51              E851  RETN
+            CC52              E852  VIARM
+            CC53              E853  S_PN
+            CC61              E861  PANIC
+            CC85              E885  PANIC.k
+            CCC6              E8C6  PNCH
+            CCC7              E8C7  VINIT
+            CCD2              E8D2  VINIT.hi
+            CCF6              E8F6  VINIT.r
+            CCF7              E8F7  S_RD
+            CD07              E907  NXPAR2
+            CD24              E924  NXPAR2.g1
+            CD54              E954  FXREN2
+            CD60              E960  FXREN2.cp
+            CD6A              E96A  FXREN2.on
+            CD80              E980  FXREN2.sw
+            CDA4              E9A4  FXREN2.x
+            CDA5              E9A5  RDCLEAN
+            CDBA              E9BA  RDCLEAN.r
+            CDBD              E9BD  ECPREP
+            CDC7              E9C7  POPREP
+            CDC9              E9C9  POPREP.run
+            CDD2              E9D2  POPREP.go
+            CDE9              E9E9  POPREP.l
+            CDFE              E9FE  POPREP.rv
+            CE1C              EA1C  POPREP.c
+            CE29              EA29  PSRC
+            CE6E              EA6E  PSRC.wf
+            CE70              EA70  PSRC.ws
+            CE95              EA95  PSRC.ns
+            CE9F              EA9F  PSRC.r1
+            CEB9              EAB9  PSRC.sc
+            CEE8              EAE8  PSRC.no
+            CEEC              EAEC  PSRC.ok
+            CEFC              EAFC  PSRC.id
+            CF0E              EB0E  FXLE
+            CF11              EB11  FXLE.l
+            CF36              EB36  FXLE.m
+            CF44              EB44  FXLQW
+            CF4C              EB4C  FXLQ
+            CF4F              EB4F  FXLQ.l
+            CF65              EB65  RTB2
+            CF7D              EB7D  RTB2.a
+            CF87              EB87  RTB2.x
+            CF8A              EB8A  PNON2
+            CF96              EB96  PNON2.x
+            CF99              EB99  LRMASK
+            CFAA              EBAA  LRMASK.m
+            CFAF              EBAF  LRMASK.r
+            CFB0              EBB0  S_CAPD
+            CFC1              EBC1  CSYT
+            CFC8              EBC8  DTH
+            CFCA              EBCA  DY
+            CFCC              EBCC  DQ
+            CFCE              EBCE  DU
+            CFD0              EBD0  DDR
+            CFD2              EBD2  DRN
+            CFD4              EBD4  DCNT
+            CFD8              EBD8  DUNIT
+            CFFC              EBFC  DUNIT.s
+            D000              EC00  XTEND
+
+---- Section ov ---------------------------------------------------------------
+
+Real              Virtual           Name
+            D000              D400  CAPSTART
+            D014              D414  CAPSTART.z
+            D03D              D43D  CAPSTART.c
+            D052              D452  CAPFLT
+            D064              D464  CAPFLT.m
+            D06F              D46F  CAPFLT.mn
+            D081              D481  CAPFLT.cc
+            D086              D486  CAPFLT.ig
+            D097              D497  CAPFLT.i97
+            D0A4              D4A4  CAPFLT.i99
+            D0AF              D4AF  CAPFLT.s2
+            D0B4              D4B4  CAPFLT.i98
+            D0C1              D4C1  CAPFLT.i9x
+            D0CB              D4CB  CAPFLT.fd
+            D0D6              D4D6  CAPFLT.i86
+            D0F4              D4F4  CAPFLT.y
+            D0F6              D4F6  CAPFLT.n
+            D0F8              D4F8  CMAP
+            D100              D500  CAPCC
+            D10E              D50E  CCTB
+            D120              D520  CCTB.c2
+            D128              D528  CCTB.c3
+            D133              D533  CCTB.c4
+            D13A              D53A  CCTB.c5
+            D147              D547  CCTB.c6
+            D156              D556  CCTB.c7
+            D162              D562  CCTB.sh
+            D165              D565  CCTB.c8
+            D16A              D56A  CCTB.c9
+            D173              D573  CCTB.r9
+            D174              D574  CCTB.rw
+            D177              D577  CAPEND
+            D183              D583  CAPEND.np
+            D18A              D58A  CAPEND.m
+            D199              D599  CAPRUN
+            D1DC              D5DC  CAPRUN.fr
+            D1DD              D5DD  CAPRUN.rc
+            D1E0              D5E0  CAPRUN.rl
+            D1FE              D5FE  CAPRUN.pl
+            D228              D628  CAPRUN.h
+            D245              D645  CAPRUN.end
+            D25E              D65E  CAPRUN.e0
+            D261              D661  CAPRUN.s3
+            D267              D667  CAPRUN.r
+            D268              D668  DISCP0
+            D276              D676  DISRW
+            D299              D699  CELLT
+            D2A6              D6A6  CSTART
+            D2E6              D6E6  CSTART.set
+            D2E9              D6E9  CSTART.r
+            D2EA              D6EA  CSTART.go
+            D31E              D71E  CSTART.fit
+            D323              D723  CSTART.new
+            D326              D726  CSTART.a1
+            D362              D762  CSTART.ok
+            D376              D776  CSTART.rs
+            D393              D793  CSTART.f45
+            D3BB              D7BB  CREC
+            D3E5              D7E5  CREC.rr
+            D3E6              D7E6  CREC.done
+            D40A              D80A  CREC.un
+            D40D              D80D  CREC.lp
+            D463              D863  CREC.r
+            D464              D864  CHORD
+            D479              D879  CHORD.n
+            D496              D896  CHORD.k1
+            D49D              D89D  CHORD.k0
+            D4BB              D8BB  CHORD.vf
+            D4C1              D8C1  CHORD.vr
+            D4CB              D8CB  CHORD.r1
+            D4D8              D8D8  CHORD.vs
+            D4DA              D8DA  CHORD.vw
+            D4E1              D8E1  CHORD.x
+            D4E7              D8E7  CHOLD
+            D4F7              D8F7  CHOLD.a
+            D508              D908  CHOLD.p
+            D524              D924  CHOLD.dn
+            D52E              D92E  CHOLD.up
+            D536              D936  CHOLD.ps
+            D53A              D93A  CHOLD.sh
+            D53E              D93E  CHOLD.s1
+            D546              D946  CHOLD.st
+            D566              D966  CHOLD.r
+            D56B              D96B  CTRIM
+            D581              D981  CGSR
+            D58D              D98D  CPY4
+            D598              D998  CSTM
+            D5A9              D9A9  CAPPLY
+            D5B8              D9B8  CAPPLY.g
+            D5D2              D9D2  CAPPLY.r
+            D5D3              D9D3  CSTOP
+            D5E8              D9E8  CFIN
+            D608              DA08  CSNAP
+            D61E              DA1E  CALLOFF
+            D624              DA24  CALL1
+            D63F              DA3F  CALL1.r
+            D640              DA40  CPNOTE
+            D649              DA49  CPNOTE.v
+            D659              DA59  CMS
+            D667              DA67  CWORDS
+            D675              DA75  CWORDS.s
+            D67B              DA7B  CWORDS.r
+            D67C              DA7C  CTZ
+            D69D              DA9D  CSHOW
+            D6C8              DAC8  CSHOW.p
+            D6E3              DAE3  CMSG
+            D6E6              DAE6  CSHOW2
+            D72E              DB2E  CSMS
+            D73C              DB3C  CFDU
+            D74A              DB4A  CSHOWF
+            D757              DB57  CMST
+            D777              DB77  CHMC
+            D787              DB87  CSGT
+            D797              DB97  CHT
+            D7BB              DBBB  S_CAP
+            D7CA              DBCA  S_CP2
+            D7DA              DBDA  CVN
+            D7E6              DBE6  CFDT
+            D7EE              DBEE  S_CF
+
+---- Section ov2 --------------------------------------------------------------
+
+Real              Virtual           Name
+            D800              D400  OV2SIG
+            D802              D402  MKBND
+            D854              D454  MKBND.ok
+            D864              D464  MKBND.eq
+            D869              D469  MKBND.e1
+            D8A6              D4A6  MKBND.e3
+            D8A9              D4A9  MKBND.e2
+            D8C0              D4C0  MKBND.end
+            D8DC              D4DC  MKBND.bad
+            D8DE              D4DE  TRANS
+            D8F5              D4F5  TRANS.g1
+            D8FD              D4FD  TRANS.g2
+            D91A              D51A  TRANS.lp
+            D928              D528  TRANS.a
+            D960              D560  TRANS.t
+            D9C0              D5C0  TRANS.zr
+            D9C4              D5C4  TRANS.zk
+            D9C7              D5C7  TRANS.zs
+            D9F3              D5F3  TRANS.nx
+            D9FB              D5FB  TRANS.dn
+            DA01              D601  SLTOOL
+            DA2D              D62D  SLTOOL.k1
+            DA46              D646  SLTOOL.nm
+            DA55              D655  SLTOOL.k
+            DA6C              D66C  SLTOOL.hi
+            DA70              D670  SLTOOL.mv
+            DA7E              D67E  SLTOOL.set
+            DA9D              D69D  SLTOOL.show
+            DACE              D6CE  SLTOOL.r
+            DACF              D6CF  SLTOOL.sb
+            DAE4              D6E4  SLTOOL.sb1
+            DAEB              D6EB  VFULL
+            DAF3              D6F3  VFULL.c
+            DB17              D717  VFULL.r
+            DB2A              D72A  VFULL.f
+            DB44              D744  VFC
+            DB62              D762  VFC.e
+            DB62              D762  VFR
+            DB77              D777  VFR.e
+            DB77              D777  S_VF
+            DB88              D788  S_SL
+            DB99              D799  S_SO
+            DBAA              D7AA  S_NM
+
+---- Section ov3 --------------------------------------------------------------
+
+Real              Virtual           Name
+            DC02              D402  S_DU
+            DC12              D412  S_SHR
+            DC22              D422  DELUN
+            DC2C              D42C  DELUN.d1
+            DC4C              D44C  DELUN.d2
+            DC64              D464  DELUN.r
+            DC65              D465  COPYV
+            DC6F              D46F  COPYV.h
+            DC95              D495  COPYV.go
+            DCC4              D4C4  COPYV.r
+            DCC5              D4C5  NVSCAN
+            DCD6              D4D6  NVSCAN.s0
+            DCDB              D4DB  NVSCAN.scan
+            DCF1              D4F1  NVSCAN.found
+            DD1F              D51F  CHSLICE
+            DD24              D524  CHSLICE.sl
+            DD36              D536  CHSLICE.sld
+            DD39              D539  CHSLICE.s0
+            DD42              D542  CHSLICE.fv
+            DD4C              D54C  CHSLICE.fn
+            DD58              D558  CHSLICE.got
+            DD91              D591  CHSLICE.al
+            DDBA              D5BA  CHSLICE.lp
+            DDD0              D5D0  CHSLICE.lt
+            DE68              D668  CHFIN
+            DE68              D668  CHFIN.err
+            DE78              D678  CHFIN.done
+            DE7E              D67E  CHFIN.dz
+            DEAE              D6AE  CHFIN.r
+            DEAF              D6AF  STRET2
+            DECE              D6CE  STOFF
+            DF04              D704  STOFF.n
+            DF1B              D71B  S_STO
+            DF2B              D72B  PERSL
+            DF3A              D73A  PERSL.sh
+            DF51              D751  PERSL.m
+            DF57              D757  PERSL.r
+            DF58              D758  CAPIN
+            DF5F              D75F  CAPIN.r
+            DF60              D760  CHINTO
+            DF6E              D76E  CHINTO.s
+            DF75              D775  S_PSO
+            DF85              D785  S_CI0
+            DF96              D796  S_CI1
+            DFA7              D7A7  S_PSS
+
+---- Section ov4 --------------------------------------------------------------
+
+Real              Virtual           Name
+            E002              D402  VTOOL
+            E023              D423  VTOOL.ka
+            E031              D431  VTOOL.k0
+            E036              D436  VTOOL.ex
+            E03E              D43E  VTOOL.e
+            E043              D443  VTOOL.pick
+            E04B              D44B  VTOOL.c
+            E052              D452  VTOOL.c1
+            E065              D465  VTOOL.f
+            E071              D471  VTOOL.n
+            E07B              D47B  VTOOL.r
+            E07C              D47C  VTOOL.got
+            E085              D485  VTOOL.tap
+            E08B              D48B  VTOOL.sel
+            E0A8              D4A8  VTOOL.ok
+            E0FE              D4FE  NORMCC
+            E108              D508  NORMCC.hi
+            E136              D536  NORMCC.ok
+            E148              D548  NORMCC.n2
+            E15E              D55E  NORMCC.p1
+            E16C              D56C  NORMCC.a1
+            E172              D572  NORMCC.a2
+            E185              D585  NORMCC.g
+            E194              D594  NORMCC.dv
+            E196              D596  NORMCC.gg
+            E1A4              D5A4  NORMCC.p2s
+            E1AA              D5AA  NORMCC.p2
+            E1BF              D5BF  NORMCC.b1
+            E1C7              D5C7  NORMCC.b2
+            E20A              D60A  NORMCC.r
+            E20B              D60B  CHFIND
+            E211              D611  CHFIND.f
+            E221              D621  CHFIND.n
+            E228              D628  CHFIND.got
+            E237              D637  CHFIND.c
+            E259              D659  CHFIND.cn
+            E261              D661  CHFIND.cs
+            E29E              D69E  CHFIND.r
+            E29F              D69F  FREEZE
+            E2BE              D6BE  FREEZE.z
+            E2CD              D6CD  FREEZE.z2
+            E2DE              D6DE  FREEZE.m
+            E2E4              D6E4  FREEZE.r
+            E2E5              D6E5  CHBSEL
+            E2F4              D6F4  CHBSEL.new
+            E304              D704  CHBSEL.fb
+            E317              D717  CHBSEL.own
+            E338              D738  CHBSEL.nm
+            E342              D742  CHBSEL.to
+            E34F              D74F  CHBSEL.t1
+            E35A              D75A  S_FRZ
+            E36B              D76B  S_NB
+            E37B              D77B  S_NS
+            E38B              D78B  S_NF
+            E39B              D79B  S_NG
+
+---- Section ov5 --------------------------------------------------------------
+
+Real              Virtual           Name
+            E402              D402  STRETCH
+            E415              D415  STRETCH.lo
+            E431              D431  STRETCH.st
+            E435              D435  STRETCH.chk
+            E43C              D43C  STRETCH.r0
+            E43D              D43D  STRETCH.hi
+            E458              D458  STRETCH.h1
+            E460              D460  STRETCH.o2
+            E469              D469  STRETCH.onoff
+            E476              D476  STRETCH.on
+            E47B              D47B  BUILD
+            E4B0              D4B0  BUILD.no
+            E4B7              D4B7  BUILD.own
+            E4C3              D4C3  BUILD.rs
+            E4D4              D4D4  BUILD.rs1
+            E506              D506  BUILD.sh
+            E50C              D50C  BUILD.r
+            E50D              D50D  BUILD.ok
+            E52C              D52C  BUILD.g7
+            E53E              D53E  BUILD.gok
+            E553              D553  BUILD.nj
+            E560              D560  BUILD.t14
+            E577              D577  BUILD.d6
+            E58C              D58C  BUILD.oi
+            E5AA              D5AA  BUILD.otb
+            E5BA              D5BA  BUILD.ot1
+            E5C5              D5C5  BUILD.orv
+            E5C7              D5C7  BUILD.or1
+            E5D7              D5D7  BUILD.osh
+            E5E1              D5E1  BUILD.os1
+            E610              D610  BUILD.ofw
+            E612              D612  BUILD.lp
+            E631              D631  BUILD.sm
+            E63B              D63B  BUILD.s0
+            E659              D659  BUILD.tr
+            E685              D685  BUILD.l1
+            E68D              D68D  BUILD.l2
+            E692              D692  BUILD.park
+            E6AB              D6AB  BUILD.wr
+            E6DE              D6DE  BUILD.su
+            E708              D708  BUILD.lp0
+            E724              D724  BUILD.lpd
+            E765              D765  BUILD.gs
+            E76D              D76D  BUILD.gr
+            E77A              D77A  BUILD.g9
+            E796              D796  BUILD.snap
+            E7A0              D7A0  BUILD.ns
+            E7A1              D7A1  S_STR
+            E7B2              D7B2  S_STS
+
+---- Section ov6 --------------------------------------------------------------
+
+Real              Virtual           Name
+            E802              D402  CHOPMSG
+            E823              D423  CHOPMSG.w0
+            E830              D430  CHOPMSG.w1
+            E839              D439  CHOPMSG.w2
+            E86C              D46C  CHOPMSG.r
+            E86D              D46D  S_CO
+            E87D              D47D  S_CK
+            E881              D481  S_CKM
+            E885              D485  S_CKH
+            E889              D489  S_CKV
+
+---- Section ov7 --------------------------------------------------------------
+
+Real              Virtual           Name
+            EC02              D402  INITX
+            ECF8              D4F8  INITX.emp
+            ED0E              D50E  MINIT
+            ED2F              D52F  MINIT.z
+            ED52              D552  MXINIT
+            EDA1              D5A1  MXINIT.c
+            EDAD              D5AD  PINIT
+            EDB5              D5B5  PINIT.c
+            EDC1              D5C1  SVINIT
+            EDC7              D5C7  FXINIT
+            EE0A              D60A  FX5INIT
+            EE2A              D62A  PBGET
+            EE45              D645  PBGET.calc
+            EE60              D660  S_TITLE
+            EE65              D665  S_E
+            EE75              D675  BKADD
+            EE84              D684  BKADD.hi
+            EE8D              D68D  BKADD.go
+            EEA2              D6A2  BKADD.pb
+            EEA9              D6A9  BKADD.s
+            EEB6              D6B6  BKADD.ns
+            EEB9              D6B9  BKADD.fs
+            EED3              D6D3  BKADD.ve
+            EEE1              D6E1  BKADD.ap
+            EEE3              D6E3  BKADD.put
+            EF24              D724  BKADD.clr
+            EF2E              D72E  BKADD.sh
+            EF39              D739  BKADD.t
+            EF56              D756  BKADD.cm
+            EF69              D769  S_CVX
+            EF75              D775  S_CC
+
+---- Section ov8 --------------------------------------------------------------
+
+Real              Virtual           Name
+            F026              D426  EQG
+            F02E              D42E  EQL
+            F032              D432  EQH
+            F036              D436  EQF
+            F037              D437  EQGAIN
+            F041              D441  EQGAIN.u
+            F04B              D44B  EQINIT
+            F054              D454  EQINIT.g
+            F067              D467  EQONE
+            F07B              D47B  EQRUN
+            F09C              D49C  EQRUN.l
+            F0FA              D4FA  EQSHR
+            F10F              D50F  EQSAT
+            F123              D523  EQSAT.k
+
+---- Section ov9 --------------------------------------------------------------
+
+Real              Virtual           Name
+            F426              D426  BKSRC
+            F428              D428  BKDST
+            F42A              D42A  BKG0
+            F42E              D42E  BKLEN
+            F432              D432  BKNEW
+            F436              D436  BKCP
+            F43A              D43A  S_BKE
+            F44B              D44B  S_BKF
+            F45B              D45B  S_BKM
+            F46D              D46D  S_BKD
+            F47B              D47B  BKRUN
+            F485              D485  BKRUN.m
+            F488              D488  BKRUN.h
+            F4B4              D4B4  BKRUN.ok
+            F4C8              D4C8  BKRUN.fv
+            F4DA              D4DA  BKRUN.got
+            F504              D504  BKRUN.al
+            F51C              D51C  BKRUN.cl
+            F538              D538  BKRUN.c
+            F56F              D56F  BKRUN.rec
+            F59B              D59B  BKRUN.lp
+            F5BA              D5BA  BKADJ
+            F5DD              D5DD  BKADJ.in
+            F5F2              D5F2  BKADJ.r
+
+---- Section ov10 -------------------------------------------------------------
+
+Real              Virtual           Name
+            F826              D426  WTOLD
+            F828              D428  WTTY
+            F829              D429  WTNF
+            F82B              D42B  WTL
+            F82D              D42D  WTB
+            F82E              D42E  WTM
+            F830              D430  WTK
+            F832              D432  WTI
+            F834              D434  WTPH
+            F838              D438  WTIN
+            F83C              D43C  WTTOT
+            F840              D440  WTLT
+            F850              D450  WTSP
+            F852              D452  S_WTB
+            F85A              D45A  S_WTBM
+            F86A              D46A  S_WTBN
+            F87B              D47B  WTRUN
+            F929              D529  WTRUN.kp
+            F92C              D52C  WTRUN.hv
+            F962              D562  WTRUN.big
+            F965              D565  WTRUN.msg
+            F968              D568  WTRUN.ok
+            F96D              D56D  WTRUN.fr
+            F998              D598  WTRUN.nx
+            F99E              D59E  WTRUN.gd
+            F9B0              D5B0  WTPAR
+            F9D0              D5D0  WTPAR.f
+            F9D8              D5D8  WTPAR.n
+            F9E0              D5E0  WTL0
+            F9E2              D5E2  WTFRM
+            F9ED              D5ED  WTFRM.k
+            F9F8              D5F8  WTFRM.ch
+            FA0B              D60B  WTFRM.c
+            FA0F              D60F  WTFRM.w
+            FA5B              D65B  WTFRM.r
+            FA5C              D65C  WTVAL
+            FA7C              D67C  WTVAL.t1
+            FA98              D698  WTVAL.r
+            FA99              D699  WTVAL.t2
+            FAB4              D6B4  WTVAL.fl
+            FAC0              D6C0  WTVAL.f1
+            FACC              D6CC  WTVAL.f2
+            FAD0              D6D0  WTVAL.mo
+            FAFD              D6FD  WTSH
+            FB11              D711  WTSH.q
+            FB1B              D71B  WTSH.r
+            FB1C              D71C  WTSH.tr
+            FB26              D726  WTSH.t1
+            FB2C              D72C  WSIN
+
+---- Section ov11 -------------------------------------------------------------
+
+Real              Virtual           Name
+            FC26              D426  W2OLD
+            FC28              D428  W2TY
+            FC29              D429  W2NF
+            FC2B              D42B  W2L
+            FC2D              D42D  W2B
+            FC2E              D42E  W2M
+            FC30              D430  W2K
+            FC32              D432  W2I
+            FC34              D434  W2PH
+            FC38              D438  W2IN
+            FC3C              D43C  W2TOT
+            FC40              D440  W2LT
+            FC50              D450  W2SP
+            FC52              D452  S_W2B
+            FC5A              D45A  S_W2BM
+            FC6A              D46A  S_W2BN
+            FC7B              D47B  W2RUN
+            FD29              D529  W2RUN.kp
+            FD2C              D52C  W2RUN.hv
+            FD62              D562  W2RUN.big
+            FD65              D565  W2RUN.msg
+            FD68              D568  W2RUN.ok
+            FD6D              D56D  W2RUN.fr
+            FD98              D598  W2RUN.nx
+            FD9E              D59E  W2RUN.gd
+            FDB0              D5B0  W2PAR
+            FDD0              D5D0  W2PAR.f
+            FDD8              D5D8  W2PAR.n
+            FDE0              D5E0  W2L0
+            FDE2              D5E2  W2FRM
+            FDED              D5ED  W2FRM.k
+            FDF8              D5F8  W2FRM.ch
+            FE0B              D60B  W2FRM.c
+            FE0F              D60F  W2FRM.w
+            FE5B              D65B  W2FRM.r
+            FE5C              D65C  W2VAL
+            FE71              D671  W2VAL.s
+            FE8F              D68F  W2VAL.t1
+            FEB6              D6B6  W2VAL.t2
+            FEDD              D6DD  W2VAL.ch
+            FEFA              D6FA  W2Y
+            FEFC              D6FC  W2X
+            FEFE              D6FE  W2SIN
+
+---- Section ov12 -------------------------------------------------------------
+
+Real              Virtual           Name
+           10026              D426  ADSH
+           10027              D427  ADNF
+           10029              D429  ADSP
+           1002B              D42B  ADLN
+           1002D              D42D  ADK
+           1002F              D42F  ADM
+           10031              D431  ADCNT
+           10033              D433  ADJ
+           10035              D435  ADN
+           10037              D437  ADDN
+           10039              D439  ADPH
+           1003B              D43B  ADBE
+           1003D              D43D  ADPE
+           1003F              D43F  ADMX
+           10041              D441  S_ADD
+           1004D              D44D  ADRUN
+           10080              D480  ADPT2
+           10099              D499  ADPT2.ok
+           100C0              D4C0  ADPT2.fr
+           100FB              D4FB  ADPT2.gd
+           10104              D504  ADADD
+           1010C              D50C  ADADD.p
+           10114              D514  ADADD.r
+           10115              D515  ADSPEC
+           1013D              D53D  ADSPEC.p1
+           10140              D540  ADSPEC.pf
+           1014F              D54F  ADSPEC.h
+           1015D              D55D  ADSPEC.nm
+           10177              D577  ADSPEC.pc
+           10187              D587  ADSPEC.pn
+           1018B              D58B  ADSPEC.lz
+           10195              D595  ADSPEC.l
+           101A4              D5A4  ADSPEC.z
+           101A6              D5A6  ADSPEC.s
+           101B2              D5B2  ADSPEC.k
+           101BB              D5BB  ADSPEC.k1
+           101C2              D5C2  ADSPEC.k2
+           101C7              D5C7  ADSPEC.k3
+           101CD              D5CD  ADSPEC.n
+           101E0              D5E0  ADLEV
+           101FF              D5FF  ADLEV.pl
+           1021B              D61B  ADLEV.si
+           10223              D623  ADLEV.sq
+           1022B              D62B  ADLEV.b
+           1025C              D65C  ADLEV.ev
+           10268              D668  ADLEV.dc
+           1026F              D66F  ADLEV.f
+           10283              D683  ADLEV.d
+           102A1              D6A1  ADLEV.fo
+           102A2              D6A2  ADLEV.c
+           102C2              D6C2  ADLEV.r
+           102C3              D6C3  ADLEV.off
+           102C7              D6C7  ADLOG
+           102CC              D6CC  ADLOG.l
+           102D4              D6D4  ADLOG.f
+           102E4              D6E4  ADEXP
+           102FE              D6FE  ADEXP.z
+           10300              D700  ADEXP.x
+           10302              D702  ADFRM
+           10307              D707  ADFRM.ch
+           10319              D719  ADFRM.c
+           10323              D723  ADFRM.w
+           10341              D741  ADFRM.r
+           10342              D742  ADADR
+           1035F              D75F  ADSMP
+           1038B              D78B  ADSMP.h
+           103AE              D7AE  ADSMP.nx
+
+---- Section ov13 -------------------------------------------------------------
+
+Real              Virtual           Name
+           10426              D426  LBLT
+           10436              D436  S_LBM
+           10446              D446  S_LBV
+           10457              D457  LBRUN
+           104AD              D4AD  LBRUN.sm
+           104D0              D4D0  LBRUN.ln
+           10514              D514  LBRUN.ms
+           1056B              D56B  LBRUN.kp
+           1056E              D56E  LBRUN.hv
+           105A4              D5A4  LBRUN.big
+           105A7              D5A7  LBRUN.msg
+           105AA              D5AA  LBRUN.ok
+           105DD              D5DD  LDR0
+           105DF              D5DF  LDGO
+           105F3              D5F3  LDGO.k
+           10609              D609  LDGO.sm
+           10611              D611  LDGO.rd
+           1062E              D62E  LDGO.ev
+           1064A              D64A  LDGO.gd
+           10662              D662  LDRD
+           10674              D674  LDFR
+           10681              D681  LDFR.ch
+           10692              D692  LDFR.c
+           10699              D699  LDFR.w
+           106CB              D6CB  LDFR.r
+           106CC              D6CC  LDVAL
+           106F6              D6F6  LDVAL.n
+           10711              D711  LDVAL.avg
+           10734              D734  LDVAL.s
+           10751              D751  LDBS
+           10753              D753  LBK
+           10755              D755  LBSH
+           10756              D756  LBS
+           10758              D758  LBL
+           1075A              D75A  LBSL
+           1075C              D75C  LBST
+           1075E              D75E  LBGD
+           10762              D762  LBNM
+           10764              D764  LDREND
+
+---- Section ov14 -------------------------------------------------------------
+
+Real              Virtual           Name
+           10826              D426  SMLT
+           10836              D436  SMKT
+           10866              D466  S_SME
+           10877              D477  S_SMP
+           10888              D488  SMRUN
+           108F1              D4F1  SMRUN.f
+           10902              D502  SMRUN.n
+           10948              D548  SMRUN.m0
+           1094A              D54A  SMRUN.key
+           10970              D570  SMRUN.up
+           1097A              D57A  SMRUN.dn
+           1097C              D57C  SMRUN.d1
+           10984              D584  SMRUN.r0
+           1098D              D58D  SMRUN.k2
+           10995              D595  SMRUN.k1
+           1099C              D59C  SMRUN.pt
+           109A5              D5A5  SMRUN.m
+           109A8              D5A8  SMAUTO
+           109D8              D5D8  SMAUTO.l1
+           10A1E              D61E  SMAUTO.e
+           10A25              D625  SMAUTO.e1
+           10A43              D643  SMAUTO.ps
+           10A56              D656  SMAUTO.t
+           10A85              D685  SMAUTO.s
+           10A95              D695  SMAUTO.a
+           10AB3              D6B3  SMAUTO.b1
+           10ABD              D6BD  SMAUTO.p2
+           10AD1              D6D1  SMAUTO.c2
+           10ADF              D6DF  SMAUTO.c3
+           10B04              D704  SMAUTO.fd
+           10B0A              D70A  SMAUTO.sh
+           10B49              D749  SMAUTO.ok
+           10B4F              D74F  SMAUTO.nx
+           10B66              D766  SMAUTO.pe
+           10B85              D785  SMAUTO.no
+
+---- Section ov15 -------------------------------------------------------------
+
+Real              Virtual           Name
+           10C02              D402  UNSET
+           10C10              D410  UNSET.dt
+           10C16              D416  UNBLD
+           10C5A              D45A  UNBLD.ct
+           10C80              D480  UNBLD.nm
+           10C83              D483  UNBLD.ve
+           10C92              D492  UNBLD.pb
+           10CBA              D4BA  UNBLD.ly
+           10CF9              D4F9  UNBLD.cp
+           10CFF              D4FF  UNBLD.f
+           10D0D              D50D  UNBLD.fd
+           10D17              D517  UNBLD.ad
+           10D48              D548  UNBLD.ce
+           10D80              D580  UNBLD.pl
+           10DB5              D5B5  UNBLD.m1
+           10DB7              D5B7  UNBLD.m2
+           10DD0              D5D0  UNBLD.m
+           10DD3              D5D3  UNBLD.np
+           10DDC              D5DC  UNBLD.r
+           10DDD              D5DD  CHMZ
+           10DEC              D5EC  UNDTS
+           10E01              D601  UNDTS.e
+           10E3A              D63A  UNDTS.p
+           10E3E              D63E  UNDTS.n
+           10E41              D641  UNDTS.r
+           10E42              D642  UNOFF
+           10E75              D675  UNOFF.r
+           10E76              D676  UNDEL
+           10E7C              D67C  UNDEL.e
+           10E8D              D68D  UNDEL.rm
+           10EB6              D6B6  UNDEL.sh
+           10EBC              D6BC  UNDEL.s
+           10EC7              D6C7  UNDEL.t
+           10EE4              D6E4  UNDEL.sd
+           10EE7              D6E7  UNDEL.r
+           10EE8              D6E8  UNBT
+           10EF7              D6F7  UNIT
+           10F06              D706  UNIN
+           10F15              D715  S_UIN
+           10F2D              D72D  UNSM
+           10F2E              D72E  UNBW
+           10F2F              D72F  UNDU
+           10F30              D730  UNCT
+           10F31              D731  UNNW
+           10F32              D732  UNPT
+           10F33              D733  S_ZM
+           10F63              D763  S_UN
+           10F73              D773  S_UOF
+           10F7E              D77E  S_UBK
+           10F8D              D78D  S_UDU
+           10F91              D791  S_UNP
+
+---- Section ov16 -------------------------------------------------------------
+
+Real              Virtual           Name
+           11026              D426  WCN
+           11028              D428  WCSH
+           11029              D429  WCS
+           1102B              D42B  WCL
+           1102D              D42D  WCB
+           1102E              D42E  WCI
+           1102F              D42F  WCTOT
+           11033              D433  WCG
+           11035              D435  WCA
+           11037              D437  WCJ
+           11039              D439  WCW
+           1103B              D43B  WCC
+           1103D              D43D  WCLT
+           1104D              D44D  WCPC
+           1105D              D45D  WCKY
+           11062              D462  S_WCA
+           1106E              D46E  WCPAR
+           11095              D495  WCPAR.s
+           1109B              D49B  WCPAR.f
+           110AA              D4AA  WCPAR.n
+           110F3              D4F3  WCFILL
+           11107              D507  WCBACK
+           1111F              D51F  WCBACK.v
+           111B5              D5B5  WCBACK.od
+           111C0              D5C0  WCBACK.ms
+           111EB              D5EB  WCBACK.sn
+           111FB              D5FB  WCBACK.g0
+           11211              D611  WCFIL
+           1122E              D62E  WCFIL.g
+           1123E              D63E  WCFIL.j
+           11250              D650  WCFIL.w
+           11265              D665  WCFIL.c
+           11295              D695  WCFIL.b
+           112B3              D6B3  WCFIL.sh
+           112DF              D6DF  WCFIL.nj
+           112E6              D6E6  WCFIL.ng
+           112F4              D6F4  WCFIL.r
+           112F5              D6F5  WCNRM
+           112FB              D6FB  WCNRM.k
+           11312              D712  WCNRM.p
+           11318              D718  WCNRM.w
+           1132A              D72A  WCNRM.c
+           1134B              D74B  WCNRM.m
+           1135A              D75A  WCNRM.m1
+           1135E              D75E  WCNRM.s
+           1137E              D77E  WCNRM.nw
+           11387              D787  WCNRM.np
+           11398              D798  WCNRM.r
+           11399              D799  WCAD
+
+---- Section ov17 -------------------------------------------------------------
+
+Real              Virtual           Name
+           11420              D420  S_SMF
+           11430              D430  S_SMM
+           11440              D440  S_SMS
+           11451              D451  SCGO
+           114AD              D4AD  SCGO.fv
+           114C0              D4C0  SCGO.got
+           11545              D545  SCGO.fr
+           1157C              D57C  SCGO.gd
+           11592              D592  SCGO.m
+           11595              D595  SMZC
+           115A7              D5A7  SMZC.z
+           115CD              D5CD  SMZC.n
+           115E7              D5E7  SMZC.r
+           115E8              D5E8  SMX
+           115FE              D5FE  SMX.ld
+           1161F              D61F  SMX.h
+           1162B              D62B  SMCYC
+           11649              D649  SMCYC.ch
+           1165C              D65C  SMCYC.c
+           11660              D660  SMCYC.w
+           116CB              D6CB  SMCYC.r
+           116CC              D6CC  UNFIX
+           116E3              D6E3  UNFIX.f
+           116F4              D6F4  UNFIX.k
+           116FE              D6FE  UNFIX.e
+           11728              D728  UNFIX.n
+           1172B              D72B  UNFIX.m
+           11731              D731  S_WCD
+
+---- Section ov18 -------------------------------------------------------------
+
+Real              Virtual           Name
+           11820              D420  XRUN
+           11854              D454  XDONE
+           11874              D474  XT1
+           1187F              D47F  XT1.r
+           1188B              D48B  XT2
+           118AC              D4AC  XT2.nf
+           118C4              D4C4  XMREST
+           118D2              D4D2  XMREST.l
+           11912              D512  XMREST.do
+           1192D              D52D  XMREST.c
+           1193E              D53E  XMREST.k
+           11949              D549  XMREST.g
+           11954              D554  XMREST.nx
+           11955              D555  XMREST.n
+           11977              D577  XMREST.r
+           11978              D578  UNASSIGN
+           1198F              D58F  UNASSIGN.r
+           11990              D590  RABORT
+           1199E              D59E  RABORT.r
+
+---- Section ov20 -------------------------------------------------------------
+
+Real              Virtual           Name
+           12002              D402  UPREPN
+           12006              D406  UPREP
+           12008              D408  UPR
+           12025              D425  UPR.gs
+           12034              D434  UPR.rg
+           1209B              D49B  UPR.fv
+           120AA              D4AA  UPR.got
+           12127              D527  UPR.lp
+           1216B              D56B  UPR.go
+           12172              D572  UPR.nm
+           12186              D586  UAREA
+           12198              D598  UADJ
+           121AB              D5AB  UOK
+           121CB              D5CB  UOK.n
+           121CD              D5CD  UDROP
+           121F0              D5F0  UDROP.z
+           121F7              D5F7  UABCC
+           12200              D600  UABCC.r
+           12201              D601  UABCC.h
+           12282              D682  UABCC.sw
+           122A2              D6A2  UABCC.c
+           1231A              D71A  UABCC.dn
+           12333              D733  UABCC.m
+           12336              D736  UABCC.no
+           1233C              D73C  UG
+           12340              D740  UN
+           12344              D744  UNEW
+           12348              D748  UCNT
+           1234A              D74A  S_UNN
+           12356              D756  S_UNM
+           12366              D766  S_UNO
+           1236E              D76E  S_UAO
+           1237A              D77A  S_UAR
+
+---- Section ov19 -------------------------------------------------------------
+
+Real              Virtual           Name
+           12426              D426  BTSRC
+           12428              D428  BTDST
+           1242A              D42A  BTG0
+           1242E              D42E  BTLEN
+           12432              D432  BTNEW
+           12436              D436  BTCP
+           1243A              D43A  S_BTE
+           12449              D449  S_BTF
+           12457              D457  S_BTM
+           12467              D467  S_BTD
+           12475              D475  BTRUN
+           1247F              D47F  BTRUN.m
+           12482              D482  BTRUN.h
+           124AE              D4AE  BTRUN.ok
+           124C2              D4C2  BTRUN.fv
+           124D4              D4D4  BTRUN.got
+           124FE              D4FE  BTRUN.al
+           12516              D516  BTRUN.cl
+           12532              D532  BTRUN.c
+           1254C              D54C  BTRUN.iv
+           12552              D552  BTRUN.in
+           12578              D578  BTRUN.rec
+           125A4              D5A4  BTRUN.lp
+           125DC              D5DC  BTADJ
+           125FF              D5FF  BTADJ.in
+           12614              D614  BTADJ.r
+

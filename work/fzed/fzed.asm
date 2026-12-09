@@ -1953,48 +1953,6 @@ CHLOOP:             ; slices follow the source's loop mode; loop points map to t
     jnz .l
     ret
 CHLAY: db 0                 ; FZED41R: FZED 26 LAYOUT: 0 ONE KEY, 1 SPREAD, 2 SPREAD LOOP, 3 LAST WIDE (LOOPED)
-CHKEY:              ; FZED41R: slice CHI of NBND: the voice's keys (di+AEh highest, AFh lowest, B0h original) by LAYOUT
-    mov al,[CHI]
-    mov cl,[CHLAY]
-    cmp cl,3
-    jb .s
-    mov ah,[NBND]           ; LAST WIDE: the others one key each; the last an octave either side, above them
-    dec ah
-    cmp al,ah
-    jb .one
-    add al,36+12
-    mov dl,al
-    mov ah,al
-    sub ah,12
-    add al,12
-    jmp short .set
-.s: cmp cl,1
-    jb .one
-    push ax                 ; SPREAD: the keyboard's 61 keys shared out, each slice's own pitch in the middle of its
-    mov al,61               ; zone (at most an octave either side)
-    xor ah,ah
-    div byte [NBND]
-    cmp al,25
-    jbe .w
-    mov al,25
-.w: mov cl,al
-    pop ax
-    mul cl
-    add al,36
-    mov ah,al
-    mov dl,cl
-    shr dl,1
-    add dl,al
-    add al,cl
-    dec al
-    jmp short .set
-.one: add al,36
-    mov ah,al
-    mov dl,al
-.set: mov [di+0xae],al
-    mov [di+0xaf],ah
-    mov [di+0xb0],dl
-    ret
 CHPT:               ; slice point [di+bx] = slice start + slice length * (source point - GSAVE) / (AE - GSAVE)
     push bx
     mov ax,[si+bx]
@@ -2216,47 +2174,6 @@ DEC2:               ; al (0-99) -> two decimal digits at [di]
     xchg al,ah
     mov [di],ax
     ret
-WCOPY:              ; copy [NCNT]=CHL words from wave dx:ax to wave bx:cx (word addresses)
-    push es
-    shl ax,1                ; source byte address -> bank / offset
-    rcl dx,1
-    mov si,ax
-    mov [CHSB],dl
-    shl cx,1                ; destination
-    rcl bx,1
-    mov di,cx
-    mov [CHDB],bl
-    mov ax,0x1000
-    mov es,ax
-    in al,0x22
-    and al,0xc0
-    mov ah,al
-    mov bp,[CHL]
-.w: mov al,[CHSB]
-    and al,0x3f
-    or al,ah
-    out 0x22,al
-    mov dx,[es:si]
-    mov al,[CHDB]
-    and al,0x3f
-    or al,ah
-    out 0x22,al
-    mov [es:di],dx
-    inc si
-    inc si
-    jnz .s
-    inc byte [CHSB]
-.s: inc di
-    inc di
-    jnz .d
-    inc byte [CHDB]
-.d: sub bp,1
-    sbb word [CHL+2],0
-    mov dx,bp
-    or dx,[CHL+2]
-    jnz .w
-    pop es
-    ret
 RDW:                ; ax = sample at wave word address dx:ax
     push bx
     push cx
@@ -2330,16 +2247,6 @@ ZCNEAR:             ; dx:ax -> nearest zero crossing within 256 words (unchanged
 .f: add sp,4
     pop cx
     pop bx
-    ret
-ZCBACK:             ; dx:ax -> nearest zero crossing at or before, within 1024 words
-    push cx
-    mov cx,1024
-.l: call ZCAT
-    jz .r
-    sub ax,1
-    sbb dx,0
-    loop .l
-.r: pop cx
     ret
 SNAPV:              ; zero-crossing snap for start/end/loop edits (CC97 >= 43)
     cmp byte [ZCM],0
@@ -2447,14 +2354,6 @@ L61DB:
     add ax,0x2288
     mov si,ax
 L61F0:
-    ret
-L62D5:
-    push word 0x0
-    push word 0x40
-    push word 0x80
-    push word 0x33
-    call L6004
-    add sp,byte 0x8
     ret
 L6331:
     mov ax,[0x9d8]
@@ -2688,3 +2587,5 @@ section ov22 follows=ov21 vstart=0xD400         ; RH34: sector 70, MIDI RECEIVE
 %include "fx/ov22.asm"
 section ov23 follows=ov22 vstart=0xD400         ; RH38: sector 71, MIDI RECEIVE's bank
 %include "fx/ov23.asm"
+section ov24 follows=ov23 vstart=0xD400         ; RH41: sector 72, CHOP's slices (CHSLICE, CHFIN, CHKEY, WCOPY, CHCHAN, CHNMD)
+%include "fx/ov24.asm"

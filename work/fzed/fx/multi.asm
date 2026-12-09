@@ -552,7 +552,6 @@ LFOALL:             ; LFO 2 for every voice record that has a destination (bank 
     jmp LFO3RUN             ; RH29: then LFO 3 (fx/lfo3.asm)
 S_BE: db 'BANK 0 EMPTY',0
 S_NARM: db 'NOT ARMED',0     ; PERF40N: (moved from the low code for room)
-S_NEVF: db 'NO EMPTY VOICE',0
 S_NV: db 'NO VOICE CH00',0
 S_TM: db 'TOO MANY VOICES',0
 S_NBX: db 'NO FREE BANK',0

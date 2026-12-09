@@ -28,9 +28,13 @@ def midi(c,*bs):
     for b in bs: c.m[0x8d6+wp]=b; wp=(wp&0xff00)|((wp+1)&0xff)
     c.wr16(0x9d8,wp)
 def run(c,u,n):
-    for _ in range(n):
+    i=0
+    while i<n:
         if c.exited: return
-        u.tick(); c.step()
+        if c.m[c.ip]==0x90:
+            k=c.idle(u,n-i)
+            if k: i+=k; continue
+        u.tick(); c.step(); i+=1
 def lcd(c,k=3): return [x[2] for x in c.log if x[0]=='lcd'][-k:]
 print('=== empty voice, record, assign, perf CCs, ESC')
 c=mk(0); u=UART(c,per=300); run(c,u,3_000_000); print(lcd(c,4))

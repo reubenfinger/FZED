@@ -1,5 +1,16 @@
 # FZED Menu Revision
 
+## More Room In The Always-Loaded Code (next, RH41)
+
+- FZED: about 510 bytes more free in the always-loaded code (646 -> 1,156), for what comes next (the scheduler). Nothing works differently, except as below. Moved out:
+  - CHOP's slice step (CHSLICE, CHFIN and their helpers CHKEY, WCOPY, CHCHAN, CHNMD) into a new overlay, sector 72; tools overlay 2 gets the slice tools (SLTOOL, note names) from tools overlay 1, and ZCBACK goes to tools overlay 1.
+  - MIDI SEND's start (the voice, its area, the first message) into the receive bank overlay (sector 71). The sending itself stays where it was.
+  - Leaving FZED's LFO 3 and LCD helpers into the exit overlay.
+- FZED: starting MIDI SEND now loads an overlay, so, as with any tool that does, live FX are turned off first, and in capture mode it says TOOLS NOT LOADED instead of sending.
+- Editor: about a third of the size (FZED.html 1.48 MB -> 0.41 MB, the zip 527 KB -> 221 KB), working the same: only the 58 icons it uses (from 1,600), the control profile packed (854 KB -> 139 KB) and expanded when the page opens, the zip without the separate editor files (FZED.html holds them), three unused functions gone. The profile now names the built program (fzedflat.bin) instead of a copy of fzed.asm.
+- Repositories: old build snapshots, early research scripts, editor leftovers and the dead filter / Karplus-Strong sources removed or archived (all kept in git history).
+- Tests: the regression runs from the repo (work/fzed/tests/regress.py, with its baseline builds in tests/baselines), in parallel, with a faster emulator: about 8 minutes instead of 90. The CHOP tests are part of it now.
+
 ## Choose Voices To Get, Replace On Send (next, RH40)
 
 - FZED: **FZED 47 SEND WHICH**: 1-64 makes the next MIDI SEND send that voice instead of the edit voice (once; 0 the edit voice). The header's version byte now carries the voice's number (40h + n - 1); editors before RH40 ignore it.

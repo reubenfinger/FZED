@@ -162,6 +162,20 @@ RABORT:
     call ABORT
 .r: ret
 
+; RH41: from the code sectors (fzed.asm, fx/lfo3.asm), for room: only leaving FZED uses them
+LF3OFF:             ; leaving FZED: LFO 3's effect off (as LFO 2's)
+    call LF3IN
+    call LFOOFF
+    jmp LF3OUT
+L62D5:
+    push word 0x0
+    push word 0x40
+    push word 0x80
+    push word 0x33
+    call L6004
+    add sp,byte 0x8
+    ret
+
 %if ($-$$) > 0x3B8              ; (the FZ calls' stack reaches down to about D7ECh: D7B8h-D7BDh stays clear)
 %error the exit overlay reaches the top of its sector
 %endif

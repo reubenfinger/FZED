@@ -189,94 +189,6 @@ TRANS:              ; transient detector: up to N-1 onsets after the start
     push ds
     pop es
     jmp MKBND.end
-SLTOOL:             ; 122 SLICE, 123 move it, 124 its lowest key, 125 its highest key, 127 its output (bl), value al
-    mov cl,[CHCNT]
-    or cl,cl
-    jz .r
-    cmp bl,127
-    jnz .k1
-    call .sb                ; 127 SLICE OUTPUT: this slice only (OFF / 1-8, as parameter 121)
-    push bx
-    call OUTB
-    pop bx
-    mov [bx+0x182],ah
-    mov al,[SLSEL]
-    inc ax
-    mov di,S_SO+2
-    call DEC2
-    mov bx,S_SO
-    jmp OUTM
-.k1:
-    cmp bl,122
-    jnz .k
-    mov cl,[CHN]            ; 122 SLICE: 0-127 over the slice count asked for (CC99), as Gills shows it
-    mul cl
-    shl ax,1
-    cmp ah,[CHCNT]
-    jae .nm
-    mov [SLSEL],ah
-    jmp .show
-.nm: mov al,ah              ; (a transient chop found fewer: that slice wasn't made)
-    inc ax
-    mov di,S_NM+2
-    call DEC2
-    mov bx,S_NM
-    jmp NMSG
-.k: mov dh,bl
-    call .sb
-    and al,0x7f
-    mov dl,66               ; 125: highest = original + value (semitones)
-    cmp dh,124
-    jb .mv
-    mov ah,[bx+0x102]       ; PERF40E: 124 / 125 are semitones from the original key (Gills sends 0-24)
-    ja .hi
-    neg al                  ; 124: lowest = original - value
-    inc dx
-.hi: add al,ah
-    jmp .set
-.mv: mov ah,al              ; 123: move the slice, keeping its width (original key = the value)
-    sub ah,[bx+0x102]
-    add [bx+2],ah
-    add [bx+0x42],ah
-    mov dl,68
-.set: call BKKEY.set        ; store and keep lowest <= original <= highest, within 3 octaves
-    shl di,1                ; the slice voice takes the same keys (the FZ ignores keys outside a voice's range)
-    mov si,[di+CHV]
-    mov al,[bx+2]
-    mov [si+0xae],al
-    mov al,[bx+0x42]
-    mov [si+0xaf],al
-    mov al,[bx+0x102]
-    mov [si+0xb0],al
-.show: call .sb             ; 'SL01 C_2-C_2-C_2' (PERF40H: note names): slice, lowest, original, highest (DEC3 uses bx)
-    mov si,bx
-    mov al,[SLSEL]
-    inc ax
-    mov di,S_SL+2
-    call DEC2
-    mov al,[si+0x42]
-    mov di,S_SL+5
-    call NOTE3
-    mov al,[si+0x102]
-    mov di,S_SL+9
-    call NOTE3
-    mov al,[si+2]
-    mov di,S_SL+13
-    call NOTE3
-    mov bx,S_SL
-    jmp NMSG
-.r: ret
-.sb: mov bl,[SLSEL]         ; bx = CHOP bank + slice, di = slice (kept inside the chop)
-    xor bh,bh
-    cmp bl,[CHCNT]
-    jb .sb1
-    mov bl,[CHCNT]
-    dec bx
-    mov [SLSEL],bl
-.sb1: mov di,bx
-    call ADDCB              ; (PERF40J: this chop's places)
-    nop
-    ret
 
 VFULL:              ; PERF40B parameter 7 VOICE INIT, full: the voice's filter and envelopes, LFO 1, key follow,
     mov byte [MXQ],1        ; rate scaling and velocity, and PERF's extras for it (LFO 2, matrix, pattern, glide). The
@@ -322,9 +234,18 @@ VFR: db 0x7d,5,0xc0, 0x85,5,0              ; amp envelope steps 4-8: falling, le
      db 0xa1,13,0                          ; LFO 1 pitch / amp / filter / resonance depth; velocity > resonance, key
 .e:                                         ; follow, rate scaling and velocity amounts (A5h-ADh) neutral
 S_VF:  db 'VOICE INIT: ALL ',0
-S_SL:  db 'SL00 C_2-C_2-C_2',0
-S_SO:  db 'SL00 ->OFF      ',0
-S_NM:  db 'SL00 NOT MADE   ',0
+; RH41: ZCBACK from the code sectors (fzed.asm), for room: only TRANS uses it
+ZCBACK:             ; dx:ax -> nearest zero crossing at or before, within 1024 words
+    push cx
+    mov cx,1024
+.l: call ZCAT
+    jz .r
+    sub ax,1
+    sbb dx,0
+    loop .l
+.r: pop cx
+    ret
+
 %if ($-$$) > 0x3BE
 %error tools overlay reaches its end signature (D7BEh)
 %endif

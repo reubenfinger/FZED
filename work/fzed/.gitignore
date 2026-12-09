@@ -3,3 +3,6 @@
 /fzedflat.bin
 /fzed.map
 /FZ1_FZED.img
+tests/fzedflat.bin
+tests/fzed.map
+tests/__pycache__/

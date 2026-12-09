@@ -142,11 +142,11 @@ with tempfile.TemporaryDirectory(prefix='fz_editor_profile_',dir='/tmp') as temp
             name='CUTOFF' if control['slot']==3 else 'RESONANCE'
             control['values']=[f'{name} {control["wireValues"][r]:03d}' for r in range(128)]
     profile = {'format':'fz-core110-profile-v1','target':'FZED','hardwareVerified':False,
-        'firmwareSourceSHA256':hashlib.sha256(next(p for p in (ROOT/'outputs/FZ1_FZED.asm',ROOT/'outputs/FZ1_FZED40N.asm') if p.exists()).read_bytes()).hexdigest(),
+        'firmwareSHA256':hashlib.sha256((ROOT/'work/fzed/fzedflat.bin').read_bytes()).hexdigest(),   # RH41: the built program
         'sourceCore':'Core110','coreSHA256':hashlib.sha256(CORE.read_bytes()).hexdigest(),
         'headerSHA256':hashlib.sha256(HEADER.read_bytes()).hexdigest(),
         'controls':controls}
     APP.mkdir(parents=True,exist_ok=True)
-    (APP/'profile.js').write_text('"use strict";\nwindow.FZ_PROFILE = '+json.dumps(profile,separators=(',',':'))+';\n')
+    import profile_codec; profile_codec.write(APP/'profile.js', profile)   # RH41: packed
     print(json.dumps({'controls':len(controls),'raw_value_checks':len(controls)*128,
                       'sourceCoreSHA256':profile['coreSHA256']}))

@@ -31,9 +31,12 @@ def boot(flat, evmode, extra=None):
         oi()
     c.int3 = i3
     u = UART(c, per=300)
-    for _ in range(3_000_000):
+    i = 0
+    while i < 3_000_000:
         if c.exited: break
-        u.tick(); c.step()
+        k = c.idle(u, 3_000_000 - i)
+        if k: i += k; continue
+        u.tick(); c.step(); i += 1
     return c, loads, minsp[0]
 
 def midi(c, *bs):
@@ -68,7 +71,11 @@ for evmode, name in ((0x1d7, 'voice in the edit buffer'), (0, 'empty edit voice'
     uo = UART(o, per=300); un = UART(n, per=300)
     for c, u in ((o, uo), (n, un)):
         midi(c, 0xb0, 74, 0x34); midi(c, 0xb0, 70, 40)
-        for _ in range(400_000): u.tick(); c.step()
+        i = 0
+        while i < 400_000:
+            k = c.idle(u, 400_000 - i)
+            if k: i += k; continue
+            u.tick(); c.step(); i += 1
     d2 = [a for lo, hi in ((0x8000, 0x8400), (0xBE00, 0xD400)) for a in range(lo, hi) if o.m[a] != n.m[a] and a not in (0x55F6, 0x55F7)]
     check(not d2 and [x for x in o.log if x[0] == 'lcd'] == [x for x in n.log if x[0] == 'lcd'],
           '%s: then CC74 and CC70: same RAM and LCD (%d bytes differ)' % (name, len(d2)))

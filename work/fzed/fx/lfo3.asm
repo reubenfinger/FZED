@@ -70,10 +70,6 @@ LF3CC:              ; STRP: FZED 39-43 (bl = 89-93, the LFO 2 CC it stands for),
     mov word [LOUT],0x8000  ; (LFOOFF cleared the controller bytes LFO 2 may be using: it writes them again)
     ret
 
-LF3OFF:             ; leaving FZED: LFO 3's effect off (as LFO 2's)
-    call LF3IN
-    call LFOOFF
-    jmp LF3OUT
 
 LFO3RUN:            ; LFOALL's end: LFO 3 on the active voice record, if it has a destination or the matrix uses it
     mov al,[MXL3N]
