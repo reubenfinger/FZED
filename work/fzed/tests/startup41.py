@@ -58,7 +58,7 @@ for evmode, name in ((0x1d7, 'voice in the edit buffer'), (0, 'empty edit voice'
     diffs = []
     for lo, hi in ((0x0000, 0x6000), (0x8000, 0x8400), (0xBE00, 0xD400)):
         for a in range(lo, hi):
-            if o.m[a] != n.m[a] and a not in (0x55F6, 0x55F7): diffs.append(a)   # (L6004's saved return address)
+            if o.m[a] != n.m[a] and a not in (0x55F6, 0x55F7) and not 0x80 <= a < 0x84: diffs.append(a)   # (L6004's saved return address; RH42: vector 20h, the timer hook)
     check(not diffs, '%s: RAM after start-up the same (%d bytes differ%s)' % (name, len(diffs), (': ' + ' '.join('%04X' % a for a in diffs[:12])) if diffs else ''))
     # call numbers and arguments, code addresses aside (return addresses and string pointers moved; the strings are
     # compared through the LCD lines)

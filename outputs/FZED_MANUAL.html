@@ -35,6 +35,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e5eeea;padding:16px;
 </ul>
 <p>The bank is the first empty one on the FZ; a bank holds 64 places. If something stops the batch, what was not sent stays in the list.</p>
 <h3>FZ Voices (RH37)</h3>
+<p><strong>Loop time</strong> (sidebar, RH42) asks the FZ for FZED 48 LOOP TIME: its display shows the main loop's longest pass and the longest MIDI clock wait since the last look. <strong>Rate convert</strong> (RH43): pick a rate and press it; the FZ copies its edit voice into a new voice at that rate and shows the new voice's number. <strong>Auto root</strong> (RH43): the FZ finds the edit voice's pitch and sets its original key. <strong>Loop crossfade</strong> (RH43): pick an amount and press it; the FZ smooths the loop's join (A/B undoes it).</p>
+<p>Names (RH43): a finished take is named <code>TAKE001 36K</code> unless the voice already has a name of its own; CHOP's slices are named after their source and their number (<code>BREAKBEAT 03</code>).</p>
 <p><strong>FZ voices</strong> (sidebar) lists all 64 of the FZ's voices: name, play mode word, loops, memory area and size, play range, key range and centre, rate, and a state: holds a sound, counted as a voice but holding no memory, or empty. <strong>Save as text</strong> keeps the list. It sends FZED 46 VOICE TABLE and needs both MIDI cables.</p>
 <p>RH40: the voices that hold a sound are listed with a tick box each (the full 64-slot table is folded below them). Tick some (or <strong>Select all</strong>), then:
 - <strong>Open in sample view</strong>: the first one ticked, as Get voice does, and the view remembers which voice it came from.
@@ -2148,6 +2150,26 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 <td>Send Which</td>
 <td>FZED 47</td>
 <td>RH40: 0 the edit voice; 1-64 that voice, for the next MIDI SEND only (then the edit voice again)</td>
+</tr>
+<tr>
+<td>Loop Time</td>
+<td>FZED 48</td>
+<td>RH42: 64-127 shows 'L012.3  C004.5MS': the main loop's longest pass and the longest wait of a MIDI clock byte (ms) since the last look, then starts both again</td>
+</tr>
+<tr>
+<td>Rate Convert</td>
+<td>FZED 49</td>
+<td>RH43: below 64 arms; 64-79 36K, 80-95 18K, 96-111 9K, 112-127 4.5K: the edit voice copied into a new voice at that rate (start, end and loops kept in place, named 'NAME 18K'); the source is left as it was</td>
+</tr>
+<tr>
+<td>Auto Root</td>
+<td>FZED 50</td>
+<td>RH43: below 64 arms; 64-127 finds the edit voice's pitch and sets its original key to the nearest note ('ROOT: A_3'); no clear pitch: left alone</td>
+</tr>
+<tr>
+<td>Loop Xfade</td>
+<td>FZED 51</td>
+<td>RH43: below 64 arms; 64-127 (1/64 .. all of what fits) blends the loop's end into the words before its start; undo copy first (A/B)</td>
 </tr>
 <tr>
 <td>Render FX</td>

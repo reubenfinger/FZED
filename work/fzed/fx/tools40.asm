@@ -165,7 +165,7 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     jmp OVCALL
 .a1: cmp bl,10
     jae .dis
-    jmp short .s10
+    jmp .s10                ; (RH43: near: the tools after .s47 pushed .s10 out of reach)
 .s38: jnz .s39                ; RH28: 38 A/B (the undo overlay, disk sector 64)
     push word UABCC
     push word 0x4040
@@ -187,9 +187,67 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     jnz .s47
     jmp MDTCC
 .s47: cmp bl,27               ; RH40: 47 SEND WHICH (0 the edit voice, 1-64 that voice, for the next MIDI SEND)
-    jnz .s10
+    jnz .s48
     mov [MDWH],al
     ret
+.s48: cmp bl,28               ; RH42: 48 LOOP TIME (64-127): the longest pass and clock wait on the LCD (fx/ov24.asm)
+    jnz .s49
+    cmp al,64
+    jb .r48
+    push word LPSHOW
+    push word 0x4048
+    jmp OVCALL
+.r48: ret
+.s49: cmp bl,29               ; RH43: 49 RATE CONVERT: below 64 arms; 64-79 36K, 80-95 18K, 96-111 9K, 112-127 4.5K
+    jnz .s50                ; converts the edit voice into a new voice, once (fx/ov25.asm)
+    cmp al,64
+    jae .c49
+    mov byte [RCARM],0
+    ret
+.c49: cmp byte [RCARM],0
+    jnz .r48
+    mov byte [RCARM],1
+    sub al,64
+    shr al,1
+    shr al,1
+    shr al,1
+    shr al,1
+    push word RCONV
+    push word 0x4049
+    jmp OVCALL
+.s50: cmp bl,30               ; RH43: 50 AUTO ROOT: below 64 arms; 64-127 sets the edit voice's original key to its
+    jnz .s51                ; pitch, once (fx/ov26.asm)
+    cmp al,64
+    jae .c50
+    mov byte [RTARM],0
+    ret
+.c50: cmp byte [RTARM],0
+    jnz .r50
+    mov byte [RTARM],1
+    push word RTGO
+    push word 0x404A
+    jmp OVCALL
+.r50: ret
+.s51: cmp bl,31               ; RH43: 51 LOOP XFADE: below 64 arms; 64-127 (the amount, 1/64 .. all) blends the loop's
+    jnz .s10                ; end into what leads to its start, once: the undo copy first, then fx/ov27.asm
+    cmp al,64
+    jae .c51
+    mov byte [XFARM],0
+    ret
+.c51: cmp byte [XFARM],0
+    jnz .r50
+    mov byte [XFARM],1
+    mov [XFV],al
+    mov ah,[RST]            ; not while armed / waiting / recording
+    dec ah
+    cmp ah,3
+    jb .r50
+    push word XFGO
+    push word 0x404B
+    push word UPCH
+    push word UPREPN
+    push word 0x4040
+    jmp OVCALL
 .s10: cmp byte [STSEL],11     ; PERF40H: 11 voice pick, 12 voice select, 13 exit: tools overlay 3
     jb .s
     cmp byte [STSEL],16     ; PERF40L: 16-18 (next, order, skew) are STRETCH too
@@ -367,3 +425,7 @@ VLINE:              ; si = voice, al = first character: 'V05 name' on line 2 ('V
 S_L2: db 'V00 EMPTY       ',0
 S_OVD: db 'TOOLS NOT LOADED',0
 S_OUT: db 'OUTPUT OFF',0
+RCARM: db 0                 ; RH43: FZED 49 armed (0) / done (1)
+RTARM: db 0                 ; RH43: FZED 50 armed (0) / done (1)
+XFARM: db 0                 ; RH43: FZED 51 armed (0) / done (1)
+XFV: db 0                   ; RH43: its amount (64-127)

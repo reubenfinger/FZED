@@ -216,6 +216,7 @@ RTSCAN:             ; review diff B2: every pass, first take the realtime bytes 
     mov al,[bx+0x8d6]
     cmp al,0xf8
     jb .l
+    call SCHLATE            ; RH42: how long the clock byte waited (FZED 48 LOOP TIME)
     call RTB2
     jmp .l
 .g: call RGUARD             ; review diff C1 (fzed.asm): a backlog of 200 bytes or more is dropped before the ring wraps

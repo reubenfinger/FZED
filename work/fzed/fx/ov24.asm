@@ -56,6 +56,7 @@ CHSLICE:            ; FZED41H (from CHOP in fzed.asm, for room): 4. each slice; 
     call MOVB
     pop di
     pop si
+    call SLNAME             ; RH43: 'BREAK 03' (the copy gave it the source's name)
     mov word [di+0x12],0x0808   ; one-shot, loops parked at the slice end, no loop time
     mov ax,[di+0xc]
     mov dx,[di+0xe]
@@ -234,6 +235,67 @@ CHNMD: mov di,[CHBANK]      ; PERF40J: where the CHOP name's 'Vnn' goes; for a t
     jz .r
     mov di,0x800C-0x287
 .r: ret
+
+SLNAME:             ; RH43: slice CHI (voice di) named after its source, up to 9 characters, and its number: 'BREAK 03'
+    push si                 ; ('SLICE 03' if the source has no name); keeps si, di
+    lea bx,[di+0xb2]
+    mov cx,9
+.t: mov si,cx
+    cmp byte [bx+si-1],' '
+    ja .f
+    loop .t
+    mov word [bx],'SL'
+    mov word [bx+2],'IC'
+    mov byte [bx+4],'E'
+    mov cx,5
+.f: add bx,cx
+    mov byte [bx],' '
+    mov al,[CHI]
+    inc al
+    push di
+    lea di,[bx+1]
+    call DEC2
+    pop di
+    add bx,3
+.p: lea ax,[di+0xbe]        ; the rest of the 12 characters: spaces
+    cmp bx,ax
+    jae .r
+    mov byte [bx],' '
+    inc bx
+    jmp short .p
+.r: pop si
+    ret
+LPSHOW:             ; RH42: FZED 48 LOOP TIME: 'L012.3 C004.5 MS': the main loop's longest pass and the longest wait of
+    mov ax,[LPMX]           ; a MIDI clock byte (ms, since the last look; fx/sched.asm), then both start again
+    mov di,S_LPT+1
+    call .t
+    mov ax,[SCHLM]
+    mov di,S_LPT+9
+    call .t
+    xor ax,ax
+    mov [LPMX],ax
+    mov [SCHLM],ax
+    mov bx,S_LPT
+    jmp NMSG
+.t: mov cx,99               ; [40Ah] units (20h a tick of 0.3086 ms) -> 0.1 ms: x 99 / 1024
+    mul cx
+    mov al,ah
+    mov ah,dl
+    shr ax,1
+    shr ax,1
+    cmp ax,9999
+    jbe .k
+    mov ax,9999
+.k: xor dx,dx
+    mov bx,10
+    div bx                  ; ax = whole ms, dx = tenths
+    add dl,'0'
+    mov [di+4],dl
+    xor dx,dx
+    add di,2
+    mov cx,3
+    jmp DECN
+S_LPT: db 'L000.0  C000.0MS',0
 
 %if ($-$$) > 0x3A0
 %error the CHOP slices overlay reaches the top of its sector (keep D7A0h-D7BDh clear for the FZ-call stack margin)

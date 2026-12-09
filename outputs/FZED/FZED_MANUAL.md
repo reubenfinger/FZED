@@ -49,6 +49,10 @@ The bank is the first empty one on the FZ; a bank holds 64 places. If something 
 
 ### FZ Voices (RH37)
 
+**Loop time** (sidebar, RH42) asks the FZ for FZED 48 LOOP TIME: its display shows the main loop's longest pass and the longest MIDI clock wait since the last look. **Rate convert** (RH43): pick a rate and press it; the FZ copies its edit voice into a new voice at that rate and shows the new voice's number. **Auto root** (RH43): the FZ finds the edit voice's pitch and sets its original key. **Loop crossfade** (RH43): pick an amount and press it; the FZ smooths the loop's join (A/B undoes it).
+
+Names (RH43): a finished take is named `TAKE001 36K ` unless the voice already has a name of its own; CHOP's slices are named after their source and their number (`BREAKBEAT 03`).
+
 **FZ voices** (sidebar) lists all 64 of the FZ's voices: name, play mode word, loops, memory area and size, play range, key range and centre, rate, and a state: holds a sound, counted as a voice but holding no memory, or empty. **Save as text** keeps the list. It sends FZED 46 VOICE TABLE and needs both MIDI cables.
 
 RH40: the voices that hold a sound are listed with a tick box each (the full 64-slot table is folded below them). Tick some (or **Select all**), then:
@@ -907,6 +911,10 @@ The **Values** column gives the value FZED receives and what it means. Where a r
 | Status Out | FZED 24 | OFF 0-63; ON 64-127 (sends CC3 on channel 16: 0-6 record state IDLE, ARMED, WAIT, REC, DONE, USED, NO MEMORY; RH32: 8 / 9 input gain 0 dB / -20 dB; 16-19 rate 36K, 18K, 9K, 4.5K; RH32: 32-63 trigger level, 32 + T / 8; 64 + slice count. Gills Core 150 or later needed from RH32) |
 | MIDI Send | FZED 45 | below 64 arms; 120-127 sends the edit voice to MIDI OUT as FZED System Exclusive (again while sending: cancel). See Getting A Voice From The FZ (RH33) |
 | Send Which | FZED 47 | RH40: 0 the edit voice; 1-64 that voice, for the next MIDI SEND only (then the edit voice again) |
+| Loop Time | FZED 48 | RH42: 64-127 shows 'L012.3  C004.5MS': the main loop's longest pass and the longest wait of a MIDI clock byte (ms) since the last look, then starts both again |
+| Rate Convert | FZED 49 | RH43: below 64 arms; 64-79 36K, 80-95 18K, 96-111 9K, 112-127 4.5K: the edit voice copied into a new voice at that rate (start, end and loops kept in place, named 'NAME 18K'); the source is left as it was |
+| Auto Root | FZED 50 | RH43: below 64 arms; 64-127 finds the edit voice's pitch and sets its original key to the nearest note ('ROOT: A_3'); no clear pitch: left alone |
+| Loop Xfade | FZED 51 | RH43: below 64 arms; 64-127 (1/64 .. all of what fits) blends the loop's end into the words before its start; undo copy first (A/B) |
 | Render FX | FZED 34 | below 64 arms, 120-127 renders the FX Type effect, whatever EXT module is chosen (the module stays chosen) |
 | Exit FZED | FZED 14, then FZED 13 | FZED 13 = 0-63 leaves as ESC (edits put back). To leave as ENTER, first set FZED 14 to what is kept (0-42 the sound edits, 43-85 all of the edit voice, 86-127 everything, bank voices too), then FZED 13 = 64-127 |
 

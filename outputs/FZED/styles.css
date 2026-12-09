@@ -179,3 +179,6 @@ header label:has(#followMode){gap:7px}
 .vt-row{display:grid;grid-template-columns:22px 44px 1fr auto;gap:8px;align-items:center;padding:3px 6px;border-radius:4px;cursor:pointer}
 .vt-row:hover{background:rgba(127,127,127,.12)}
 .vt-v{font-variant-numeric:tabular-nums;opacity:.8}
+
+/* RH43: Rate convert, a rate and a button side by side */
+.rate-conv{display:flex;gap:6px;align-items:stretch}.rate-conv select{flex:0 0 auto}.rate-conv button{flex:1}

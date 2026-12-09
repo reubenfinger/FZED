@@ -81,6 +81,18 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await page.waitForSelector('#batchView[open]',{timeout:15000});
  const bn=await page.locator('#batList .bat-name').allInnerTexts();
  check(bn.length>=3&&bn.includes('KICK')&&bn.includes('SNARE'),'Selected to Batch: '+bn.join(', '));
+ // RH42: Loop time sends FZED 48 (0, then 127)
+ await page.locator('#batchView').evaluate(d=>d.close()).catch(()=>{});
+ await page.locator('#loopTime').click();await page.waitForTimeout(400);
+ const lt=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===48).map(x=>x[2]));
+ check(JSON.stringify(lt)==='[0,127]','Loop time sends FZED 48 0, 127 ('+JSON.stringify(lt)+')');
+ // RH43: Rate convert sends FZED 49 0, then the rate's zone (9K: 64 + 32 + 8)
+ await page.selectOption('#rateTo','2');await page.locator('#rateConv').click();await page.waitForTimeout(400);
+ const rc=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===49).map(x=>x[2]));
+ check(JSON.stringify(rc)==='[0,104]','Rate convert sends FZED 49 0, 104 ('+JSON.stringify(rc)+')');
+ await page.locator('#autoRoot').click();await page.selectOption('#xfAmt','95');await page.locator('#loopXf').click();await page.waitForTimeout(500);
+ const ar=await page.evaluate(()=>[50,51].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
+ check(JSON.stringify(ar)==='[[0,127],[0,95]]','Auto root sends FZED 50 0, 127; Loop crossfade FZED 51 0, 95 ('+JSON.stringify(ar)+')');
  check(errors.length===0,'no page errors '+JSON.stringify(errors));
  await browser.close();server.close();console.log(ok?'ALL PASS':'SOME FAIL');process.exit(ok?0:1);
 })();

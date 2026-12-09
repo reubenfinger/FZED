@@ -1,5 +1,20 @@
 # FZED Menu Revision
 
+## Auto-Naming, RATE CONVERT, AUTO ROOT, LOOP XFADE (next, RH43)
+
+- FZED: **auto-naming**. A finished take (RECORD) is named `TAKE001 36K ` (a count since FZED started, and its rate), unless the voice already has a name of its own; a voice still called TAKE... gets the next number. CHOP's slices are named after their source (its first 9 characters) and their number: `BREAKBEAT 03`, or `SLICE 03` when the source has no name. (Capture takes, which reuse one voice, are left as they are.)
+- FZED: **FZED 49 RATE CONVERT**: below 64 arms; then 64-79 36K, 80-95 18K, 96-111 9K, 112-127 4.5K copies the edit voice into a new voice (the first empty one) at that rate, once. Down, each 2, 4 or 8 words become their average (a half, a quarter or an eighth of the memory; the average is its own anti-alias filter); up, straight lines between the words. Start, end and the 8 loops stay on the same place in the sound, the rest of the voice is copied, and it is named after the source and the rate: `BREAKBE 18K `. The FZ shows `RATE 18K : V07`; the source is left as it was, so it can be deleted to free its memory. Refused for the same rate (RATE: SAME), an empty voice, while recording, or without a free voice or memory. Its own overlay, sector 73.
+- FZED: **FZED 50 AUTO ROOT**: below 64 arms; 64-127 finds the edit voice's pitch and sets its original key to the nearest note, so it plays in tune across the keyboard. It listens to the sustain loop if there is one, else from an eighth of the way in (past the attack), 57 ms taken down to 4.5 kHz; pitches from 35 Hz to 1.1 kHz. The FZ shows `ROOT: A_3`; a sound with no clear pitch (drums, noise) is left alone (`ROOT: NO PITCH`). Its own overlay, sector 74.
+- FZED: **FZED 51 LOOP XFADE**: below 64 arms; 64-127 is the amount (1/64 .. all). The loop's last words are blended, little by little, into the words leading to its start, so the jump back is smooth; at most half the loop, and no more than there is before the loop's start. The sustain loop, or else the end loop. An undo copy is made first, so A/B gets the sound back. The FZ shows `XFADE 01500 W`. Its own overlay, sector 75.
+- Editor: **Loop time** (FZED 48), **Rate convert** (a rate and a button, FZED 49), **Auto root** (FZED 50) and **Loop crossfade** (an amount and a button, FZED 51) in the sidebar.
+- Build: a NASM warning now stops the build (one short jump had gone out of reach and assembled wrong before it was caught here).
+
+## Loop Timing And The Timer Hook (next, RH42)
+
+- FZED: **FZED 48 LOOP TIME** (64-127) shows two times on the LCD, then starts both again: `L012.3  C004.5MS` = the main loop's longest pass (its work; the idle delay and the armed poll are left out) and the longest time a MIDI clock byte waited before FZED took it, since the last look. Use it while playing, with live FX, a capture, MIDI clock running: it says how much the scheduler would tighten things.
+- FZED: the start of the scheduler: a short handler on the FZ's timer interrupt (vector 20h, about 3,240 ticks a second) notes each MIDI clock byte the moment it arrives, then hands on to the FZ's own handler. It is put in at start-up and taken out before leaving (and again if leaving fails). The arpeggiator / pattern sequencer will hang their timing on it.
+- Tests: the regression has 47 tests now (the 17 older ones that still pass joined it; 30 that no longer fit went to tests/archive with a note why).
+
 ## More Room In The Always-Loaded Code (next, RH41)
 
 - FZED: about 510 bytes more free in the always-loaded code (646 -> 1,156), for what comes next (the scheduler). Nothing works differently, except as below. Moved out:

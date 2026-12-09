@@ -152,4 +152,4 @@ NEWTK:              ; FZED41O: a finished recording (si = the voice): mode NORMA
     pop si
     and byte [STSU],0x7f
     mov byte [STMV],0
-    ret
+    jmp TKNAME              ; RH43: and its name (fx/names.asm)

@@ -279,6 +279,9 @@ class CPU:
             if reg==6 and w: s.push(x); return
             if reg==2 and w: s.push(s.ip); s.ip=x; return
             if reg==4 and w: s.ip=x; return
+            if reg==5 and w and a is not None:      # RH42: JMP FAR [m] (segment must be 0, as everything here)
+                if s.rd16((a+2)&0xffff): raise Bad('far jump to segment %x'%s.rd16((a+2)&0xffff))
+                s.ip=x; return
             raise Bad('grp5 %d'%reg)
         raise Bad('opcode %02x at %04x'%(op,start))
     def idle(s,u,budget):
@@ -365,3 +368,10 @@ for _o in (0xc0,0xc1,0xd0,0xd1,0xd2,0xd3): FAST[_o]=_shf
 FAST[0x84]=FAST[0x85]=_test; FAST[0x8d]=_lea
 FAST[0xa0]=_ma0; FAST[0xa1]=_ma1; FAST[0xa2]=_ma2; FAST[0xa3]=_ma3
 FAST[0xc6]=FAST[0xc7]=_movmi
+def _les(s,op):     # LES r16,m32 (RH41: wave40's overlay code uses it)
+    mod,reg,rm,a=s.modrm(); s.r[R16[reg]]=s.rd16(a); s.es=s.rd16((a+2)&0xffff)
+FAST[0xc4]=_les
+def _iret(s,op):     # RH42: IRET (the timer hook's test returns through one)
+    s.ip=s.pop(); cs=s.pop(); v=s.pop(); s.cf=v&1; s.zf=(v>>6)&1; s.sf=(v>>7)&1; s.df=(v>>10)&1; s.of=(v>>11)&1
+    if cs: raise Bad('iret to segment %x'%cs)
+FAST[0xcf]=_iret

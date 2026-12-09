@@ -1219,6 +1219,10 @@ batchInit();
 $('batchOpen').onclick=()=>{const d=$('batchView');if(!d.open)d.showModal();batchShow();};
 $('getVoice').onclick=()=>getVoice(0);
 $('fzVoices').onclick=fzVoices;
+$('rateConv').onclick=()=>{const r=Number($('rateTo').value);if(enqueue([...mux(49,0),...mux(49,64+16*r+8)],'RATE CONVERT'))status(`RATE CONVERT to ${['36K','18K','9K','4.5K'][r]}: the new voice's number shows on the FZ`);};   // RH43
+$('autoRoot').onclick=()=>{if(enqueue([...mux(50,0),...mux(50,127)],'AUTO ROOT'))status('AUTO ROOT: the FZ shows the note it found');};   // RH43
+$('loopXf').onclick=()=>{if(enqueue([...mux(51,0),...mux(51,Number($('xfAmt').value))],'LOOP XFADE'))status('LOOP XFADE: the FZ shows the words blended (A/B undoes it)');};   // RH43
+$('loopTime').onclick=()=>{if(enqueue([...mux(48,0),...mux(48,127)],'LOOP TIME'))status('LOOP TIME: see the FZ\'s display');};   // RH42: output only
 $('sampleOpen').onclick=()=>{if(smp.f){const d=$('sampleView');if(!d.open)d.show();requestAnimationFrame(smpInfo);}else sendVoice();};
 $('sendVoice').onclick=sendVoice;
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({format:STORAGE,layout:110,target:profile.target,sourceCore:profile.sourceCore,values:state.values,mappings:state.mappings},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=node('a',{href:url,download:'FZED_settings.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};

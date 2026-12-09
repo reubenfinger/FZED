@@ -190,7 +190,10 @@ MAIN:               ; FZED41A: the one-time start-up runs from sector 51 (fx/ov7
     mov [cs:0x8016],ax
     mov [RTI],ax
     mov byte [cs:STATE],0
+    call SCHON              ; RH42: the timer hook (fx/sched.asm)
+    call LPRST
 .lp:
+    call LPMEAS             ; RH42: this pass's time (FZED 48 LOOP TIME)
     call L6372
     cmp ax,1
     jz done
@@ -236,15 +239,19 @@ MAIN:               ; FZED41A: the one-time start-up runs from sector 51 (fx/ov7
     jb .slow
     cmp al,3
     ja .slow
+    call LPMEAS             ; RH42: (the armed poll is waiting, not work)
     mov cx,0x800
 .fp: call UPOLL
     loop .fp
+    call LPRST
     jmp .lp
 .slow:
     call ENDW
     cmp byte [LVON],0       ; live TapeHack: no idle delay, keep rendering
     jnz .lp
+    call LPMEAS             ; RH42: (the idle delay is waiting, not work)
     call L6398              ; pattern only stepped every 25 ms when nothing else was happening)
+    call LPRST
     jmp .lp
 keep:
     call CAPMX              ; PERF38M: capture mode off, then MXOFF
@@ -256,8 +263,10 @@ done:
     call EFREST
     call LVOFF
     mov al,1
-XGO: call .o                ; RH26: the rest of leaving runs from the exit overlay (fx/ov18.asm, sector 62, for room)
+XGO: call SCHOFF            ; RH42: the FZ's timer handler back first (it keeps al)
+    call .o                 ; RH26: the rest of leaving runs from the exit overlay (fx/ov18.asm, sector 62, for room)
     jnc .x                  ; (not loaded, e.g. no FZED disk: OVCALL said so; FZED stays, nothing half put back)
+    call SCHON
     jmp MAIN.lp
 .x: cmp word [UVS],0        ; RH28: then the UNDO copy goes (after the voice is put back: deleting it can move memory)
     jz .y
@@ -2502,6 +2511,8 @@ DISPATCH:           ; al = value of CC LASTCC (PERF's CC handlers; also used by 
 %include "fx/capru.asm"
 %include "fx/dis2.asm"
 %include "fx/lfo3.asm"                          ; RH29: LFO 3 (RH37: moved here from the xt sectors for room)
+%include "fx/sched.asm"                         ; RH42: loop timing, MIDI clock wait, the timer hook
+%include "fx/names.asm"                         ; RH43: auto-naming (takes; slices in fx/ov24.asm)
 HIGHEND:
 %if ($-$$) < 0x57FE
     times 0x57FE-($-$$) db 0x5a
@@ -2589,3 +2600,9 @@ section ov23 follows=ov22 vstart=0xD400         ; RH38: sector 71, MIDI RECEIVE'
 %include "fx/ov23.asm"
 section ov24 follows=ov23 vstart=0xD400         ; RH41: sector 72, CHOP's slices (CHSLICE, CHFIN, CHKEY, WCOPY, CHCHAN, CHNMD)
 %include "fx/ov24.asm"
+section ov25 follows=ov24 vstart=0xD400         ; RH43: sector 73, RATE CONVERT
+%include "fx/ov25.asm"
+section ov26 follows=ov25 vstart=0xD400         ; RH43: sector 74, AUTO ROOT
+%include "fx/ov26.asm"
+section ov27 follows=ov26 vstart=0xD400         ; RH43: sector 75, LOOP XFADE
+%include "fx/ov27.asm"

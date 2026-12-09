@@ -7,7 +7,7 @@
 # Sectors 672-1279 are cleared (RH20-RH23 kept tables there).
 import sys
 img = bytearray(open(sys.argv[1], 'rb').read()); f = open(sys.argv[2], 'rb').read()
-assert len(f) == 56 * 1024                  # RH34: sector 70, MIDI RECEIVE; RH38: 71, its bank; RH41: 72, CHOP's slices
+assert len(f) == 59 * 1024                  # RH34: sector 70, MIDI RECEIVE; RH38: 71, its bank; RH41: 72, CHOP's slices; RH43: 73, RATE CONVERT; 74, AUTO ROOT; 75, LOOP XFADE
 assert True                  # RH26: sector 62, the exit overlay; RH27: 63-64 placeholders, 65 EXT module 12
 import os, wave, glob
 TD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables')
@@ -18,11 +18,11 @@ assert len(TN) == 19 and all(len(n) <= 16 for n in TN), TN
 if os.environ.get('LUCIFER'): TB[18] = os.environ['LUCIFER']; TN[18] = 'LUCIFER'   # RH22 / RH23: a private build (build.sh)
 TB0 = 80                                 # RH26: the tables from sector 80 (64-79 free for modules / overlays)
 TABSEC = [63] + list(range(TB0, TB0 + 32 * len(TB)))     # RH24: the names, then the LIBRARY tables (tables/NOTICE.md), two cycles a sector
-for sec in (46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 64, 65, 69, 70, 71, 72) + tuple(TABSEC):
+for sec in (46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 64, 65, 69, 70, 71, 72, 73, 74, 75) + tuple(TABSEC):
     assert set(img[sec * 1024:(sec + 1) * 1024]) <= {0x5a} or img[132 + (sec - 32) // 8] & (1 << (sec % 8)), 'sector %d holds something on the base disk' % sec
 img[17408:17408 + len(f)] = f
 img[132] = 0xff; img[133] = 0xff; img[134] |= 0xff; img[135] |= 0x7f   # (52-62: EXT modules, the unison overlay, WTCOM, SMPCUT, RH26: the exit overlay)
-for sec in [x for x in range(66, TB0) if x not in (69, 70, 71, 72)] + list(range(TB0 + 32 * len(TB), 1280)):    # RH24 / RH26: free (RH20-RH25's tables were here)
+for sec in [x for x in range(66, TB0) if x not in (69, 70, 71, 72, 73, 74, 75)] + list(range(TB0 + 32 * len(TB), 1280)):    # RH24 / RH26: free (RH20-RH25's tables were here)
     img[sec * 1024:(sec + 1) * 1024] = bytes([0x5a]) * 1024
     img[132 + (sec - 32) // 8] &= ~(1 << (sec % 8)) & 0xff
 nm = b''.join(n.encode() + bytes(17 - len(n)) for n in TN)    # RH24: sector 63, the names, 17 bytes each (0-ended)
@@ -34,6 +34,9 @@ img[132 + (69 - 32) // 8] |= 1 << (69 % 8)        # RH28b: the filter overlay
 img[132 + (70 - 32) // 8] |= 1 << (70 % 8)        # RH34: the receive overlay
 img[132 + (71 - 32) // 8] |= 1 << (71 % 8)        # RH38: its bank overlay
 img[132 + (72 - 32) // 8] |= 1 << (72 % 8)        # RH41: CHOP's slices overlay
+img[132 + (73 - 32) // 8] |= 1 << (73 % 8)        # RH43: RATE CONVERT
+img[132 + (74 - 32) // 8] |= 1 << (74 % 8)        # RH43: AUTO ROOT
+img[132 + (75 - 32) // 8] |= 1 << (75 % 8)        # RH43: LOOP XFADE
 for t, fn in enumerate(TB):
     w = wave.open(fn); assert (w.getnchannels(), w.getsampwidth(), w.getnframes()) == (1, 2, 16384), fn
     d = w.readframes(16384)
@@ -43,7 +46,7 @@ for t, fn in enumerate(TB):
         img[132 + (sec - 32) // 8] |= 1 << (sec % 8)
 img[1040:1052] = b'FZED        '   # the program name the FZ lists and shows (FZED40N, PERF40N before)
 assert f[(46 - 17) * 1024 - 2:(46 - 17) * 1024] == b'\x9e\xca'   # capture overlay signature
-for sec in (46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 64, 65, 69, 70, 71, 72):
+for sec in (46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 64, 65, 69, 70, 71, 72, 73, 74, 75):
     o = (sec - 17) * 1024
     assert f[o:o + 2] == bytes([sec, 0x40]) and f[o + 0x3be:o + 0x3c0] == bytes([sec, 0x40]), 'overlay %d signatures' % sec
 open(sys.argv[3], 'wb').write(img)

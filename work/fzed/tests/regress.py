@@ -17,6 +17,11 @@ B = os.path.join(T, 'baselines')
 # name, argument list ({N} = the build folder, {B} = baselines), timeout in s, environment, in the smoke set
 TESTS = [
     ('lib20',       ['lib20.py', '{N}', '{N}/FZ1_FZED.img'],                     4000, {}, False),
+    ('sched42',     ['sched42.py', '{N}'],                                        2400, {}, True),
+    ('names43',     ['names43.py', '{N}'],                                        2400, {}, True),
+    ('rate43',      ['rate43.py', '{N}'],                                         2400, {}, True),
+    ('root43',      ['root43.py', '{N}'],                                         2400, {}, True),
+    ('xfade43',     ['xfade43.py', '{N}'],                                        2400, {}, True),
     ('rep40',       ['rep40.py', '{N}'],                                          2400, {}, True),
     ('bank38',      ['bank38.py', '{N}'],                                         2400, {}, False),
     ('pick37',      ['pick37.py', '{N}'],                                         2400, {}, True),
@@ -48,6 +53,24 @@ TESTS = [
     ('stack40',     ['stack40.py'],                                               900, {'VER': 'fzed'}, False),
     ('tools40',     ['tools40.py'],                                               900, {'VER': 'fzed'}, True),
     ('lcd40',       ['lcd40.py'],                                                 900, {'VER': 'fzed'}, False),
+    # RH41: older checks that still pass, now part of the regression
+    ('mrecv34e',    ['mrecv34e.py', '{N}', 'fixtures/editor_put34.json'],          900, {}, False),
+    ('bank38e',     ['bank38e.py', '{N}', 'fixtures/editor_batch38.json'],         900, {}, False),
+    ('bend41',      ['bend41.py', '{N}'],                                          900, {'VER': 'fzed'}, False),
+    ('down16',      ['down16.py', '{N}'],                                          900, {'VER': 'fzed'}, False),
+    ('empty17',     ['empty17.py', '{N}'],                                         900, {'VER': 'fzed'}, False),
+    ('glide41',     ['glide41.py', '{N}'],                                         900, {'VER': 'fzed'}, False),
+    ('join41',      ['join41.py', '{N}'],                                          900, {'VER': 'fzed'}, False),
+    ('newtk41',     ['newtk41.py', '{N}'],                                         900, {'VER': 'fzed'}, False),
+    ('rh3',         ['rh3.py', '{N}'],                                             900, {'VER': 'fzed'}, False),
+    ('rh6',         ['rh6.py', '{N}'],                                             900, {'VER': 'fzed'}, False),
+    ('winfast',     ['winfast.py', '{N}'],                                         900, {'VER': 'fzed'}, False),
+    ('leadin40m',   ['leadin40m.py', '{N}'],                                       900, {'VER': 'fzed'}, False),
+    ('oneshot40n',  ['oneshot40n.py', '{N}'],                                      900, {'VER': 'fzed'}, False),
+    ('original40',  ['original40.py', '{N}'],                                      900, {'VER': 'fzed'}, False),
+    ('rec108_40k',  ['rec108_40k.py', '{N}'],                                      900, {'VER': 'fzed'}, False),
+    ('stretch40l',  ['stretch40l.py', '{N}'],                                      900, {'VER': 'fzed'}, False),
+    ('vinit40',     ['vinit40.py', '{N}'],                                         900, {'VER': 'fzed'}, False),
 ]
 
 KEEP = re.compile(r'FAIL|ALL PASS|SOME FAIL|Error|Traceback|^PASS')
