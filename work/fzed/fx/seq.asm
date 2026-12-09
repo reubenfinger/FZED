@@ -14,7 +14,8 @@ SQP: db 0                   ; 52 MODE: 0-15 OFF, 16-31 ARP, 32-47 EUCLID, 48-63 
     db 0                    ; 58 ROTATE: EUCLID rotation / TURING density / WOLFRAM seed
     db 8                    ; 59 SCALE: 16 (value / 8): CHROMATIC, MAJOR ...
     db 0                    ; 60 RANGE: 1-16 notes of the scale (value / 8 + 1); ARP: 1-4 octaves (value / 32 + 1)
-    db 15                   ; 61 SEQ IN: MIDI channel 1-16 (0-15), 64 up: LATCH
+    db 15                   ; 61 SEQ IN: MIDI channel 1-16 (0-15); + 32 START/STOP (plays only from a MIDI Start /
+                            ; Continue to the next Stop); + 64 LATCH
     db 0                    ; 62 OUTPUT: 0-31 NOTES, 32-63 CUE, 64-95 NOTES + REVERSE steps, 96-127 CUE + REVERSE steps
     db 0                    ; 63 VELOCITY: 0 as played (100 with nothing played), 1-127 fixed
 SQHN: db 0                  ; notes held (or latched) on SEQ IN, 0-8
@@ -22,6 +23,7 @@ SQPR: db 0                  ; keys down on SEQ IN (LATCH: a key after all are up
 SQHK: times 8 db 0          ; their keys, in the order played
 SQLV: db 100                ; the last velocity played
 SQSN: db 0xff               ; the note sounding (FFh none)
+SQXP: db 0                  ; RH44b: the last MIDI Start / Continue / Stop byte (FAh-FCh; 0 none yet)
 SQLM: db 0                  ; 0: the engine sets itself up at its next pass
 SQEXT: db 0                 ; 1: MIDI clock seen since the start (or since TEMPO was turned): it steps on the clock
 SQWC: db 0                  ; step in the pattern (EUCLID, WOLFRAM column)

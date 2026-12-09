@@ -5,6 +5,7 @@
 # register (locked; density); WOLFRAM's generations; GATE; CUE (a bend before each note, the voice in CUE play mode)
 # and REVERSE steps; stopping (the note off, the play mode and bend back); a live FX or capture stops it; the engine read
 # again after another overlay or THT used its room (capture stops it by the same test as a live FX: not run here).
+# RH44b: SEQ IN START/STOP; paced LCD lines only just after a step.
 #   python3 seq44.py BUILD
 import os, sys
 os.environ['FZTIMER'] = '1'
@@ -232,4 +233,48 @@ ccq(10, 111); ccq(11, 24); ccq(10, 110); ccq(11, 16)
 check(c.m[r1 + 1] == 3 and c.m[r1] == 0, 'another route turned meanwhile: the first takes its destination at once (%d)' % c.m[r1 + 1])
 run(200000)
 check(c.m[r1] == 2, 'then the second (%d)' % c.m[r1])
+
+# ---- RH44b: SEQ IN START/STOP (MIDI Start / Continue / Stop); the paced LCD only just after a step
+seqset(52, 16); seqset(54, 60); seqset(56, 0); seqset(60, 0); run(400000); keys(60, 64, 67)
+seqset(61, 15 + 32)
+check(c.m[M('SQHN')] == 3, 'START/STOP turned on: the notes held are kept')
+g['midi'](c, 0xfc); run(40000)
+n0 = len(ev); run(1_200_000)
+check(not ons(n0) and c.m[M('SQSN')] == 0xff, 'START/STOP, after a MIDI Stop: nothing plays')
+g['midi'](c, 0xfb); run(40000)
+n0 = len(ev); run(1_200_000)
+check(len(ons(n0)) >= 4, 'MIDI Continue: it plays (own tempo: %d steps)' % len(ons(n0)))
+g['midi'](c, 0xfc); run(40000)
+check(c.m[M('SQSN')] == 0xff, 'MIDI Stop: the note sounding stops at once')
+n0 = len(ev); run(1_200_000)
+check(not ons(n0), 'and nothing more after it')
+n0 = len(ev); c.m[M('SQAI')] = 0
+g['midi'](c, 0xfa); run(40000)
+for i in range(30):
+    g['midi'](c, 0xf8); run(30000)
+check(notes(n0) == [60, 64, 67, 60, 64], 'MIDI Start + 30 clocks: 5 steps from the first note (%r)' % notes(n0))
+g['midi'](c, 0xfc); run(40000); n0 = len(ev)
+for i in range(30):
+    g['midi'](c, 0xf8); run(30000)
+check(not ons(n0) and c.m[M('SQSN')] == 0xff, 'MIDI Stop with the clock still running: nothing plays')
+seqset(54, 60); seqset(61, 15); n0 = len(ev); run(1_200_000)
+check(len(ons(n0)) >= 4 and c.m[M('SQHN')] == 3, 'START/STOP off: plays with no Start, the notes still held')
+
+lt = []
+class TL(list):
+    def append(s_, x):
+        if x[0] == 'lcd': lt.append(c.rd16(0x40a))
+        list.append(s_, x)
+c.log = TL(c.log)
+seqset(52, 32); seqset(57, 56); seqset(56, 127); run(300000)   # EUCLID 8 of 8: a note every step
+n0 = len(ev); l0 = len(lt)
+for i in range(200):
+    g['midi'](c, 0xb0, 74, (i * 3) % 128); run(6000)
+st = [e[0] for e in ons(n0)]
+def after_step(t): return min(((t - s_) & 0xffff) for s_ in st if ((t - s_) & 0xffff) < 0x8000) if st else 99999
+far = [after_step(t) for t in lt[l0:] if after_step(t) > 2500]
+check(len(lt) - l0 >= 5 and not far, 'a CC stream while it plays: %d LCD lines, each just after a step (late: %r)' % (len(lt) - l0, far[:5]))
+dt = [(b - a) & 0xffff for a, b in zip(st, st[1:])]
+check(len(dt) > 10 and all(abs(x - STEP) <= 400 for x in dt), 'and the steps keep time: %r' % dt[:8])
+seqset(52, 0); run(100000)
 print('ALL PASS' if ok else 'SOME FAIL')

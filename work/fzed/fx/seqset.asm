@@ -12,6 +12,9 @@ SQSET:              ; bx = 0-11, al = value
     mov word [SQWR],0       ; ROTATE: WOLFRAM seeds again
 .r9: cmp bl,9
     jnz .ms
+    xor ah,al
+    test ah,0x4f
+    jz .ms                  ; (RH44b: START/STOP alone keeps them)
     mov word [SQHN],0       ; SEQ IN (channel, LATCH): the notes held let go (SQHN, SQPR)
 .ms: push ax                ; 'SEQ 53 048': the setting and its value (the editor names them)
     mov al,bl

@@ -93,7 +93,15 @@ SQRUN:
     inc cx
     jmp short .ow
 .ow2: mov [SQACC],dx
-.tk: jcxz .z
+.tk: test byte [SQP+9],32   ; RH44b: SEQ IN START/STOP: plays only from a MIDI Start / Continue to the next Stop
+    jz .t1
+    mov al,[SQXP]
+    sub al,0xfa
+    cmp al,2
+    jb .t1
+    call SQNOFF
+    xor cx,cx
+.t1: jcxz .z
     cmp byte [SQSN],0xff    ; the note sounding: its gate counts down (TIE: 7FFFh, past any step)
     jz .st
     sub [SQOFC],cx
@@ -110,10 +118,28 @@ SQRUN:
     xor cx,cx               ; (more than a step behind: one step now, the rest dropped)
 .s1: mov [SQTA],cx
     call SQSTEP
-.z: clc
+    mov ax,[0x40a]          ; RH44b: a paced LCD line (a CC's echo, an FX value) may be written now, just after the
+    mov [QLS],ax            ; step (at most one each 60 ms still), but not between steps, where the time it takes
+    mov dx,ax               ; held up the next step
+    sub dx,[QLW]
+    cmp dx,LCDINT
+    jb .h
+    mov [QLW],ax
+    sub ax,LCDINT
+.h: mov [LCDT],ax
+    clc
     ret
 .sv: add cx,ax
     mov [SQTA],cx
+.z: mov ax,[0x40a]          ; no step: the paced LCD waits, unless no step came for 0.32 s (stopped, slow rates)
+    mov dx,ax
+    sub dx,[QLS]
+    js .old
+    mov [LCDT],ax
+    clc
+    ret
+.old: sub ax,0x8000         ; (kept 8000h old, so it never comes round to new)
+    mov [QLS],ax
     clc
     ret
 
@@ -256,6 +282,8 @@ QN: db 0                    ; the note to play, the note sounding before it
 QO: db 0
 QNN: db 0                   ; notes in SQL
 QRT: db 0                   ; the scale's root
+QLS: dw 0                   ; RH44b: 40Ah at the last step
+QLW: dw 0                   ; RH44b: 40Ah when the LCD was last let write after a step
 SQL: times 8 db 0           ; the held notes, sorted
 
 %if ($-$$) > 0x3A0

@@ -8,8 +8,11 @@ RTB2:               ; MIDI realtime: the pattern's own clock count, then LFO 2's
     mov word [PCNT],0
     jmp short .x
 .a: cmp al,0xfa
-    jnz .x
+    jnz .b
     mov word [PCNT],0xffff
+.b: cmp al,0xfc
+    ja .x
+    mov [SQXP],al           ; RH44b: Start / Continue / Stop (F9h, undefined, counts as a stop) for SEQ IN START/STOP
 .x: jmp RTB
 
 

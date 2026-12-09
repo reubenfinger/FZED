@@ -225,7 +225,8 @@ MAIN:               ; FZED41A: the one-time start-up runs from sector 51 (fx/ov7
     mov byte [CCN],4        ; review diff B1: up to 4 CCs a pass
     call RTSCAN             ; review diffs B2 / C1: realtime bytes and the backlog guard, then PARSE (falls through)
     jmp short .pj
-.pa: call PARSE              ; (2nd to 4th CC of a pass: the clock scan and guard run once a pass, not once a CC)
+.pa: call SQTICK             ; RH44b: the sequencer between CCs too
+    call PARSE              ; (2nd to 4th CC of a pass: the clock scan and guard run once a pass, not once a CC)
 .pj: jc .idle
     call MROUTE             ; bank CCs; bank mode: edit the voice on this CC's channel
     jc .lp                  ; (CF=1: consumed; one short jump instead of jnc / jmp, for room)

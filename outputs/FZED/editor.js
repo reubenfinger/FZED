@@ -1251,8 +1251,8 @@ function seqShow(){
  rows.push(row('Scale',sel(SEQ_SCALES.map((t,i)=>[t,i*8]),(v[7]>>3)*8,x=>seqSend(7,x)),mode===1?'One note held: ARP runs up the scale from it':'With no notes held, from the voice\'s original key'));
  if(mode===1)rows.push(row('Octaves',rng(1,4,(v[8]>>5)+1,x=>seqSend(8,(x-1)*32),String)));
  else rows.push(row('Range',rng(1,16,(v[8]>>3)+1,x=>seqSend(8,(x-1)*8),x=>x+(x>1?' notes':' note'))));
- const inw=node('span',{class:'seq-rng'});inw.append(sel([...Array(16)].map((_,i)=>['Ch '+(i+1),i]),v[9]&15,x=>seqSend(9,x|(SEQ.v[9]&64))),chk('Latch',!!(v[9]&64),b=>seqSend(9,(SEQ.v[9]&15)|(b?64:0))));
- rows.push(row('SEQ IN',inw,'MIDI notes on a channel the FZ itself does not play'));
+ const inw=node('span',{class:'seq-rng'});inw.append(sel([...Array(16)].map((_,i)=>['Ch '+(i+1),i]),v[9]&15,x=>seqSend(9,x|(SEQ.v[9]&96))),chk('Latch',!!(v[9]&64),b=>seqSend(9,(SEQ.v[9]&47)|(b?64:0))),chk('Start/Stop',!!(v[9]&32),b=>seqSend(9,(SEQ.v[9]&79)|(b?32:0))));
+ rows.push(row('SEQ IN',inw,'MIDI notes on a channel the FZ itself does not play. Start/Stop: plays only from a MIDI Start or Continue to the next Stop'));
  const ow=node('span',{class:'seq-rng'});ow.append(sel([['Notes',0],['Cue: places in the sample',32]],v[10]&32,x=>seqSend(10,x|(SEQ.v[10]&64))),chk('Reverse steps',!!(v[10]&64),b=>seqSend(10,(SEQ.v[10]&32)|(b?64:0))));
  rows.push(row('Output',ow));
  rows.push(row('Velocity',rng(0,127,v[11],x=>seqSend(11,x),x=>x?String(x):'As played')));

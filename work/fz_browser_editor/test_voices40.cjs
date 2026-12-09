@@ -102,10 +102,10 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await setRange('Steps',8);await setRange('Hits',3);
  await srow('Rate').locator('select').selectOption({label:'1/8T'});
  await srow('Output').locator('select').selectOption('32');await srow('Output').locator('input[type=checkbox]').check();
- await srow('SEQ IN').locator('input[type=checkbox]').check();await setRange('Tempo',60);
+ await srow('SEQ IN').locator('input[type=checkbox]').first().check();await page.waitForTimeout(250);await srow('SEQ IN').locator('input[type=checkbox]').nth(1).check();await setRange('Tempo',60);
  await page.waitForTimeout(600);
  const sq=await page.evaluate(()=>[52,53,54,56,57,61,62].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
- check(JSON.stringify(sq)==='[[32],[40],[0],[43],[56],[79],[32,96]]','Sequencer: EUCLID, 1/8T, MIDI clock only, 3 hits of 8 steps, SEQ IN 16 + LATCH, CUE + REVERSE ('+JSON.stringify(sq)+')');
+ check(JSON.stringify(sq)==='[[32],[40],[0],[43],[56],[79,111],[32,96]]','Sequencer: EUCLID, 1/8T, MIDI clock only, 3 hits of 8 steps, SEQ IN 16 + LATCH, + START/STOP (RH44b), CUE + REVERSE ('+JSON.stringify(sq)+')');
  await page.locator('#seqView button',{hasText:'Stop'}).click();await page.waitForTimeout(300);
  const st=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===52).map(x=>x[2]));
  check(JSON.stringify(st)==='[32,0]','Stop sends FZED 52 0');

@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## Sequencer Start/Stop, Steady Steps While Controls Move (next, RH44b)
+
+- FZED: **SEQ IN START/STOP** (FZED 61, add 32): the sequencer plays only from a MIDI Start or Continue to the next MIDI Stop, even with the clock still running; the note sounding stops on the Stop. Start goes back to step 1, Continue carries on. Works with MIDI clock or the FZ's own tempo. Changing only START/STOP keeps the notes held (the channel or LATCH still lets them go).
+- FZED: **moving a control no longer holds up the sequencer**. While it plays, a paced LCD line (a CC's echo, an FX value, `SEQ nn vvv`) is written just after a step (still at most one each 60 ms), not between steps, where the time it takes on the FZ's screen delayed the next step. If no step comes for 0.32 s, lines are written as before. The sequencer also gets a turn between the CCs of a pass (up to 4), not only once a pass.
+- Editor: **Start/Stop** checkbox on the Sequencer's SEQ IN row.
+- Tests: `seq44.py` checks START/STOP (Stop, Continue, Start + clock, Stop with the clock running, off again) and that during a CC stream every LCD line is written just after a step and the steps keep time.
+
 ## Sequencer, Matrix Destinations Taken On Rest (next, RH44)
 
 - FZED: **the sequencer** (FZED 52-63): ARP (up, down, up-down, down-up, up + down, random, as played; 1-4 octaves; one note held runs up the scale), EUCLID (hits over steps, rotation), TURING (a looping shift register: locked, changing, or random; density) and WOLFRAM (a cellular automaton: 16 rules, 3-16 cells, seeds), played by the FZ itself on MIDI clock (Start resets it) or its own tempo (61-187 BPM). Rate 1/32T to 4 bars, gate to tie, 16 scales, range, velocity as played or fixed. Notes come in on SEQ IN (a MIDI channel the FZ does not play, 16 to start with), with LATCH. **Output CUE** jumps each step to a place in the sample (the CUE play mode, set by the sequencer), **Reverse steps** play steps backwards. The FZ shows `SEQ ARP`, and `SEQ 53 048` for a setting.

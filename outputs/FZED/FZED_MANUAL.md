@@ -544,6 +544,10 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 
 **Clock.** It follows MIDI clock as soon as one comes (24 a beat; MIDI Start puts it back to step 1). Before that, and after you move **Tempo**, it runs at its own tempo (61-187 BPM). **MIDI clock only** (Tempo at the bottom) waits for a clock. When the clock stops, the note sounding stops after 0.4 s.
 
+**Start/Stop** (SEQ IN, RH44b) makes it obey your sequencer's transport: it plays only from a MIDI Start or Continue to the next MIDI Stop, even if the clock keeps running while stopped, and the note sounding stops on the Stop. Start goes back to step 1; Continue carries on. It also works with the FZ's own tempo. Turned on, it waits for the next Start or Continue. Changing only Start/Stop keeps the notes held.
+
+**Timing while you turn controls.** While it plays, the FZ writes a control's value to its screen just after a step, not between steps, so moving a control (the cutoff, say) does not hold up the next note. The value may show a step late. FZED 48 LOOP TIME shows how long the FZ's longest pass takes, if you want to measure it.
+
 | Setting | FZED | Values |
 | --- | --- | --- |
 | Mode | 52 | OFF 0-15, ARP 16-31, EUCLID 32-47, TURING 48-63, WOLFRAM 64-127 |
@@ -555,7 +559,7 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 | Rotate | 58 | EUCLID: rotation (value / 8 steps). TURING: density (a rest when the register is below it; 0 every step). WOLFRAM: the seed (below 8 one cell in the middle, else a pattern) |
 | Scale | 59 | value / 8: CHROMATIC, MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MINOR, PENTATONIC MAJOR, PENTATONIC MINOR, BLUES, WHOLE TONE, OCTAVES, FIFTHS, MAJOR TRIAD, MINOR TRIAD |
 | Range | 60 | EUCLID / TURING / WOLFRAM: notes of the scale used, 1-16 (value / 8 + 1). ARP: octaves 1-4 (value / 32 + 1) |
-| SEQ IN | 61 | MIDI channel 1-16 (0-15); add 64 for LATCH |
+| SEQ IN | 61 | MIDI channel 1-16 (0-15); add 32 for START/STOP (RH44b), add 64 for LATCH |
 | Output | 62 | 0-31 NOTES, 32-63 CUE, 64-95 NOTES + REVERSE steps, 96-127 CUE + REVERSE steps |
 | Velocity | 63 | 0 as played (100 before anything is played); 1-127 fixed |
 
