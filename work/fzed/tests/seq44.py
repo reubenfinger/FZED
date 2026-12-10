@@ -5,7 +5,7 @@
 # register (locked; density); WOLFRAM's generations; GATE; CUE (a bend before each note, the voice in CUE play mode)
 # and REVERSE steps; stopping (the note off, the play mode and bend back); a live FX or capture stops it; the engine read
 # again after another overlay or THT used its room (capture stops it by the same test as a live FX: not run here).
-# RH44b: SEQ IN START/STOP; paced LCD lines only just after a step. RH44c: LOOP TIME while it plays. RH44d: HUMAN VEL, TIME.
+# RH44b: SEQ IN START/STOP; paced LCD lines only just after a step. RH44c: LOOP TIME while it plays. RH44d: HUMAN VEL, TIME. RH45c: SEQ MOD A / B, SEQ OUT.
 #   python3 seq44.py BUILD
 import os, sys
 os.environ['FZTIMER'] = '1'
@@ -207,9 +207,11 @@ l0 = len(lcds(g)); seqset(53, 70)
 run(100000); check('SEQ 53 070' in lcds(g)[l0:] and 'P=089 070' not in lcds(g)[l0:], 'a setting shows SEQ 53 070, no CC echo (%r)' % lcds(g)[l0:][-2:])
 seqset(53, 32)
 seqset(52, 16); run(400000); keys(60)
-d0 = len(disk); c.m[0xd400:0xd800] = bytes(0x400); run(400000)
+def outside(lo, hi):                            # (RH45c: never pull the code from under the instruction running)
+    while lo <= c.ip < hi: run(1)
+outside(0xd400, 0xd800); d0 = len(disk); c.m[0xd400:0xd800] = bytes(0x400); run(400000)
 check(disk[d0:d0 + 1] == [76], 'D400h used by something else: read again (%r)' % disk[d0:])
-d0 = len(disk); c.m[CVAL] = 1; c.m[0xbe00:0xbe10] = bytes(16); run(400000)
+outside(0xbe00, 0xc200); d0 = len(disk); c.m[CVAL] = 1; c.m[0xbe00:0xbe10] = bytes(16); run(400000)
 check(disk[d0:] == [77] and c.m[CVAL] == 0, 'THT used: the second part read again, the live FX curve to be built again')
 n0 = len(ev); run(800000)
 check(len(ons(n0)) >= 4, 'and it plays on')
@@ -309,4 +311,20 @@ for a in ons(n0)[:-1]:
 check(gl and all(5100 <= x <= 8800 for x in gl), 'GATE 64 (6,400 units) kept within about half a clock tick (or one more) of the note as played (%r)' % gl[:6])
 seqset(65, 0); keys(60, 64, 67, st=0x8f, v=0); seqset(63, 0); seqset(52, 0); run(100000)
 check(P(12) == 0 and P(13) == 0, 'FZED 64 / 65 stored (SQP+12, +13)')
+
+# ---- RH45c: SEQ MOD A / B (FZED 66 / 67): a setting follows FX MIX (CC117) / FX PARAMETER (CC94); SEQ OUT (68)
+def ccs(n, v): g['midi'](c, 0xb0, n, v); run(30000)
+seqset(52, 16); seqset(53, 32); seqset(56, 0); seqset(60, 0); seqset(63, 0); run(400000); keys(60, 64, 67)
+seqset(66, 8); ccs(117, 100); run(100000)
+check(P(1) == 100, 'SEQ MOD A = RATE: RATE follows FX MIX (CC117 100: %d)' % P(1))
+seqset(67, 24); ccs(94, 20); run(100000)
+check(P(3) == 20, 'SEQ MOD B = GATE: GATE follows FX PARAMETER (CC94 20: %d)' % P(3))
+seqset(66, 72); ccs(117, 5); run(100000)
+check(P(9) == 15, 'SEQ MOD A = 9 (SEQ IN) is not a target: SEQ IN kept (%d)' % P(9))
+seqset(66, 0); seqset(67, 0); seqset(53, 32); seqset(55, 64); run(100000)
+seqset(68, 127); seen = set()
+for _ in range(30):
+    run(40000); seen.add(c.m[0xD0E0])
+check({0, 42, 85} <= seen and len(seen) <= 6 and c.m[0xD0E2 - 4] == 127, 'SEQ OUT: the Pattern sources carry the step\'s place (0, 42, 85 for 3 notes: %r); Pattern Smooth held at the top' % sorted(seen))
+seqset(68, 0); keys(60, 64, 67, st=0x8f, v=0); seqset(52, 0); run(100000)
 print('ALL PASS' if ok else 'SOME FAIL')

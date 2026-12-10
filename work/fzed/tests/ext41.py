@@ -86,14 +86,14 @@ check(a == b and la == lb, 'FZED 19 = 0 again: the CC112 effect renders the same
 # 5. empty slot (module 13 = sector 64, past the program; RH24: 57-58 LIBRARY and SAMPLE, 59 the unison overlay, 60 WTCOM,
 # 61 SMPCUT; RH26: 62 the exit overlay, 63 the tables' names, 64-79 free): refused, unchanged
 g = boot(); before = words(g)
-cc(g, 115, 64); fzed(g, 19, 104); render(g)
-check(words(g) == before and lcds(g)[-1].rstrip() == 'TOOLS NOT LOADED', 'empty module slot refused (%r), sample unchanged' % lcds(g)[-1])
+cc(g, 115, 64); fzed(g, 19, 76); render(g)
+check(words(g) == before and lcds(g)[-1].rstrip() == 'TOOLS NOT LOADED', 'empty module slot (RH45: module 9, sector 79) refused (%r), sample unchanged' % lcds(g)[-1])
 g = boot(); before = words(g)
-cc(g, 115, 64); fzed(g, 19, 72); render(g)
-check(words(g) == before and lcds(g)[-1].rstrip() == 'BAD MODULE', 'module 9 (RH24: sector 60, WTCOM, no build stamp) refused (%r), sample unchanged' % lcds(g)[-1])
+cc(g, 115, 64); fzed(g, 19, 84); render(g)
+check(words(g) == before and lcds(g)[-1].rstrip() == 'BAD MODULE', 'module 10 (RH45: sector 80, STRETCH\'s second half, no build stamp) refused (%r), sample unchanged' % lcds(g)[-1])
 g = boot(); before = words(g)
 cc(g, 115, 64); fzed(g, 19, 88); render(g)
-check(words(g) == before and lcds(g)[-1].rstrip() == 'BAD MODULE', 'module 11 (RH26: sector 62, the exit overlay, no build stamp) refused (%r), sample unchanged' % lcds(g)[-1])
+check(words(g) == before and lcds(g)[-1].rstrip() == 'BAD MODULE', 'module 11 (RH45: sector 81, SWELL\'s second half, no build stamp) refused (%r), sample unchanged' % lcds(g)[-1])
 
 # 6. a module from another build: refused, unchanged
 def other(flat): o = (52 - 17) * 1024 + 4; flat[o] ^= 1

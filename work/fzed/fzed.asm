@@ -2518,6 +2518,7 @@ DISPATCH:           ; al = value of CC LASTCC (PERF's CC handlers; also used by 
 %include "fx/lfo3.asm"                          ; RH29: LFO 3 (RH37: moved here from the xt sectors for room)
 %include "fx/sched.asm"                         ; RH42: loop timing, MIDI clock wait, the timer hook
 %include "fx/names.asm"                         ; RH43: auto-naming (takes; slices in fx/ov24.asm)
+%include "fx/seqmod.asm"                        ; RH45c: SEQ MOD A / B
 HIGHEND:
 %if ($-$$) < 0x57FE
     times 0x57FE-($-$$) db 0x5a
@@ -2596,9 +2597,13 @@ section ov20 follows=pad63 vstart=0xD400         ; RH28: sector 64, the undo ove
 %include "fx/ov20.asm"
 section ov19 follows=ov20 vstart=0xD400          ; RH27: EXT module 12, BAND TEST, sector 65
 %include "fx/ext11.asm"
-section pad66 follows=ov19 vstart=0xD400         ; RH28b: sectors 66-68, EXT modules 13-15 (none yet)
-    times 0xC00 db 0x5a
-section ov21 follows=pad66 vstart=0xD400         ; RH28b: sector 69, the filter (render only)
+section ov30 follows=ov19 vstart=0xD400          ; RH45: EXT module 13 TRANSIENT, sector 66
+%include "fx/ext12.asm"
+section ov31 follows=ov30 vstart=0xD400          ; RH45: EXT module 14 SWELL, sector 67
+%include "fx/ext13.asm"
+section ov33 follows=ov31 vstart=0xD400          ; RH45: EXT module 15 STRETCH, sector 68
+%include "fx/ext14.asm"
+section ov21 follows=ov33 vstart=0xD400         ; RH28b: sector 69, the filter (render only)
 %include "fx/ov21.asm"
 section ov22 follows=ov21 vstart=0xD400         ; RH34: sector 70, MIDI RECEIVE
 %include "fx/ov22.asm"
@@ -2616,3 +2621,18 @@ section ov28 follows=ov27 vstart=0xD400         ; RH44: sector 76, the sequencer
 %include "fx/ov28.asm"
 section ov29 follows=ov28 vstart=0xBE00         ; RH44: sector 77, the sequencer's second part (read into THT by the first)
 %include "fx/ov29.asm"
+section ov35 follows=ov29 vstart=0xD400          ; RH45: EXT module 8 PING-PONG, sector 78
+%include "fx/ext15.asm"
+section pad79 follows=ov35 vstart=0xD400         ; RH45: sector 79, EXT module 9 (next)
+    times 0x400 db 0x5a
+section ov34 follows=pad79 vstart=0xD400         ; RH45: sector 80 (EXT module 10's), STRETCH's second half
+%include "fx/ext14b.asm"
+section ov32 follows=ov34 vstart=0xD400         ; RH45: sector 81 (EXT module 11's), SWELL's second half
+%include "fx/ext13b.asm"
+%include "fx/chflt.asm"
+section ov36 follows=ov32 vstart=0xD400         ; RH45b: sector 82, the LADDER filter (FILTER, CC114 MODEL 32-63)
+    CHFILT LA, 0x4052, 1
+section ov37 follows=ov36 vstart=0xD400         ; RH45b: sector 83, the MS-20 filter (MODEL 64-95)
+    CHFILT MS, 0x4053, 2
+section ov38 follows=ov37 vstart=0xD400         ; RH45b: sector 84, the SEM filter (MODEL 96-127)
+    CHFILT OB, 0x4054, 3

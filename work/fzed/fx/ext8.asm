@@ -24,7 +24,7 @@
     jmp near LBRUN          ; +23h
 LBOLD equ 0xBFF0            ; RH22: the edit voice's mode before WVSH (in THT, past the loader: room)
 
-LBSEC equ 80                ; first table sector (RH26; 64 before: 64-79 free for modules / overlays)
+LBSEC equ 96                ; first table sector (RH45: 96; RH26: 80; 64 before: 64-95 free for modules / overlays)
 LBNT equ 19                 ; RH23: tables (RH24: their names in sector 63)
 LBNS equ 63                 ; RH24: the names' sector
 LBLT: dw 10,20,41,82,164,327,655,1309     ; as WTCOM's WCLT ([band - rate + 3])

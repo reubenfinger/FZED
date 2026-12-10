@@ -1,5 +1,6 @@
 ; ---------- EXT disk modules (FZED41B). FZED 19 (CC10 = 88, CC11 = 19, then CC10 = 89, CC11 = value) picks module n:
-; 0-7 off, then 8-step bands for modules 1-15 (module n = disk sector 51+n; RH4: 5 = ADDITIVE, sector 56). Render (CC118) then runs the module
+; 0-7 off, then 8-step bands for modules 1-15 (module n = disk sector 51+n; RH4: 5 = ADDITIVE, sector 56; RH27: 12-15 = 65-68;
+; RH45: 8-11 = 78-81). Render (CC118) then runs the module
 ; instead of the CC112 effect. Modules are loaded only by Render, never by a knob, so FZED 19 itself reads no disk.
 ;
 ; Module sector, ABI 1 (built with the program, fx/ext1.asm and on; loaded into D400h by OVCALL):
@@ -26,12 +27,15 @@ EXTSEL:             ; parameter 89 with STSEL 19: al = 0-127
     jmp NMSG
 
 EXTPREP:            ; FXRUN with a module chosen: load sector 51+n (OVCALL refuses in capture, CF=1), then EXTHDR
-    mov al,[EXTS]
-    add al,51
-    cmp al,63
+    mov al,[EXTS]           ; module n: 1-7 sector 51 + n; RH27: 12-15 sector 53 + n (63 the tables' names, 64 the undo
+    cmp al,8                ; overlay); RH45: 8-11 sector 70 + n (78-81: 59-62 are the unison, WTCOM, SMPCUT and exit
+    jb .s                   ; overlays)
+    add al,19
+    cmp al,31
     jb .s
-    add al,2                ; RH27: modules 12 and up from sector 65 (63 the tables' names, 64 the undo overlay)
-.s: mov ah,0x40
+    sub al,17
+.s: add al,51
+    mov ah,0x40
     push word EXTHDR
     push ax
     jmp OVCALL

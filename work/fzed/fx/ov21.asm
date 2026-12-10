@@ -43,7 +43,17 @@ SVLS equ 0xDBFC             ; (spare)
 
     dw 0x4045
 SVGO:               ; FXONE: voice si through the filter with the CC settings now
-    push si
+    mov al,[FXDF]           ; RH45b: CC114 MODEL 32-127: a character filter's sector (82 LADDER, 83 MS-20, 84 SEM;
+    and al,0x60             ; fx/chflt.asm), its entry at +20h
+    jz .sv
+    mov cl,5
+    shr al,cl
+    add al,81
+    mov ah,0x40
+    push word 0xD420
+    push ax
+    jmp OVCALL
+.sv: push si
     call SVPAR
     pop si
     jmp SVRONE

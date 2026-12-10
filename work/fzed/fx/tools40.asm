@@ -248,8 +248,8 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     push word UPREPN
     push word 0x4040
     jmp OVCALL
-.s52: sub bl,32               ; RH44: 52-63 the sequencer's settings (fx/seqset.asm; RH44d: and 64-65)
-    cmp bl,14
+.s52: sub bl,32               ; RH44: 52-63 the sequencer's settings (fx/seqset.asm; RH44d: and 64-65; RH45c: 66-68)
+    cmp bl,17
     jae .s10
     xor bh,bh
     jmp SQSET

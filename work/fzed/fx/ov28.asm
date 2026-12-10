@@ -35,7 +35,13 @@ SQRUN:
     ret
 .sk: clc
     ret
-.in: cmp byte [SQLM],0
+.in: call SQMODS            ; RH45c: SEQ MOD A / B (fx/seqmod.asm)
+    test byte [SQP+16],64   ; RH45c: SEQ OUT: the Pattern sources carry the last step's place
+    jz .i2
+    mov al,[QV]
+    mov [PV],al
+    mov byte [PATS],127     ; (Pattern Smooth at its top, so the pattern itself barely moves it before the matrix reads)
+.i2: cmp byte [SQLM],0
     jnz .go
     call SQINIT
 .go: cmp byte [QHP],0        ; RH44d: a step waiting (HUMAN TIME) plays when its time comes
@@ -231,6 +237,10 @@ SQSTEP:             ; a step: the mode's degree (or a rest), then the note
     jmp SQNOFF              ; a rest
 .pl: mov [QD],al
     mov [QR],cl
+    xor ah,ah               ; RH45c: QV = d / R x 128, the step's place (CUE's bend, SEQ OUT)
+    shl ax,7
+    div cl
+    mov [QV],al
     test byte [SQP+10],0x60
     jz .nt
     call L61DB              ; CUE and / or REVERSE: the voice's play mode for this step
@@ -247,11 +257,7 @@ SQSTEP:             ; a step: the mode's degree (or a rest), then the note
 .w: mov [si+0x10],dx
     test al,0x20
     jz .nt
-    mov al,[QD]             ; CUE: d / R of the way through the sample (bend 0-127), the note the first degree's
-    xor ah,ah
-    shl ax,7
-    div byte [QR]
-    mov cl,al
+    mov cl,[QV]             ; CUE: d / R of the way through the sample (bend 0-127), the note the first degree's
     mov ax,0xe000
     call SQMSG
     mov byte [QD],0
@@ -308,6 +314,7 @@ QN: db 0                    ; the note to play, the note sounding before it
 QO: db 0
 QNN: db 0                   ; notes in SQL
 QRT: db 0                   ; the scale's root
+QV: db 0                    ; RH45c: the last step's place, 0-127
 QLS: dw 0                   ; RH44b: 40Ah at the last step
 QLW: dw 0                   ; RH44b: 40Ah when the LCD was last let write after a step
 QHP: db 0                   ; RH44d: 1 = a step is waiting (HUMAN TIME): QHT when it was due, QHD how long it waits

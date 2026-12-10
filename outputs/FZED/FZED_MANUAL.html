@@ -1045,6 +1045,7 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 <p><strong>Where its notes come from.</strong> The FZ&#39;s own keys play the FZ directly, so they cannot feed the sequencer. Play it from MIDI notes on <strong>SEQ IN</strong>, a channel the FZ itself does not play (16 to start with; set the FZ&#39;s MIDI to listen on its basic channel only). Up to 8 notes are held. <strong>Latch</strong> keeps them after you let go; the next key after all are up starts a new chord. EUCLID, TURING and WOLFRAM need no notes: with none held they play SCALE up from the voice&#39;s original key; with notes held, those notes (and their octaves above) are their scale.</p>
 <p><strong>Clock.</strong> It follows MIDI clock as soon as one comes (24 a beat; MIDI Start puts it back to step 1). Before that, and after you move <strong>Tempo</strong>, it runs at its own tempo (61-187 BPM). <strong>MIDI clock only</strong> (Tempo at the bottom) waits for a clock. When the clock stops, the note sounding stops after 0.4 s.</p>
 <p><strong>Start/Stop</strong> (SEQ IN, RH44b) makes it obey your sequencer&#39;s transport: it plays only from a MIDI Start or Continue to the next MIDI Stop, even if the clock keeps running while stopped, and the note sounding stops on the Stop. Start goes back to step 1; Continue carries on. It also works with the FZ&#39;s own tempo. Turned on, it waits for the next Start or Continue. Changing only Start/Stop keeps the notes held.</p>
+<p><strong>The matrix and the sequencer</strong> (RH45c). Every matrix source and destination is taken, so the sequencer borrows two destinations that do nothing while it plays (live FX can&#39;t run with it): <strong>Matrix A</strong> chooses a setting that follows <strong>FX MIX</strong> (CC117) and <strong>Matrix B</strong> one that follows <strong>FX PARAMETER</strong> (CC94), their knobs and any matrix route to them, so LFO 2 (Dest 2 = FX Mix), LFO 3, the mod wheel, velocity or aftertouch can sweep the rate, gate, hits, density, range and so on. The setting takes that value outright (not added to its own) while chosen. <strong>Step out</strong> sends the other way: the matrix&#39;s <strong>Pattern</strong> sources then carry each step&#39;s place in its range (0 for the first note, rising to 127), held between steps, so a route from Pattern can move the cutoff, the loop window or a sample start with the notes. While Step out is on, Pattern Smooth is held at its top (so the pattern itself barely moves the value). LFO 2&#39;s own destination list (CC92) has no sample start or loop window; its Dest 2 is matrix route 10, which already takes its destination only once the control rests (RH44).</p>
 <p><strong>Humanise</strong> (RH44d) loosens the playing: <strong>velocity</strong> moves each note&#39;s velocity at random (around the played or fixed velocity), <strong>timing</strong> plays each note a little late at random. A late note keeps its gate length (within about half a MIDI clock tick). Both work in every mode and with MIDI clock or the FZ&#39;s own tempo.</p>
 <p><strong>Timing while you turn controls.</strong> While it plays, the FZ writes a control&#39;s value to its screen just after a step, not between steps, so moving a control (the cutoff, say) does not hold up the next note. The value may show a step late. FZED 48 LOOP TIME shows how long the FZ&#39;s longest pass takes, if you want to measure it: look once to start it, play and turn controls for a few seconds, then look again. A pass that read from the disk (choosing a mode, a render tool, sending a voice) shows as a long one (a disk read takes tens to hundreds of ms). From RH44c a look reads nothing from the disk while the sequencer plays, and leaves itself out of the next.</p>
 <table>
@@ -1119,6 +1120,21 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 <td>Humanise velocity</td>
 <td>64</td>
 <td>RH44d: 0 off; 1-127: each note&#39;s velocity moved at random by up to plus or minus this (kept within 1-127)</td>
+</tr>
+<tr>
+<td>Matrix A (SEQ MOD A)</td>
+<td>66</td>
+<td>RH45c: value / 8 = the setting that follows FX MIX (CC117) while the sequencer plays: 0 none, 1 Rate, 2 Tempo, 3 Gate, 4 Shape, 5 Length, 6 Rotate, 7 Scale, 8 Range, 10 Output, 11 Velocity, 12 Humanise velocity, 13 Humanise timing (9, 14, 15 none)</td>
+</tr>
+<tr>
+<td>Matrix B (SEQ MOD B)</td>
+<td>67</td>
+<td>RH45c: the same, following FX PARAMETER (CC94)</td>
+</tr>
+<tr>
+<td>Step out (SEQ OUT)</td>
+<td>68</td>
+<td>RH45c: 64-127: the matrix&#39;s Pattern sources carry each step&#39;s place in its range (0-127)</td>
 </tr>
 <tr>
 <td>Humanise timing</td>
@@ -1237,7 +1253,7 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 </tr>
 <tr>
 <td>Filter</td>
-<td>Software effect filter, separate from the FZ DCF; cutoff, resonance, low/band/high-pass type and filter mix. <strong>Render-only</strong> (RH28b): it was too slow to be useful live, and it now loads from the FZED disk when you render (sector 69), which freed room for LFO 3. Live FX on shows RENDER ONLY</td>
+<td>Software effect filter, separate from the FZ DCF; cutoff, resonance, low/band/high-pass type and filter mix. <strong>Render-only</strong> (RH28b): it was too slow to be useful live, and it now loads from the FZED disk when you render (sector 69), which freed room for LFO 3. Live FX on shows RENDER ONLY. <strong>Models</strong> (RH45b, CC114 MODEL): <strong>SVF</strong> (0-31, the clean state-variable filter as before), <strong>LADDER</strong> (32-63: a Moog-style 4-pole, 24 dB, its input saturating; resonance up to self-oscillation; CC94 low / band / high-pass from its four stages), <strong>MS-20</strong> (64-95: a Korg35-style 2-pole with the band fed back through a saturator: it screams at high resonance), <strong>SEM</strong> (96-127: an Oberheim-style state-variable filter with soft integrators; CC94 sweeps low-pass, notch at 64, high-pass). <strong>CC113 DRIVE</strong> pushes the signal into the character models (x 1 to x 4). Each model loads from its own disk sector (82-84) when you render.</td>
 </tr>
 <tr>
 <td>TapeHack &gt; Pockey2</td>
@@ -1249,7 +1265,7 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 </tr>
 </tbody></table>
 <h3>EXT Disk Modules</h3>
-<p>EXT modules are extra effects and tools kept on the FZED disk rather than in memory, so new ones can be added without taking room from FZED. Seven are included: <strong>EXT EQ</strong> (module 1), <strong>EXT BACKUP</strong> (2), <strong>EXT WAVETABLE</strong> (3), <strong>EXT WAVETABLE 2</strong> (4), <strong>EXT ADDITIVE</strong> (5), <strong>EXT LIBRARY</strong> (6) and <strong>EXT SAMPLE</strong> (7) (RH24; 8 and 9 in RH20-RH23). Sectors 8, 9 and 10 hold FZED&#39;s own unison, wavetable and SAMPLE code, so choosing modules 8, 9 or 10 shows BAD MODULE. EQ is an effect that changes the sample; the others are tools that do one job and render nothing. (EXT NOISE, module 1 before RH6, is gone.)</p>
+<p>EXT modules are extra effects and tools kept on the FZED disk rather than in memory, so new ones can be added without taking room from FZED. Seven are included: <strong>EXT EQ</strong> (module 1), <strong>EXT BACKUP</strong> (2), <strong>EXT WAVETABLE</strong> (3), <strong>EXT WAVETABLE 2</strong> (4), <strong>EXT ADDITIVE</strong> (5), <strong>EXT LIBRARY</strong> (6) and <strong>EXT SAMPLE</strong> (7) (RH24; 8 and 9 in RH20-RH23). Sectors 8, 9 and 10 hold FZED&#39;s own unison, wavetable and SAMPLE code, so choosing modules 8, 9 or 10 shows BAD MODULE. EQ is an effect that changes the sample; the others are tools that do one job and render nothing. (EXT NOISE, module 1 before RH6, is gone.) RH45 adds four more: <strong>EXT PING-PONG</strong> (module 8), <strong>EXT TRANSIENT</strong> (13), <strong>EXT SWELL</strong> (14) and <strong>EXT STRETCH</strong> (15). Modules 9-11 are not used yet (10 and 11&#39;s sectors hold STRETCH&#39;s and SWELL&#39;s second halves: picking 10 or 11 shows BAD MODULE, 9 TOOLS NOT LOADED).</p>
 <p><strong>Choosing a module.</strong> Send FZED 19: CC10 = 88, CC11 = 19, then CC10 = 89, CC11 = the value. 0-7 is EXT OFF; then each block of 8 picks the next module: 8-15 module 1, 16-23 module 2 and so on up to module 15. Line 3 shows EXT 00 (off) or EXT 01 and so on. Choosing a module reads nothing from the disk.</p>
 <p><strong>Running it.</strong> Render (CC118) runs the chosen module instead of the FX Type effect. <strong>FZED 34 RENDER FX</strong> (any value from below 64 to 120 or more, as CC118) renders the FX Type effect whatever module is chosen, and leaves the module chosen: on the Gills (Core 134), Render on the FX page sends it, and only Render on the FX EXT page runs the module. FZED loads the module from the disk, shows its name, then renders the edit voice and every chop slice, as an ordinary render does. Set FZED 19 back to 0-7 to render the FX Type effect again. Live FX are not affected: they always use FX Type.</p>
 <p><strong>The FZED disk must be in the drive</strong> when you render with a module. If the module isn&#39;t on the disk, line 3 shows TOOLS NOT LOADED; if it belongs to a different FZED version, BAD MODULE. In both cases the sample is left as it was.</p>
@@ -1289,8 +1305,24 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 <td>A tool (RH21; module 9 before RH24): makes a wavetable <strong>from the edit voice&#39;s sample</strong>, into the first empty voice, which becomes the edit voice; the sample&#39;s own voice is kept as it was, as a backup. The frames are single cycles taken evenly from the start of the sample to its end (the whole sample, even if it has been chopped), each starting where the wave rises through zero, stretched or squeezed to LENGTH, then set up as any table (TABLE READY). <strong>CC113 PITCH:</strong> 0-63 <strong>AUTO</strong> finds the cycle&#39;s length from the sample itself (it compares a stretch from the sample&#39;s middle with later stretches, from 2 kHz down to 40 Hz at 36k); 64-127 <strong>KEY</strong> takes it from the voice&#39;s original key and rate (A4 = 440 Hz), for samples AUTO can&#39;t read. <strong>CC114 FRAMES</strong>, <strong>CC115 LENGTH</strong> and <strong>FZED 37 RATE</strong> as WAVETABLE (SMOOTH uses 33 key frames). A sample that changes (a sweep, a vowel, an evolving pad) makes a moving table; a steady one, a table of near-identical frames. <strong>SAMPLE: NO PITCH:</strong> AUTO found no repeating wave (silence, noise or a drum): use KEY, or pick another sample. <strong>SAMPLE:TOO SHORT:</strong> under two cycles left beyond the frames&#39; places. <strong>SAMPLE: NO SLOT</strong>, <strong>TOO BIG: MEMORY:</strong> no empty voice, or no room. On the Gills (Core 143), module 7 names the FX EXT page&#39;s PITCH, FRAMES and LENGTH steps; P6 is RATE</td>
 </tr>
 <tr>
+<td>8 EXT PING-PONG</td>
+<td>A tool (RH45): the sound, then the sound backwards, into the first empty voice (twice the memory), so a loop over it goes back and forth; the FZ has no alternating loop of its own. Its start and end are the whole, and <strong>loop 1 is set over the whole</strong>: with Loop Mode LOOP the note plays forwards and backwards for as long as the key is held. The source&#39;s other loops move with the forward half; the name is the source&#39;s first 7 characters and PP. The FZ shows PINGPONG IN V05. No settings.</td>
+</tr>
+<tr>
 <td>12 EXT BAND TEST</td>
 <td>A tool (RH27), a trial of a band-pass made by the FZ&#39;s own filters: copies the edit voice into the first empty voice with its polarity turned over, picks that copy and sets Unison to DUAL, so every note plays the voice and its inverted copy. With the same cutoff and resonance the two cancel to near silence; move the <strong>edit voice&#39;s</strong> cutoff (the copy keeps its own) and the band between the two cutoffs comes through. The copy takes as much memory as the voice; it shows as BAND TEST V05 (the copy&#39;s number), then UNISON DUAL. Unison OFF ends it; delete the copy when done</td>
+</tr>
+<tr>
+<td>13 EXT TRANSIENT</td>
+<td>A render effect (RH45), a transient shaper and compressor for drums and one-shots. <strong>CC113 ATTACK</strong>: 64 unchanged; up makes each attack louder (about +7 dB on a hard hit), down softens it (silent at the hit&#39;s peak at 0). <strong>CC114 SUSTAIN</strong>: 64 unchanged; up raises the body and tail that follow the attack (to about twice), down shortens them. <strong>CC115 COMPRESS</strong>: 0 off; up levels the sound (a soft compressor: about -6 dB at -18 dBFS and -19 dB at full scale at 127). <strong>CC116 OUTPUT</strong>: 0 silent, 64 unchanged, 127 about +12 dB (as EQ); peaks that would pass full scale are held at full scale. With ATTACK and SUSTAIN at 64 and COMPRESS at 0 the sound comes back exactly as it was. Four envelope followers, as in hardware transient designers: a fast and a slower attack for the attack part, a fast and a slow release for the sustain part.</td>
+</tr>
+<tr>
+<td>14 EXT SWELL</td>
+<td>A tool (RH45): a <strong>reverse swell</strong>, the reverb rising INTO the sound, as made by reversing a sound, adding reverb and reversing it back. The edit voice is copied into the first empty voice with the swell ahead of it (the edit voice is left as it was). <strong>CC113 TAIL</strong>: how long the swell is, (value + 1) x 512 words at 36 kHz (14 ms to 1.8 s; the same time at the other rates). <strong>CC114 SIZE</strong>: the reverb&#39;s delay, 7 to 233 ms. <strong>CC115 DAMP</strong>: 0 bright, 127 dark. <strong>CC116 DECAY</strong>: how long the reverb rings (feedback 0.5 to 0.965). <strong>CC117 MIX</strong>: how loud the reverb is (0: the sound with silence ahead of it; 127 about four times the diffused level, so lower it if the swell clips). The new voice&#39;s start is the swell&#39;s start, its end the sound&#39;s end; the sound&#39;s loops come with it. The reverb is two allpass diffusers and a damped feedback comb (its own code). The FZ shows SWELL IN V05.</td>
+</tr>
+<tr>
+<td>15 EXT STRETCH</td>
+<td>A tool (RH45): <strong>time stretch</strong>, the sound made longer or shorter at the same pitch, into the first empty voice (the edit voice is left as it was). <strong>CC113 LENGTH</strong> (value / 8): x 0.5, 0.625, 0.75, 0.8, 0.875, 0.94, 1, 1.125, 1.25, 1.33, 1.5, 1.75, 2, 2.5, 3, 4. <strong>CC114 GRAIN</strong>: the hop between grains, 1.8 to 30 ms at 36 kHz (each grain two hops long); short grains suit drums and speech, long ones pads. <strong>CC115 LOCK</strong>: 0 off; up keeps attacks whole: where the sound gets suddenly louder (a 32-word block more than twice as loud as the one before, and louder than a level that falls as LOCK rises), a grain starts exactly there, at full level instead of fading in, and the grains after it never go back into it, so drums keep their hits instead of smearing or doubling them. Granular overlap-add. The loops are scaled to the new length. The FZ shows STRETCH IN V05.</td>
 </tr>
 </tbody></table>
 <h4>SMOOTH, RATE and PARTIALS (RH14)</h4>
@@ -2624,6 +2656,18 @@ The editor asks for each voice in turn with FZED 47 SEND WHICH, then MIDI SEND, 
 <td>Resonance</td>
 <td>CC116</td>
 <td>0-127 (RESONANCE 000 to RESONANCE 127)</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td>Model (RH45b)</td>
+<td>CC114</td>
+<td>SVF 0-31 (as before); LADDER 32-63; MS-20 64-95; SEM 96-127. SEM&#39;s CC94 sweeps LOW-PASS (0) through NOTCH (64) to HIGH-PASS (127)</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td>Drive (RH45b)</td>
+<td>CC113</td>
+<td>0-127: x 1 to x 4 into LADDER, MS-20 and SEM (the SVF ignores it)</td>
 </tr>
 <tr>
 <td>Tapehack &gt; Pockey2</td>

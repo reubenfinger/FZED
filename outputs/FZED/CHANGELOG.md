@@ -1,5 +1,30 @@
 # FZED Menu Revision
 
+## The Sequencer And The Matrix (next, RH45c)
+
+- FZED: **FZED 66 / 67 SEQ MOD A / B**: a sequencer setting (rate, tempo, gate, shape, length, rotate, scale, range, output, velocity, humanise) follows **FX MIX** (CC117) / **FX PARAMETER** (CC94) while the sequencer plays: their knobs and any matrix route or LFO 2 Dest 2 to them. Those two destinations do nothing else then (live FX can't run with the sequencer), so no source or destination slot was taken.
+- FZED: **FZED 68 SEQ OUT**: the matrix's Pattern sources carry each step's place in its range (0-127) while the sequencer plays (Pattern Smooth held at its top meanwhile).
+- FZED: SEQ MOD is in the always-loaded code (31 bytes); the sequencer's first part works out each step's place once (CUE's bend and SEQ OUT share it).
+- Editor: **Matrix A**, **Matrix B** and **Step out** in the Sequencer panel. Gills: Core 157, SEQ IN view P6-P8.
+- Tests: `seq44.py` checks SEQ MOD A / B and SEQ OUT; its reload checks now wait until no code is running in the room they clear (a test artifact: it could pull the code from under the instruction running).
+
+## Character Filters: LADDER, MS-20, SEM (next, RH45b)
+
+- FZED: the render-only **FILTER** has three character models besides the SVF, chosen with **CC114 MODEL** (0-31 SVF as before, 32-63 LADDER, 64-95 MS-20, 96-127 SEM), with **CC113 DRIVE** (x 1 to x 4) into them: LADDER a Moog-style 4-pole with a saturating input (low / band / high-pass from its stages), MS-20 a Korg35-style 2-pole with saturating band feedback, SEM a state-variable filter with soft integrators whose CC94 sweeps low-pass, notch, high-pass. Own code from the published structures; each in its own disk sector (82-84), using the SVF's render (the loop settled) and mix.
+- Gills: Core 156 names CC113 / CC114 on the FX page for FILTER (DRIVE, MODEL).
+- Tests: `filt45.py` (every word of each model and output against a model of it); `filt28b.py` (the SVF word for word as before) still passes.
+
+## New EXT Modules: TRANSIENT, SWELL, STRETCH, PING-PONG (next, RH45a)
+
+- FZED: **EXT TRANSIENT** (module 13, sector 66): a transient shaper and compressor render effect: ATTACK, SUSTAIN, COMPRESS, OUTPUT (CC113-116); at 64 / 64 / 0 / 64 the sound is unchanged to the bit.
+- FZED: **EXT SWELL** (module 14, sectors 67 and 81): a reverse swell (reverb rising into the sound) in a new voice: TAIL, SIZE, DAMP, DECAY, MIX (CC113-117).
+- FZED: **EXT STRETCH** (module 15, sectors 68 and 80): time stretch x 0.5 to x 4 at the same pitch in a new voice: LENGTH, GRAIN, LOCK (attacks kept whole) (CC113-115).
+- FZED: **EXT PING-PONG** (module 8, sector 78): the sound then the sound backwards in a new voice, loop 1 over the whole: an alternating loop.
+- FZED: EXT modules 8-11 now load from sectors 78-81 (they pointed at FZED's own overlays before); the LIBRARY tables moved from sector 80 to 96.
+- FZED: **fix: the disk image marks every program sector used.** The sequencer's sectors 76-77 (RH44) were left marked free, so saving something to the FZED disk could have overwritten them.
+- Gills: Core 155: the FX EXT module pot steps through the new modules (13 steps) and names their P2-P5.
+- Tests: `tr45.py`, `sw45.py`, `ts45.py`, `pp45.py` (every word against a model of each); `ext41.py`'s empty-slot checks moved to the slots still empty.
+
 ## Sequencer Humanise (next, RH44d)
 
 - FZED: **FZED 64 HUMANISE VELOCITY** (0 off, 1-127: each note's velocity moved at random by up to +/- this, kept 1-127) and **FZED 65 HUMANISE TIMING** (0 off, 1-127: each note late at random by up to value x 0.31 ms, 39 ms at 127; never early, so the tempo holds on average). A late note's gate still counts from it (a tick more when 10 ms or more late). Every mode, MIDI clock or own tempo; START/STOP and turning the sequencer off drop a note still waiting.

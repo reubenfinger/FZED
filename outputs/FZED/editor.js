@@ -1226,7 +1226,7 @@ $('rateConv').onclick=()=>{const r=Number($('rateTo').value);if(enqueue([...mux(
 $('autoRoot').onclick=()=>{if(enqueue([...mux(50,0),...mux(50,127)],'AUTO ROOT'))status('AUTO ROOT: the FZ shows the note it found');};   // RH43
 // RH44: SEQUENCER (FZED 52-63): the FZ plays ARP / EUCLID / TURING / WOLFRAM itself; each control sends its setting.
 // The values start as the FZ's own at start-up (the FZ is not read back).
-const SEQ={v:[0,32,60,64,0,127,0,8,0,15,0,0,0,0]};  // RH44d: + FZED 64 HUMAN VEL, 65 HUMAN TIME
+const SEQ={v:[0,32,60,64,0,127,0,8,0,15,0,0,0,0,0,0,0]};  // RH44d: + FZED 64 HUMAN VEL, 65 HUMAN TIME; RH45c: 66-68 SEQ MOD A / B, SEQ OUT
 const SEQ_RATES=['1/32T','1/32','1/16T','1/16','1/8T','1/8','1/4T','1/4','1/2T','1/2','1 bar','2 bars','4 bars'];
 const SEQ_SCALES=['Chromatic','Major','Minor','Dorian','Phrygian','Lydian','Mixolydian','Harmonic minor','Pentatonic major','Pentatonic minor','Blues','Whole tone','Octaves','Fifths','Major triad','Minor triad'];
 const SEQ_RULES=[30,45,57,60,73,86,89,90,101,105,110,124,135,150,165,225];
@@ -1261,6 +1261,10 @@ function seqShow(){
  rows.push(row('Velocity',rng(0,127,v[11],x=>seqSend(11,x),x=>x?String(x):'As played')));
  rows.push(row('Humanise velocity',rng(0,127,v[12],x=>seqSend(12,x),x=>x?'± '+x:'Off'),'Each note\'s velocity moved at random by up to this'));  // RH44d: FZED 64
  rows.push(row('Humanise timing',rng(0,127,v[13],x=>seqSend(13,x),x=>x?'up to '+Math.round(x*0.31)+' ms late':'Off'),'Each note played late at random by up to this (it never comes early)'));  // RH44d: FZED 65
+ const MODT=[['Off',0],['Rate',1],['Tempo',2],['Gate',3],['Shape',4],['Length',5],['Rotate',6],['Scale',7],['Range',8],['Output',10],['Velocity',11],['Humanise velocity',12],['Humanise timing',13]].map(([t,k])=>[t,k*8+4]);  // RH45c
+ rows.push(row('Matrix A',sel(MODT,MODT.find(o=>o[1]>>3===v[14]>>3)?.[1]??4,x=>seqSend(14,x)),'This setting follows FX Mix (CC117): its knob, and matrix routes or LFO 2 Dest 2 to FX Mix, while the sequencer plays'));
+ rows.push(row('Matrix B',sel(MODT,MODT.find(o=>o[1]>>3===v[15]>>3)?.[1]??4,x=>seqSend(15,x)),'This setting follows FX Parameter (CC94) and the matrix routes to it'));
+ rows.push(row('Step out',chk('To the Pattern sources',!!(v[16]&64),b=>seqSend(16,b?127:0)),'The matrix\'s Pattern sources carry each step\'s place in its range'));  // RH45c: FZED 68
  const acts=node('div',{class:'dialog-actions'});acts.append(button('Stop','square',()=>{seqSend(0,0);seqShow();}),button('Close','x',()=>dlg.close()));
  dlg.replaceChildren(node('h2',{},'SEQUENCER'),node('p',{},'The FZ plays this itself (FZED RH44 or later). Live FX and capture stop it.'),...rows,acts);
  if(!dlg.open)dlg.showModal();icons();}

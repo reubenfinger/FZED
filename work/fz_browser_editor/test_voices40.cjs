@@ -105,7 +105,7 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  check(JSON.stringify(ar)==='[[0,127],[0,95]]','Auto root sends FZED 50 0, 127; Loop crossfade FZED 51 0, 95 ('+JSON.stringify(ar)+')');
  // RH44: the Sequencer panel sends FZED 52-63 as it is set
  await page.locator('#seqOpen').click();await page.waitForSelector('#seqView[open]',{timeout:5000});
- const srow=t=>page.locator('#seqView .seq-row').filter({hasText:t});
+ const srow=t=>page.locator('#seqView .seq-row').filter({has:page.locator(':scope > span:first-child',{hasText:new RegExp('^'+t+'$')})});  // RH45c: the row's own label
  const setRange=async(t,v)=>{await srow(t).locator('input[type=range]').evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'));},v);await page.waitForTimeout(250);};
  await srow('Mode').locator('select').selectOption('32');await page.waitForTimeout(250);
  check(await srow('Hits').count()===1&&await srow('Order').count()===0,'EUCLID shows Hits, not Order');
@@ -119,6 +119,9 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await setRange('Humanise velocity',30);await setRange('Humanise timing',64);await page.waitForTimeout(400);
  const hu=await page.evaluate(()=>[64,65].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
  check(JSON.stringify(hu)==='[[30],[64]]','Humanise velocity / timing send FZED 64 30, FZED 65 64 (RH44d) ('+JSON.stringify(hu)+')');
+ await srow('Matrix A').locator('select').selectOption({label:'Rate'});await page.waitForTimeout(250);await srow('Step out').locator('input[type=checkbox]').check();await page.waitForTimeout(400);
+ const mo=await page.evaluate(()=>[66,68].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
+ check(JSON.stringify(mo)==='[[12],[127]]','Matrix A Rate sends FZED 66 12; Step out FZED 68 127 (RH45c) ('+JSON.stringify(mo)+')');
  await page.locator('#seqView button',{hasText:'Stop'}).click();await page.waitForTimeout(300);
  const st=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===52).map(x=>x[2]));
  check(JSON.stringify(st)==='[32,0]','Stop sends FZED 52 0');

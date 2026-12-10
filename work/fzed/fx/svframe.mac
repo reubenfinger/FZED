@@ -1,0 +1,146 @@
+; RH45b: the filter overlay's render (fx/ov21.asm: SVRANGE, SVLOOP, SVRONE) for the character filters' sectors; %1 the
+; prefix of their own routines: %1K8 (cx words at es:si through the filter, mixed with CC117) and %1CLR (state = 0).
+%macro SVFRAME 1
+%1RANGE:            ; words SVA..SVE of the wave through the filter, 128 at a time (written back when SVWF)
+.c: mov ax,[SVE]
+    mov dx,[SVE+2]
+    sub ax,[SVA]
+    sbb dx,[SVA+2]
+    jc .x
+    mov cx,ax
+    or ax,dx
+    jz .x
+    or dx,dx
+    jnz .big
+    cmp cx,128
+    jbe .n
+.big: mov cx,128
+.n: mov [SVN],cx
+    mov ax,[SVA]
+    mov dx,[SVA+2]
+    mov di,LVBUF
+    call LVRDX
+    push es
+    push ds
+    pop es
+    mov si,LVBUF
+    mov cx,[SVN]
+    call %1K8
+    pop es
+    cmp byte [SVWF],0
+    jz .nw
+    mov ax,[SVA]
+    mov dx,[SVA+2]
+    mov cx,[SVN]
+    call LVWR
+    mov ax,[SVN]
+    add [FXN],ax
+    adc word [FXN+2],0
+    call FXTICK
+.nw: mov ax,[SVN]
+    add [SVA],ax
+    adc word [SVA+2],0
+    jmp .c
+.x: push ds
+    pop es
+    ret
+
+%1LOOP:             ; voice si: CF=0 and SVA..SVE = its sustain loop when it plays one inside start..end
+    mov bl,[si+0x12]
+    cmp bl,8
+    jae .no
+    xor bh,bh
+    shl bx,2
+    mov ax,[bx+si+0x14]
+    mov dx,[bx+si+0x16]
+    and dx,0x1f
+    mov [SVA],ax
+    mov [SVA+2],dx
+    mov ax,[bx+si+0x34]
+    mov dx,[bx+si+0x36]
+    and dx,0x1f
+    mov [SVE],ax
+    mov [SVE+2],dx
+    sub ax,[SVA]            ; end > start
+    sbb dx,[SVA+2]
+    jc .no
+    or ax,dx
+    jz .no
+    mov ax,[SVA]            ; start >= voice start
+    mov dx,[SVA+2]
+    mov cx,[si+0xa]
+    and cx,0x1f
+    sub ax,[si+8]
+    sbb dx,cx
+    jc .no
+    mov ax,[si+0xc]         ; voice end >= end
+    mov dx,[si+0xe]
+    and dx,0x1f
+    sub ax,[SVE]
+    sbb dx,[SVE+2]
+    jc .no
+    clc
+    ret
+.no: stc
+    ret
+
+%1RONE:             ; render voice si: start..loop from silence, loop settled twice, loop..end from the settled state
+    call %1CLR
+    push si
+    call %1LOOP
+    pop si
+    jc .plain
+    push word [SVA]         ; loop start / end
+    push word [SVA+2]
+    push word [SVE]
+    push word [SVE+2]
+    mov ax,[SVA]            ; 1: start..loop start, written
+    mov dx,[SVA+2]
+    mov [SVE],ax
+    mov [SVE+2],dx
+    mov ax,[si+8]
+    mov dx,[si+0xa]
+    and dx,0x1f
+    mov [SVA],ax
+    mov [SVA+2],dx
+    mov byte [SVWF],1
+    push si
+    call %1RANGE
+    pop si
+    pop word [SVE+2]
+    pop word [SVE]
+    pop word [SVA+2]
+    pop word [SVA]
+    mov byte [SVWF],0       ; 2: run round the loop twice (not written) so its end meets its start
+    mov cx,2
+.st: push cx
+    push word [SVA]
+    push word [SVA+2]
+    push si
+    call %1RANGE
+    pop si
+    pop word [SVA+2]
+    pop word [SVA]
+    pop cx
+    loop .st
+    mov ax,[si+0xc]         ; 3: loop start..end, written
+    mov dx,[si+0xe]
+    and dx,0x1f
+    mov [SVE],ax
+    mov [SVE+2],dx
+    mov byte [SVWF],1
+    jmp %1RANGE
+.plain: mov ax,[si+8]
+    mov dx,[si+0xa]
+    and dx,0x1f
+    mov [SVA],ax
+    mov [SVA+2],dx
+    mov ax,[si+0xc]
+    mov dx,[si+0xe]
+    and dx,0x1f
+    mov [SVE],ax
+    mov [SVE+2],dx
+    mov byte [SVWF],1
+    jmp %1RANGE
+
+%endmacro

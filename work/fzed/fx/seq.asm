@@ -20,6 +20,10 @@ SQP: db 0                   ; 52 MODE: 0-15 OFF, 16-31 ARP, 32-47 EUCLID, 48-63 
     db 0                    ; 63 VELOCITY: 0 as played (100 with nothing played), 1-127 fixed
     db 0                    ; 64 HUMAN VEL (RH44d): each note's velocity moved at random by up to +/- this
     db 0                    ; 65 HUMAN TIME (RH44d): each note late at random by up to this x 0.31 ms (127: 39 ms)
+    db 0                    ; 66 SEQ MOD A (RH45c): value / 8 = the setting (1 RATE .. 13 HUMAN TIME; 0, 9 and 14-15 none)
+    db 0                    ;    that follows FX MIX (CC117: its knob, and the matrix's FX MIX routes); 67 SEQ MOD B: FX
+                            ;    PARAMETER's (CC94); 68 SEQ OUT: 64 up: the Pattern sources carry the step's place in its
+    db 0                    ;    range (0-127) while the sequencer plays (set Pattern Smooth high for steps without slew)
 SQHN: db 0                  ; notes held (or latched) on SEQ IN, 0-8
 SQPR: db 0                  ; keys down on SEQ IN (LATCH: a key after all are up starts a new chord)
 SQHK: times 8 db 0          ; their keys, in the order played
