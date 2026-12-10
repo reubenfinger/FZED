@@ -1,5 +1,15 @@
 # FZED Menu Revision
 
+## STEP: A Step Sequencer With Chords (next, RH46)
+
+- FZED: **STEP**, the sequencer's fifth mode (MODE 80-95), in the manner of the SH-101 and the KeyStep: up to 64 steps of up to 4 notes each. **FZED 69 STEP REC** (64-127) records from SEQ IN: a note or chord is the next step when its last key is let go, heard as it is played, its velocity kept; **FZED 70 REST**, **71 TIE**, **72 BACK** (each as its value rises past 64). Playing: the steps at RATE and GATE, a tie carrying the chord before it on; a key held on SEQ IN transposes from the first note and the transposition stays; VELOCITY 0 plays the recorded velocities. The FZ shows `STEP REC nn`.
+- FZED: the steps are kept in a voice of their own named **SEQ STEPS** (200 words, made in the first empty voice the first time you record, found again after), so they are saved and loaded with the bank.
+- FZED: **each sequencer mode in its own disk sector**: ARP 77, EUCLID 88, TURING 89, WOLFRAM 90, STEP 91 (playing) and 92 (recording). Only the chosen mode's is read; each has room to grow. The first part reads its mode's through a fixed table of entries.
+- FZED: FILTER's cutoff table moved to sector 87 (read when FILTER renders) and LOOP TIME's display into the always-loaded code, to make room in the sequencer's first part. Stopping the sequencer (or a live FX or capture stopping it) lets every note of a STEP chord go.
+- Editor: **STEP** in the Sequencer's Mode list, with **Record**, **Rest**, **Tie** and **Back** (Shape, Scale, Range and Output hidden for it).
+- Gills: Core 160: STEP on the MODE pot; STEP REC, REST, TIE, BACK on the SEQ IN view.
+- Tests: `stp46.py` (recording, the SEQ STEPS words, playing, ties and rests at their steps and gates, transposing, velocities, stopping with a chord sounding, recording again into the same voice); `seq44.py` passes with the per-mode sectors. The emulator gained CMPSB and SCASB.
+
 ## REGION And SATURATE (next, RH45d)
 
 - FZED: **EXT REGION** (module 9, sector 79): SILENCE, GAIN, FADE IN or FADE OUT over FROM..TO only (CC113-116), with undo; 32-word ramps at the edges of SILENCE and GAIN.

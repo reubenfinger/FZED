@@ -59,7 +59,7 @@ def run(mdl, typ, cut, res, drv):
     before = words(g)
     cc(g, 112, 100); cc(g, 114, [0, 40, 70, 110][mdl]); cc(g, 94, typ); cc(g, 115, cut); cc(g, 116, res); cc(g, 113, drv); cc(g, 117, 127)
     render(g); g['run'](c, g['u'], 20_000_000)
-    G = 2 * c.rd16(MAP['SVFT'] + 2 * cut)
+    G = 2 * c.rd16(0xBE02 + 2 * cut)        # RH46: the table, read into THT from sector 87 by the render
     return before, words(g), G, c.rd16(0x8318)
 
 names = {1: 'LADDER', 2: 'MS-20', 3: 'SEM'}

@@ -83,11 +83,11 @@ class CPU:
     def step(s):
         s.steps+=1
         start=s.ip
-        if not (0x6000<=start<s.codeend) and not (0x6000<=start<s.codeend or 0xDC00<=start<0xEC00 or 0xB800<=start<0xBE00 or (s.ovl and 0xD400<=start<0xDBE0) or (0xD402<=start<0xD7BE and s.m[0xD401]==0x40 and s.m[0xD7BF]==0x40) or (0xBE02<=start<0xC000 and s.m[0xBE00]==0x39 and s.m[0xBE01]==0x40) or (0xBE02<=start<0xC1BE and s.m[0xBE00]==0x4D and s.m[0xBE01]==0x40 and s.m[0xC1BE]==0x4D and s.m[0xC1BF]==0x40)): raise Bad('ip out of code %04x'%start)   # RH44: the sequencer's second part in THT
+        if not (0x6000<=start<s.codeend) and not (0x6000<=start<s.codeend or 0xDC00<=start<0xEC00 or 0xB800<=start<0xBE00 or (s.ovl and 0xD400<=start<0xDBE0) or (0xD402<=start<0xD7BE and s.m[0xD401]==0x40 and s.m[0xD7BF]==0x40) or (0xBE02<=start<0xC000 and s.m[0xBE00]==0x39 and s.m[0xBE01]==0x40) or (0xBE02<=start<0xC1BE and s.m[0xBE00] in (0x4D,0x58,0x59,0x5A,0x5B,0x5C) and s.m[0xBE01]==0x40 and s.m[0xC1BE]==s.m[0xBE00] and s.m[0xC1BF]==0x40)): raise Bad('ip out of code %04x'%start)   # RH44: the sequencer's second part in THT (RH46: each mode's sector: 77, 88-91)
         rep=0; s.pfx=None
         op=s.fetch8()
         while op in (0x2e,0x26,0x3e,0x36,0xf3,0xf2):
-            if op in(0xf3,0xf2): rep=1
+            if op in(0xf3,0xf2): rep=op        # (RH46: which, for CMPSB / SCASB)
             if op==0x26: s.pfx='es'
             op=s.fetch8()
         h=FAST[op]                  # RH41: the commonest opcodes first, without the long chain below (same behaviour)
@@ -190,6 +190,19 @@ class CPU:
                 else: s.pfx='es'; s.wr16(s.r['di'],s.r['ax']); s.r['di']=(s.r['di']+2)&0xffff
             s.pfx=sp
             if rep: s.r['cx']=0
+            return
+        if op in(0xa6,0xae):        # RH46: CMPSB, SCASB (REPE / REPNE), DF = 0
+            sp=s.pfx
+            while True:
+                if rep and not s.r['cx']: break
+                if op==0xa6: s.pfx=sp; x=s.rd8(s.r['si']); s.r['si']=(s.r['si']+1)&0xffff
+                else: x=s.g8(0)
+                s.pfx='es'; y=s.rd8(s.r['di']); s.r['di']=(s.r['di']+1)&0xffff
+                s.alu(7,x,y,0)
+                if not rep: break
+                s.r['cx']=(s.r['cx']-1)&0xffff
+                if (rep==0xf3)!=bool(s.zf): break
+            s.pfx=sp
             return
         if op==0xac: s.s8(0,s.rd8(s.r['si'])); s.r['si']=(s.r['si']+1)&0xffff; return
         if op==0xad: s.r['ax']=s.rd16(s.r['si']); s.r['si']=(s.r['si']+2)&0xffff; return

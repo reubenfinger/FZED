@@ -43,6 +43,14 @@ SVLS equ 0xDBFC             ; (spare)
 
     dw 0x4045
 SVGO:               ; FXONE: voice si through the filter with the CC settings now
+    push si                 ; RH46: the cutoff table (sector 87) into THT (BE00h; SVFT = BE02h): the live FX curve and the
+    push word 0             ; sequencer's second part are built / read again when next needed
+    push word 0xbe00
+    push word 87
+    APIC 0xbf,6
+    pop si
+    mov byte [CVAL],0
+    mov byte [RSHC],0
     mov al,[FXDF]           ; RH45b: CC114 MODEL 32-127: a character filter's sector (82 LADDER, 83 MS-20, 84 SEM;
     and al,0x60             ; fx/chflt.asm), its entry at +20h
     jz .sv
@@ -325,7 +333,7 @@ SVRONE:             ; render voice si: start..loop from silence, loop settled tw
     mov byte [SVWF],1
     jmp SVRANGE
 
-; (SVFT, the cutoff table, stays in the code sectors: fx/svft.inc, included after fx/fx3i.asm, for this sector's room)
+SVFT equ 0xBE02          ; RH46: the cutoff table, read from sector 87 into THT by SVGO (fx/svft87.asm)
 
 %if ($-$$) > 0x3A0
 %error the filter overlay reaches the top of its sector (keep D7A0h-D7BDh clear for the FZ-call stack margin)

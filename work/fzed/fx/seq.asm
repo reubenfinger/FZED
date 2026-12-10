@@ -5,7 +5,8 @@
 ; choosing a mode turns live FX off; turning a live FX on, or capturing, stops the sequencer. Here: the 12 settings
 ; (FZED 52-63, set in fx/seqset.asm), the notes held on SEQ IN, the note sounding, the engine's state (kept through a
 ; reload), and the note-off.
-SQP: db 0                   ; 52 MODE: 0-15 OFF, 16-31 ARP, 32-47 EUCLID, 48-63 TURING, 64-127 WOLFRAM
+SQP: db 0                   ; 52 MODE: 0-15 OFF, 16-31 ARP, 32-47 EUCLID, 48-63 TURING, 64-79 WOLFRAM, 80-95 STEP (RH46),
+                            ; 96-127 WOLFRAM
     db 32                   ; 53 RATE: value x 13 / 128: 1/32T 1/32 1/16T 1/16 1/8T 1/8 1/4T 1/4 1/2T 1/2 1 2 4 bars
     db 60                   ; 54 TEMPO: 0 MIDI clock only, 1-127 = 61-187 BPM (until a MIDI clock comes)
     db 64                   ; 55 GATE: (v + 1) / 128 of the step; 127 TIE (legato)
@@ -24,11 +25,17 @@ SQP: db 0                   ; 52 MODE: 0-15 OFF, 16-31 ARP, 32-47 EUCLID, 48-63 
     db 0                    ;    that follows FX MIX (CC117: its knob, and the matrix's FX MIX routes); 67 SEQ MOD B: FX
                             ;    PARAMETER's (CC94); 68 SEQ OUT: 64 up: the Pattern sources carry the step's place in its
     db 0                    ;    range (0-127) while the sequencer plays (set Pattern Smooth high for steps without slew)
+    db 0                    ; 69 STEP REC (RH46): 64-127 records STEP's sequence (turned on: a new one), below 64 plays
+    db 0                    ; 70 STEP REST, 71 STEP TIE, 72 STEP BACK (RH46): each rising past 64 adds a rest, a tie,
+    db 0                    ;    or takes the last step away (fx/seqstep.inc)
+    db 0
 SQHN: db 0                  ; notes held (or latched) on SEQ IN, 0-8
 SQPR: db 0                  ; keys down on SEQ IN (LATCH: a key after all are up starts a new chord)
 SQHK: times 8 db 0          ; their keys, in the order played
 SQLV: db 100                ; the last velocity played
 SQSN: db 0xff               ; the note sounding (FFh none)
+SQPN: db 0xff,0xff,0xff     ; RH46: STEP: the chord's other notes sounding (FFh none)
+SQRF: db 0                  ; RH46: 1 while STEP records (0: the next recording is a new sequence)
 SQXP: db 0                  ; RH44b: the last MIDI Start / Continue / Stop byte (FAh-FCh; 0 none yet)
 SQLM: db 0                  ; 0: the engine sets itself up at its next pass
 SQEXT: db 0                 ; 1: MIDI clock seen since the start (or since TEMPO was turned): it steps on the clock
@@ -66,6 +73,7 @@ SQTICK:             ; main loop: the engine's pass, if a mode is on (first, a ma
     jmp OVCALL
 SQSTOP: mov byte [SQP],0
 SQOFF:              ; the note sounding off; CUE / REVERSE: the play mode back; CUE: the bend back to the middle
+    call SQPOFF             ; (RH46: and a chord's other notes)
     mov al,0xff
     xchg al,[SQSN]
     cmp al,0xff
@@ -82,6 +90,22 @@ SQOFF:              ; the note sounding off; CUE / REVERSE: the play mode back; 
     jz SQMSG.r
     mov ax,0xe000
     mov cl,64
+    jmp SQMSG
+SQPOFF:             ; RH46: STEP: the chord's other notes off
+    mov bx,SQPN
+.l: mov al,0xff
+    xchg al,[bx]
+    cmp al,0xff
+    jz .n
+    push bx
+    mov ah,0x80
+    xor cl,cl
+    call SQMSG
+    pop bx
+.n: inc bx
+    cmp bx,SQPN+3
+    jb .l
+    ret
 SQMSG:              ; ah = status (the ROM adds the basic channel), al = data 1, cl = data 2: as received MIDI
     xor bx,bx
     mov bl,cl

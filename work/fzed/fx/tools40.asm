@@ -190,13 +190,11 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     jnz .s48
     mov [MDWH],al
     ret
-.s48: cmp bl,28               ; RH42: 48 LOOP TIME (64-127): the longest pass and clock wait on the LCD (RH44c: fx/ov28.asm,
-    jnz .s49                ; the sequencer's first part: no disk read while the sequencer runs)
+.s48: cmp bl,28               ; RH42: 48 LOOP TIME (64-127): the longest pass and clock wait on the LCD (RH46: always
+    jnz .s49                ; loaded, fx/lpshow.asm)
     cmp al,64
     jb .r48
-    push word LPSHOW
-    push word 0x404C
-    jmp OVCALL
+    jmp LPSHOW
 .r48: ret
 .s49: cmp bl,29               ; RH43: 49 RATE CONVERT: below 64 arms; 64-79 36K, 80-95 18K, 96-111 9K, 112-127 4.5K
     jnz .s50                ; converts the edit voice into a new voice, once (fx/ov25.asm)
@@ -248,8 +246,8 @@ STRP:               ; PERF40F parameters 88 (STRETCH control 0-9) and 89 (its va
     push word UPREPN
     push word 0x4040
     jmp OVCALL
-.s52: sub bl,32               ; RH44: 52-63 the sequencer's settings (fx/seqset.asm; RH44d: and 64-65; RH45c: 66-68)
-    cmp bl,17
+.s52: sub bl,32               ; RH44: 52-63 the sequencer's settings (fx/seqset.asm; RH44d: and 64-65; RH45c: 66-68; RH46:
+    cmp bl,21               ; 69-72)
     jae .s10
     xor bh,bh
     jmp SQSET

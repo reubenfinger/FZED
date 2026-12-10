@@ -12,21 +12,41 @@
 ; received on its basic channel (FZ call 33h), one at a time; GATE sets how long.
 ; FZ calls run on the stack at DBFEh, which reaches down to about D7ECh: keep the top of the sector empty.
     dw 0x404C
+P2DO equ 0xBE02             ; RH46: the second part's entries (fx/seqp2.mac), the same in each mode's sector
+P2LIST equ 0xBE05
+P2MODE equ 0xBE08
+P2PITCH equ 0xBE0B
+P2NAME equ 0xBE0E
+P2HF equ 0xBE11
+P2HV equ 0xBE14
+P2PASS equ 0xBE17
+SQSEC: db 0,77,88,89,90,91,90,90    ; RH46: MODE / 16 -> the mode's sector (ARP 77, EUCLID 88, TURING 89, WOLFRAM 90, STEP 91)
 SQRUN:
-    mov ax,0x404D           ; the other part (sector 77) in THT, or read now
-    cmp [0xbe00],ax
+    mov bl,[SQP]            ; the mode's part in THT, or read now
+    shr bl,4
+    xor bh,bh
+    mov bl,[bx+SQSEC]
+    cmp bl,91               ; (STEP recording: sector 92)
+    jnz .q
+    cmp byte [SQP+17],64
+    jb .q
+    inc bx
+.q: mov [QSEC],bx
+    mov bh,0x40             ; (its signature)
+    cmp [0xbe00],bx
     jnz .l2
-    cmp [0xc1be],ax
+    cmp [0xc1be],bx
     jz .in
 .l2: cmp byte [SXON],0       ; (a System Exclusive message is coming into THT: wait for its end)
     jnz .sk
     push word 0
     push word 0xbe00
-    push word 77
+    push word [QSEC]
     APIC 0xbf,6
     mov byte [CVAL],0       ; (THT is the sequencer's: the curve and ring tables are built again when next needed)
     mov byte [RSHC],0
-    mov ax,0x404D
+    mov ax,[QSEC]
+    mov ah,0x40
     cmp [0xbe00],ax
     jnz .bad
     cmp [0xc1be],ax
@@ -35,7 +55,8 @@ SQRUN:
     ret
 .sk: clc
     ret
-.in: call SQMODS            ; RH45c: SEQ MOD A / B (fx/seqmod.asm)
+.in: call P2PASS            ; RH46: the mode's own work every pass (STEP: recording, transposing)
+    call SQMODS             ; RH45c: SEQ MOD A / B (fx/seqmod.asm)
     test byte [SQP+16],64   ; RH45c: SEQ OUT: the Pattern sources carry the last step's place
     jz .i2
     mov al,[QV]
@@ -50,7 +71,7 @@ SQRUN:
     sub ax,[QHT]
     cmp ax,[QHD]
     jb .g0
-    call SQHF
+    call P2HF
 .g0: mov ax,[0x40a]         ; dx = the time since the last pass (at most 8000h: after a long disk read, no burst)
     mov dx,ax
     xchg dx,[SQLT]
@@ -133,7 +154,7 @@ SQRUN:
 .s1: mov [SQTA],cx
     cmp byte [SQP+13],0     ; RH44d: HUMAN TIME: the step waits a random time (the one before it played first)
     jz .s2
-    call SQHF
+    call P2HF
     call RAND
     mul byte [SQP+13]
     mov al,ah
@@ -144,7 +165,7 @@ SQRUN:
     mov [QHT],ax
     mov byte [QHP],1
     jmp short .z
-.s2: call SQSTEP
+.s2: call P2DO
     jmp SQLCD
 .sv: add cx,ax
     mov [SQTA],cx
@@ -190,7 +211,7 @@ SQINIT:             ; a mode chosen: clock from now, the mode's name; TURING a r
     call RAND
     or al,1
     mov [SQTR],ax
-.t: call SQNAME             ; the mode's name (the other part)
+.t: call P2NAME             ; the mode's name (the other part)
 SQRST:              ; to the pattern's start; the next clock tick is a step
     xor ax,ax
     mov [SQWC],al
@@ -218,6 +239,7 @@ SQ8: shr cl,3
     ret
 
 SQNOFF:             ; the note sounding off (the bend is left: a CUE note plays its release where it is)
+    call SQPOFF             ; (RH46: and a STEP chord's other notes)
     mov al,0xff
     xchg al,[SQSN]
     cmp al,0xff
@@ -231,8 +253,8 @@ SQSTEP:             ; a step: the mode's degree (or a rest), then the note
     cmp byte [SQP+3],127
     jae .t
     call SQNOFF             ; (TIE: the old note stops after the new one starts)
-.t: call SQLIST
-    call SQMODE
+.t: call P2LIST
+    call P2MODE
     jnc .pl
     jmp SQNOFF              ; a rest
 .pl: mov [QD],al
@@ -262,13 +284,13 @@ SQSTEP:             ; a step: the mode's degree (or a rest), then the note
     call SQMSG
     mov byte [QD],0
 .nt: mov al,[QD]
-    call SQPITCH
+    call P2PITCH
     mov [QN],al
     mov cl,[SQP+11]
     or cl,cl
     jnz .v
     mov cl,[SQLV]
-.v: call SQHV               ; RH44d: HUMAN VEL
+.v: call P2HV               ; RH44d: HUMAN VEL
     mov ah,[SQSN]
     mov [QO],ah
     cmp ah,al
@@ -317,46 +339,12 @@ QRT: db 0                   ; the scale's root
 QV: db 0                    ; RH45c: the last step's place, 0-127
 QLS: dw 0                   ; RH44b: 40Ah at the last step
 QLW: dw 0                   ; RH44b: 40Ah when the LCD was last let write after a step
+QSEC: dw 0                  ; RH46: the mode's sector
 QHP: db 0                   ; RH44d: 1 = a step is waiting (HUMAN TIME): QHT when it was due, QHD how long it waits
 QHT: dw 0
 QHD: dw 0
 SQL: times 8 db 0           ; the held notes, sorted
 
-; RH44c: LOOP TIME's display lives here, in the sequencer's first part (was the CHOP slices overlay, sector 72): with
-; the sequencer running it is in D400h already, so a look reads nothing from the disk and does not push the engine out.
-LPSHOW:             ; RH42: FZED 48 LOOP TIME: 'L012.3 C004.5 MS': the main loop's longest pass and the longest wait of
-    mov ax,[LPMX]           ; a MIDI clock byte (ms, since the last look; fx/sched.asm), then both start again
-    mov di,S_LPT+1
-    call .t
-    mov ax,[SCHLM]
-    mov di,S_LPT+9
-    call .t
-    xor ax,ax
-    mov [LPMX],ax
-    mov [SCHLM],ax
-    mov bx,S_LPT
-    call NMSG
-    mov word [SCHCI],0xffff ; RH44c: this look is not measured: its own pass (the line written) and a clock byte
-    jmp LPRST               ; waiting meanwhile are left out of the next look
-.t: mov cx,99               ; [40Ah] units (20h a tick of 0.3086 ms) -> 0.1 ms: x 99 / 1024
-    mul cx
-    mov al,ah
-    mov ah,dl
-    shr ax,1
-    shr ax,1
-    cmp ax,9999
-    jbe .k
-    mov ax,9999
-.k: xor dx,dx
-    mov bx,10
-    div bx                  ; ax = whole ms, dx = tenths
-    add dl,'0'
-    mov [di+4],dl
-    xor dx,dx
-    add di,2
-    mov cx,3
-    jmp DECN
-S_LPT: db 'L000.0  C000.0MS',0
 
 %if ($-$$) > 0x3A0
 %error the first part of the sequencer reaches the top of its sector (keep D7A0h-D7BDh clear for the FZ-call stack margin)

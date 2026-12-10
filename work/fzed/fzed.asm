@@ -2542,7 +2542,7 @@ section xt follows=lv vstart=0xDC00
 %include "fx/fx2h.asm"
 %include "fx/fx3i.asm"
 %include "fx/echofb.asm"                        ; RH30: echo / comb feedback
-%include "fx/svft.inc"                          ; RH28b: the filter overlay's cutoff table (fx/ov21.asm)
+%include "fx/lpshow.asm"                        ; RH46: LOOP TIME's display (the cutoff table moved to sector 87)
 %include "fx/fx5xi.asm"
 %include "fx/capr3u.asm"
 %include "fx/dis3.asm"
@@ -2619,8 +2619,9 @@ section ov27 follows=ov26 vstart=0xD400         ; RH43: sector 75, LOOP XFADE
 %include "fx/ov27.asm"
 section ov28 follows=ov27 vstart=0xD400         ; RH44: sector 76, the sequencer engine (stays in D400h while it runs)
 %include "fx/ov28.asm"
-section ov29 follows=ov28 vstart=0xBE00         ; RH44: sector 77, the sequencer's second part (read into THT by the first)
-%include "fx/ov29.asm"
+%include "fx/seqp2.mac"
+section ov29 follows=ov28 vstart=0xBE00         ; RH44: sector 77, the sequencer's second part (RH46: ARP's; read into THT by the first)
+    SQP2 QA, 0x404D, 1
 section ov35 follows=ov29 vstart=0xD400          ; RH45: EXT module 8 PING-PONG, sector 78
 %include "fx/ext15.asm"
 section ov39 follows=ov35 vstart=0xD400          ; RH45d: EXT module 9 REGION, sector 79
@@ -2640,3 +2641,15 @@ section ov34 follows=ov38 vstart=0xD400         ; RH45: sector 85, STRETCH's sec
 %include "fx/ext14b.asm"
 section ov32 follows=ov34 vstart=0xD400         ; RH45: sector 86, SWELL's second half (RH45d: was 81)
 %include "fx/ext13b.asm"
+section ov41 follows=ov32 vstart=0xBE00         ; RH46: sector 87, the FILTER's cutoff table (read into THT)
+%include "fx/svft87.asm"
+section ov42 follows=ov41 vstart=0xBE00         ; RH46: sectors 88-92, the sequencer's second part for EUCLID, TURING, WOLFRAM, STEP (92 recording)
+    SQP2 QE, 0x4058, 2
+section ov43 follows=ov42 vstart=0xBE00
+    SQP2 QT, 0x4059, 3
+section ov44 follows=ov43 vstart=0xBE00
+    SQP2 QW, 0x405A, 4
+section ov45 follows=ov44 vstart=0xBE00
+    SQP2 QS, 0x405B, 5
+section ov46 follows=ov45 vstart=0xBE00         ; RH46: sector 92, STEP while recording
+    SQP2 QR, 0x405C, 6

@@ -1224,41 +1224,48 @@ $('getVoice').onclick=()=>getVoice(0);
 $('fzVoices').onclick=fzVoices;
 $('rateConv').onclick=()=>{const r=Number($('rateTo').value);if(enqueue([...mux(49,0),...mux(49,64+16*r+8)],'RATE CONVERT'))status(`RATE CONVERT to ${['36K','18K','9K','4.5K'][r]}: the new voice's number shows on the FZ`);};   // RH43
 $('autoRoot').onclick=()=>{if(enqueue([...mux(50,0),...mux(50,127)],'AUTO ROOT'))status('AUTO ROOT: the FZ shows the note it found');};   // RH43
-// RH44: SEQUENCER (FZED 52-63): the FZ plays ARP / EUCLID / TURING / WOLFRAM itself; each control sends its setting.
+// RH44: SEQUENCER (FZED 52-72): the FZ plays ARP / EUCLID / TURING / WOLFRAM / STEP (RH46) itself; each control sends its setting.
 // The values start as the FZ's own at start-up (the FZ is not read back).
-const SEQ={v:[0,32,60,64,0,127,0,8,0,15,0,0,0,0,0,0,0]};  // RH44d: + FZED 64 HUMAN VEL, 65 HUMAN TIME; RH45c: 66-68 SEQ MOD A / B, SEQ OUT
+const SEQ={v:[0,32,60,64,0,127,0,8,0,15,0,0,0,0,0,0,0,0,0,0,0]};  // RH44d: + FZED 64 HUMAN VEL, 65 HUMAN TIME; RH45c: 66-68 SEQ MOD A / B, SEQ OUT; RH46: 69-72 STEP REC, REST, TIE, BACK
 const SEQ_RATES=['1/32T','1/32','1/16T','1/16','1/8T','1/8','1/4T','1/4','1/2T','1/2','1 bar','2 bars','4 bars'];
 const SEQ_SCALES=['Chromatic','Major','Minor','Dorian','Phrygian','Lydian','Mixolydian','Harmonic minor','Pentatonic major','Pentatonic minor','Blues','Whole tone','Octaves','Fifths','Major triad','Minor triad'];
 const SEQ_RULES=[30,45,57,60,73,86,89,90,101,105,110,124,135,150,165,225];
 const SEQ_ORDERS=['Up','Down','Up-down','Down-up','Up + down (ends twice)','Random','As played'];
 function seqSend(i,v){v=Math.max(0,Math.min(127,Math.round(v)));SEQ.v[i]=v;enqueue(mux(52+i,v),'SEQ '+(52+i));}
+function seqPulse(i,label){if(enqueue([...mux(52+i,127),...mux(52+i,0)],label))status(label+': the FZ shows STEP REC and the steps so far');}  // RH46: REST, TIE, BACK act as their value rises past 64
 function seqShow(){
  let dlg=$('seqView');if(!dlg){dlg=node('dialog',{id:'seqView',class:'sample-view seq-view'});document.body.append(dlg);}
- const v=SEQ.v,mode=Math.min(4,v[0]>>4),n=(v[5]>>3)+1,rows=[];
+ const v=SEQ.v,mode=(v[0]>>4)===5?5:Math.min(4,v[0]>>4),n=(v[5]>>3)+1,rows=[];  // RH46: 5 STEP (80-95)
  const row=(label,el,note)=>{const r=node('div',{class:'seq-row'});r.append(node('span',{},label),el);if(note)r.append(node('small',{},note));return r;};
  const sel=(opts,cur,fn)=>{const s=node('select',{'aria-label':'value'});for(const [t,val] of opts){const o=node('option',{value:String(val)},t);if(val===cur)o.selected=true;s.append(o);}s.onchange=()=>fn(Number(s.value));return s;};
  const rng=(min,max,cur,fn,fmt)=>{const w=node('span',{class:'seq-rng'}),r=node('input',{type:'range',min:String(min),max:String(max),value:String(cur)}),o=node('output',{},fmt(cur));r.oninput=()=>{o.textContent=fmt(Number(r.value));};r.onchange=()=>fn(Number(r.value));w.append(r,o);return w;};
  const chk=(label,on,fn)=>{const l=node('label',{class:'check'}),b=node('input',{type:'checkbox'});b.checked=on;b.onchange=()=>fn(b.checked);l.append(b,' '+label);return l;};
- rows.push(row('Mode',sel([['Off',0],['ARP',16],['EUCLID',32],['TURING',48],['WOLFRAM',64]],mode*16,x=>{seqSend(0,x);seqShow();})));
+ rows.push(row('Mode',sel([['Off',0],['ARP',16],['EUCLID',32],['TURING',48],['WOLFRAM',64],['STEP',80]],mode*16,x=>{seqSend(0,x);seqShow();})));
  rows.push(row('Rate',sel(SEQ_RATES.map((t,i)=>[t,Math.ceil(i*128/13)]),Math.ceil(((v[1]*13)>>7)*128/13),x=>seqSend(1,x))));
  rows.push(row('Tempo',rng(60,187,v[2]?v[2]+60:60,x=>seqSend(2,x<61?0:x-60),x=>x<61?'MIDI clock only':x+' BPM'),'MIDI clock takes over once one comes; moving Tempo goes back to it'));
  rows.push(row('Gate',rng(0,127,v[3],x=>seqSend(3,x),x=>x>=127?'Tie':Math.round((x+1)*100/128)+'%')));
+ if(mode===5){  // RH46: STEP: record from SEQ IN; REST, TIE, BACK while recording
+  const rw=node('span',{class:'seq-rng'}),rec=v[17]>=64,bs=[button('Rest','pause',()=>seqPulse(18,'REST')),button('Tie','link',()=>seqPulse(19,'TIE')),button('Back','delete',()=>seqPulse(20,'BACK'))];
+  for(const b of bs)b.disabled=!rec;
+  rw.append(chk('Record',rec,b=>{seqSend(17,b?127:0);seqShow();}),...bs);
+  rows.push(row('Steps',rw,rec?'Play a note or chord on SEQ IN: it is the next step when its last key is let go (Latch off). Rest, Tie (carries the step before on), Back (takes the last away)':'Record starts a new sequence (up to 64 steps of up to 4 notes, kept in a voice named SEQ STEPS). Playing: a key held on SEQ IN transposes it. FZED RH46 or later'));
+ }
  if(mode===1)rows.push(row('Order',sel(SEQ_ORDERS.map((t,i)=>[t,i*16]),Math.min(6,v[4]>>4)*16,x=>seqSend(4,x))));
  if(mode===2)rows.push(row('Hits',rng(0,n,(v[4]*(n+1))>>7,x=>seqSend(4,Math.ceil(x*128/(n+1))),x=>x+' of '+n)));
  if(mode===3)rows.push(row('Change',rng(0,127,v[4],x=>seqSend(4,x),x=>x?Math.round(x*100/128)+'%':'Locked')));
  if(mode===4)rows.push(row('Rule',sel(SEQ_RULES.map((r,i)=>['Rule '+r,i*8]),(v[4]>>3)*8,x=>seqSend(4,x))));
- if(mode>=2)rows.push(row(mode===4?'Cells':'Steps',rng(mode===4?3:1,16,Math.max(n,mode===4?3:1),x=>{seqSend(5,(x-1)*8);seqShow();},String)));
+ if(mode>=2&&mode<5)rows.push(row(mode===4?'Cells':'Steps',rng(mode===4?3:1,16,Math.max(n,mode===4?3:1),x=>{seqSend(5,(x-1)*8);seqShow();},String)));
  if(mode===2)rows.push(row('Rotate',rng(0,15,v[6]>>3,x=>seqSend(6,x*8),String)));
  if(mode===3)rows.push(row('Density',rng(0,127,v[6],x=>seqSend(6,x),x=>x?'Rests below '+x:'Every step')));
  if(mode===4)rows.push(row('Seed',rng(0,127,v[6],x=>seqSend(6,x),x=>x<8?'One cell':'Pattern '+x)));
- rows.push(row('Scale',sel(SEQ_SCALES.map((t,i)=>[t,i*8]),(v[7]>>3)*8,x=>seqSend(7,x)),mode===1?'One note held: ARP runs up the scale from it':'With no notes held, from the voice\'s original key'));
+ if(mode!==5)rows.push(row('Scale',sel(SEQ_SCALES.map((t,i)=>[t,i*8]),(v[7]>>3)*8,x=>seqSend(7,x)),mode===1?'One note held: ARP runs up the scale from it':'With no notes held, from the voice\'s original key'));
  if(mode===1)rows.push(row('Octaves',rng(1,4,(v[8]>>5)+1,x=>seqSend(8,(x-1)*32),String)));
- else rows.push(row('Range',rng(1,16,(v[8]>>3)+1,x=>seqSend(8,(x-1)*8),x=>x+(x>1?' notes':' note'))));
+ else if(mode!==5)rows.push(row('Range',rng(1,16,(v[8]>>3)+1,x=>seqSend(8,(x-1)*8),x=>x+(x>1?' notes':' note'))));
  const inw=node('span',{class:'seq-rng'});inw.append(sel([...Array(16)].map((_,i)=>['Ch '+(i+1),i]),v[9]&15,x=>seqSend(9,x|(SEQ.v[9]&96))),chk('Latch',!!(v[9]&64),b=>seqSend(9,(SEQ.v[9]&47)|(b?64:0))),chk('Start/Stop',!!(v[9]&32),b=>seqSend(9,(SEQ.v[9]&79)|(b?32:0))));
  rows.push(row('SEQ IN',inw,'MIDI notes on a channel the FZ itself does not play. Start/Stop: plays only from a MIDI Start or Continue to the next Stop'));
  const ow=node('span',{class:'seq-rng'});ow.append(sel([['Notes',0],['Cue: places in the sample',32]],v[10]&32,x=>seqSend(10,x|(SEQ.v[10]&64))),chk('Reverse steps',!!(v[10]&64),b=>seqSend(10,(SEQ.v[10]&32)|(b?64:0))));
- rows.push(row('Output',ow));
- rows.push(row('Velocity',rng(0,127,v[11],x=>seqSend(11,x),x=>x?String(x):'As played')));
+ if(mode!==5)rows.push(row('Output',ow));
+ rows.push(row('Velocity',rng(0,127,v[11],x=>seqSend(11,x),x=>x?String(x):mode===5?'As recorded':'As played')));
  rows.push(row('Humanise velocity',rng(0,127,v[12],x=>seqSend(12,x),x=>x?'± '+x:'Off'),'Each note\'s velocity moved at random by up to this'));  // RH44d: FZED 64
  rows.push(row('Humanise timing',rng(0,127,v[13],x=>seqSend(13,x),x=>x?'up to '+Math.round(x*0.31)+' ms late':'Off'),'Each note played late at random by up to this (it never comes early)'));  // RH44d: FZED 65
  const MODT=[['Off',0],['Rate',1],['Tempo',2],['Gate',3],['Shape',4],['Length',5],['Rotate',6],['Scale',7],['Range',8],['Output',10],['Velocity',11],['Humanise velocity',12],['Humanise timing',13]].map(([t,k])=>[t,k*8+4]);  // RH45c

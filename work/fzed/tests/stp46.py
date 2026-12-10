@@ -1,0 +1,157 @@
+# RH46: STEP, the sequencer's fifth mode (MODE 80-95; fx/seqstep.inc in sectors 91 playing / 92 recording).
+# Recording from SEQ IN (channel 16): a chord is one step when its last key is let go, heard as it is played; FZED 70
+# REST, 71 TIE, 72 BACK; the steps kept in a voice of their own named SEQ STEPS (made once, found again after). Playing:
+# each step's chord at RATE for GATE, a TIE carrying the chord before it on, a REST silent; VELOCITY 0 plays the
+# recorded velocities; a key held transposes from the first note and the transposition stays after it is let go;
+# stopping lets every note of the chord go.
+#   python3 stp46.py BUILD
+import os, sys
+os.environ['FZTIMER'] = '1'
+T = os.path.dirname(os.path.abspath(__file__))
+B = sys.argv[1]; sys.argv = [sys.argv[0], B]
+src = open(os.path.join(T, 'ext41.py')).read()
+exec(src.split('ok = True')[0])
+i = src.index('def winread'); j = src.index('g = boot(); c = g', i); exec(src[i:j])
+ok = True
+def check(c_, msg):
+    global ok
+    print(('PASS ' if c_ else 'FAIL ') + msg); ok = ok and c_
+
+g = boot(); c = g['c']; u = g['u']; winread(c)
+M = lambda k: MAP[k]
+ev = []                                            # (time, status, data 1, data 2) of every FZ call 33h
+disk = []
+prev = c.int3
+def i3():
+    sp = c.r['sp']; fn = c.rd16(sp); a = [c.rd16(sp + 2 * i) for i in range(1, 5)]
+    if fn == 0x33: ev.append((c.rd16(0x40a), a[0], a[1], a[2]))
+    if fn == 0xbf: disk.append(a[0])
+    prev()
+c.int3 = i3
+def run(n): g['run'](c, u, n)
+def ons(since=0): return [e for e in ev[since:] if e[1] == 0x90]
+def offs(since=0): return [e for e in ev[since:] if e[1] == 0x80]
+def keys(*ks, st=0x9f, v=100):
+    for k in ks: g['midi'](c, st, k, v)
+    run(20000)
+def seqset(k, v): fzed(g, k, v)
+def sounding(es):
+    s = set()
+    for e in es:
+        if e[1] == 0x90: s.add(e[2])
+        elif e[1] == 0x80: s.discard(e[2])
+    return s
+STEP = 12960
+SLOTS = [0x2288 + 0xc0 * i for i in range(64)]
+d32 = lambda a: c.rd16(a) | (c.rd16(a + 2) << 16)
+def seqvoices(): return [v for v in SLOTS if c.rd16(v + 0x10) and bytes(c.m[v + 0xb2:v + 0xbe]) == b'SEQ STEPS   ']
+def steps(v):
+    w0 = d32(v + 8) & 0x1fffff; wv = g['wv']
+    head = [wv(w0 + i) for i in range(3)]
+    st = [[wv(w0 + 3 + 3 * k + i) for i in range(3)] for k in range(head[1])] if head[0] == 0x5153 else []
+    return head, [([x & 0xff for x in (s[0], s[0] >> 8, s[1], s[1] >> 8) if x & 0xff != 0xff], s[2] & 0xff, s[2] >> 8) for s in st]
+def allocs(): return [x for x in g['calls'] if x[0] == 'alloc']
+def lcdtail(n0): return [x.rstrip() for x in lcds(g)[n0:]]
+
+c.wr16(0x40a, 0); run(200000)
+
+# ---- STEP chosen: both parts read, nothing to play yet
+l0, d0, n0 = len(lcds(g)), len(disk), len(ev)
+seqset(52, 88); run(400000)
+check(c.rd16(0xd400) == 0x404c and c.rd16(0xbe00) == 0x405b and disk[d0:d0 + 2] == [76, 91], 'STEP: the first part and sector 91 read (%r)' % disk[d0:])
+check('SEQ STEP' in lcdtail(l0), 'the FZ shows SEQ STEP (%r)' % lcdtail(l0)[-2:])
+check(not ons(n0) and not seqvoices(), 'no SEQ STEPS voice: nothing plays')
+
+# ---- recording
+l0, d0, a0 = len(lcds(g)), len(disk), len(allocs())
+seqset(69, 127); run(200000)
+sv = seqvoices()
+check(c.rd16(0xbe00) == 0x405c and 92 in disk[d0:], 'STEP REC on: sector 92 read (%r)' % disk[d0:])
+check(len(sv) == 1 and len(allocs()) == a0 + 1 and allocs()[-1][2] == 208, 'a SEQ STEPS voice made, 208 words (%r)' % allocs()[a0:])
+sv = sv[0] if sv else None
+check(sv and sv != c.rd16(0xe04) and (d32(sv + 0xc) & 0x1fffff) - (d32(sv + 8) & 0x1fffff) == 199, 'its own slot, its end 199 words on from its start')
+check(sv and steps(sv)[0] == [0x5153, 0, 0xff], 'empty: 5153h, length 0, no first note yet (%r)' % (steps(sv)[0] if sv else None,))
+check(lcdtail(l0)[-1:] == ['STEP REC 00'], 'the FZ shows STEP REC 00 (%r)' % lcdtail(l0)[-2:])
+
+n0 = len(ev)
+keys(64, 60, 67)
+check(sorted(e[2] for e in ons(n0)) == [60, 64, 67] and all(e[3] == 100 for e in ons(n0)), 'the chord heard as it is played (%r)' % ons(n0))
+check(steps(sv)[0][1] == 0, 'still held: no step yet')
+n1 = len(ev)
+keys(60, 64, 67, st=0x8f, v=0); run(40000)
+check(sounding(ev[n0:]) == set() and len(offs(n1)) == 3, 'all let go: the chord stops (%r)' % offs(n1))
+check(steps(sv) == ([0x5153, 1, 60], [([64, 60, 67], 100, 0)]), 'one step, C E G at 100, the first note 60 (%r)' % (steps(sv),))
+check(lcdtail(l0)[-1:] == ['STEP REC 01'], 'STEP REC 01 (%r)' % lcdtail(l0)[-1:])
+seqset(71, 127); seqset(71, 0)
+keys(62); keys(62, st=0x8f, v=0)
+seqset(70, 127); seqset(70, 0)
+keys(65); keys(65, st=0x8f, v=0)
+check(steps(sv)[0][1] == 5 and lcdtail(l0)[-1:] == ['STEP REC 05'], 'TIE, D, REST, F: five steps (%r)' % lcdtail(l0)[-1:])
+seqset(72, 127); seqset(72, 0)
+check(steps(sv)[0][1] == 4 and lcdtail(l0)[-1:] == ['STEP REC 04'], 'BACK: the F taken away (%r)' % lcdtail(l0)[-1:])
+seqset(70, 127); run(100000)
+check(steps(sv)[0][1] == 5, 'REST held up: one rest')
+seqset(70, 0); keys(67, v=90); keys(67, st=0x8f, v=0)
+want = [([64, 60, 67], 100, 0), ([], 0, 1), ([62], 100, 0), ([], 0, 2), ([], 0, 2), ([67], 90, 0)]
+check(steps(sv) == ([0x5153, 6, 60], want), 'C E G, TIE, D, REST, REST, G at 90 (%r)' % (steps(sv)[1],))
+
+# ---- playing
+d0, n0 = len(disk), len(ev)
+seqset(69, 0); run(3_600_000)
+check(c.rd16(0xbe00) == 0x405b and 91 in disk[d0:], 'STEP REC off: sector 91 read again (%r)' % disk[d0:])
+o = ons(n0)
+k = next((i for i in range(len(o) - 2) if [e[2] for e in o[i:i + 3]] == [64, 60, 67]), None)
+check(k is not None, 'the chord plays (%r)' % [e[2] for e in o[:12]])
+if k is not None:
+    es = ev[ev.index(o[k]):]                       # (times unwrapped: 40Ah turns over every 5 steps or so)
+    at, t = {}, 0
+    for p_, e in zip([es[0]] + es, es): t += (e[0] - p_[0]) & 0xffff; at[id(e)] = t
+    rel = lambda e: at[id(e)]
+    cyc = [(round(rel(e) / STEP), e[2], e[3]) for e in o[k:k + 8]]
+    want = [(0, 64, 100), (0, 60, 100), (0, 67, 100), (2, 62, 100), (5, 67, 90), (6, 64, 100), (6, 60, 100), (6, 67, 100)]
+    check(cyc == want, 'C E G, (tie), D two steps on, (two rests), G at 90, then round again: %r' % cyc)
+    ok_t = all(abs(rel(e) - round(rel(e) / STEP) * STEP) <= 250 for e in o[k:k + 8])
+    check(ok_t, 'each on its step (1/16 at 120 BPM)')
+    def off_at(n, after):
+        e = next((x for x in es if x[1] == 0x80 and x[2] == n and rel(x) > after), None)
+        return rel(e) if e else None
+    gt = 3 * 2160
+    ce = [off_at(n, 0) for n in (60, 64, 67)]
+    check(all(x is not None and abs(x - (STEP + gt)) <= 250 for x in ce), 'TIE: the chord carried through the next step, off at its gate (%r, want %d)' % (ce, STEP + gt))
+    d = off_at(62, 0)
+    check(d is not None and abs(d - (2 * STEP + gt)) <= 250, 'D off at its gate (%r)' % d)
+    check(not [x for x in es if x[1] == 0x90 and 3 * STEP - 250 < rel(x) < 5 * STEP - 250], 'the rests: silence')
+
+# ---- transposed by a key held, kept after it is let go
+n0 = len(ev)
+keys(62); run(1_600_000)
+got = [e[2] for e in ons(n0)]
+check(got[:3] == [66, 62, 69], 'D held: the sequence from its start, two semitones up (%r)' % got[:8])
+check(set(got) <= {66, 62, 69, 64}, 'every note two up (%r)' % got[:8])
+keys(62, st=0x8f, v=0); n0 = len(ev); run(1_600_000)
+check(set(e[2] for e in ons(n0)) <= {66, 62, 69, 64} and ons(n0), 'let go: still two up (%r)' % [e[2] for e in ons(n0)][:8])
+seqset(63, 50); n0 = len(ev); run(1_600_000)
+check(ons(n0) and all(e[3] == 50 for e in ons(n0)), 'VELOCITY 50: every note at 50')
+seqset(63, 0)
+
+# ---- stopped with the chord sounding: every note of it let go
+cc(g, 10, 88); cc(g, 11, 52); cc(g, 10, 89)
+for _ in range(400):
+    if len(sounding(ev)) == 3: break
+    run(1000)
+s = sounding(ev)
+n0 = len(ev); cc(g, 11, 0); run(200000)
+check(len(s) == 3 and sounding(ev) == set() and sorted(e[2] for e in offs(n0)) == sorted(s), 'MODE off with %r sounding: each let go (%r)' % (s, offs(n0)))
+check(c.m[M('SQSN')] == 0xff and all(c.m[M('SQPN') + i] == 0xff for i in range(3)), 'nothing left sounding')
+
+# ---- recording again: the same voice, a new sequence
+a0, l0 = len(allocs()), len(lcds(g))
+seqset(52, 88); seqset(69, 127); run(200000)
+check(len(allocs()) == a0 and seqvoices() == [sv], 'STEP REC again: the SEQ STEPS voice found, none made')
+check(steps(sv)[0] == [0x5153, 0, 0xff] and lcdtail(l0)[-1:] == ['STEP REC 00'], 'a new sequence (%r)' % (steps(sv)[0],))
+seqset(69, 0); n0 = len(ev); run(800000)
+check(not ons(n0), 'no steps: nothing plays')
+seqset(52, 0)
+
+print('ALL PASS' if ok else 'SOME FAILED')
+sys.exit(0 if ok else 1)

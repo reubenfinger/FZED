@@ -538,7 +538,7 @@ The browser confirms destructive actions and rearms slice creation before repeat
 
 ## 18. Sequencer
 
-The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own tempo. Open **Sequencer** in the editor's sidebar; every setting is an FZED number (52-63), so a sequencer or controller can send them too (CC10 = 88, CC11 = the number, CC10 = 89, CC11 = the value). The FZ shows `SEQ ARP` (the mode) when it starts and `SEQ 53 048` (the FZED number and the value) for each setting.
+The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own tempo. Open **Sequencer** in the editor's sidebar; every setting is an FZED number (52-72), so a sequencer or controller can send them too (CC10 = 88, CC11 = the number, CC10 = 89, CC11 = the value). The FZ shows `SEQ ARP` (the mode) when it starts and `SEQ 53 048` (the FZED number and the value) for each setting.
 
 **Where its notes come from.** The FZ's own keys play the FZ directly, so they cannot feed the sequencer. Play it from MIDI notes on **SEQ IN**, a channel the FZ itself does not play (16 to start with; set the FZ's MIDI to listen on its basic channel only). Up to 8 notes are held. **Latch** keeps them after you let go; the next key after all are up starts a new chord. EUCLID, TURING and WOLFRAM need no notes: with none held they play SCALE up from the voice's original key; with notes held, those notes (and their octaves above) are their scale.
 
@@ -554,7 +554,7 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 
 | Setting | FZED | Values |
 | --- | --- | --- |
-| Mode | 52 | OFF 0-15, ARP 16-31, EUCLID 32-47, TURING 48-63, WOLFRAM 64-127 |
+| Mode | 52 | OFF 0-15, ARP 16-31, EUCLID 32-47, TURING 48-63, WOLFRAM 64-79 (and 96-127), STEP 80-95 (RH46) |
 | Rate | 53 | value x 13 / 128: 1/32T, 1/32, 1/16T, 1/16, 1/8T, 1/8, 1/4T, 1/4, 1/2T, 1/2, 1 bar, 2 bars, 4 bars |
 | Tempo | 54 | 0 MIDI clock only; 1-127 = 61-187 BPM |
 | Gate | 55 | how long each note plays: (value + 1) / 128 of the step; 127 TIE (each note runs into the next) |
@@ -571,6 +571,10 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 | Matrix B (SEQ MOD B) | 67 | RH45c: the same, following FX PARAMETER (CC94) |
 | Step out (SEQ OUT) | 68 | RH45c: 64-127: the matrix's Pattern sources carry each step's place in its range (0-127) |
 | Humanise timing | 65 | RH44d: 0 off; 1-127: each note played late at random by up to value x 0.31 ms (127: about 39 ms). Never early, so the steps keep their tempo on average |
+| Step rec (STEP REC) | 69 | RH46, STEP: 64-127 records (turned on: a new, empty sequence); 0-63 plays |
+| Rest | 70 | RH46, STEP recording: a rest step each time the value rises from below 64 to 64 or more |
+| Tie | 71 | RH46, STEP recording: a tie step (the step before it carries on), as Rest |
+| Back | 72 | RH46, STEP recording: the last step taken away, as Rest |
 
 **ARP** plays the notes held, in the order chosen, over 1-4 octaves. Hold **one** note and choose a scale other than CHROMATIC, and it runs up that scale from the note instead (Range: octaves). A chord is played as you hold it; its notes are not moved into the scale.
 
@@ -580,9 +584,15 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 
 **WOLFRAM** reads a row of cells one by one: a live cell plays, the cells after it give the note; after the last cell the row's next generation is worked out by the rule. Rules 30, 45 and 110 keep changing; 90 and 150 make patterns that repeat.
 
+**STEP** (RH46) is a step sequencer in the manner of the SH-101 and the KeyStep, with chords: up to 64 steps of up to 4 notes each.
+
+- **Recording.** Choose STEP and turn **Step rec** on. A new, empty sequence starts and the FZ shows `STEP REC 00`. Play a note or a chord on SEQ IN (Latch off): you hear it as you play it, and when its last key is let go it becomes the next step (`STEP REC 01`), with the velocity you played. **Rest** adds a silent step, **Tie** a step that carries the step before it on, **Back** takes the last step away. Each acts as its value rises past 64 (a button that sends 127, then 0).
+- **Playing.** Turn Step rec off: the steps play in turn at Rate, each for Gate (a tied step keeps the notes before it sounding and ends them at its own gate). Hold a key on SEQ IN to transpose: the sequence starts again from its first step, moved by the distance from its first note (the lowest note of the first chord), and stays there when you let go. Velocity 0 plays each step at its recorded velocity; 1-127 plays them all at that. Humanise, Matrix A / B and Step out work as in the other modes (Step out: each step's place in the sequence); Shape, Length, Rotate, Scale, Range, Output CUE and Reverse steps do not apply.
+- **Where the steps are kept.** In a small voice named `SEQ STEPS` (200 words of sample memory), made in the first empty voice the first time you record, and used again after that. It is saved and loaded with the bank like any voice, so the sequence comes back with its bank; it is in no key area, so it never sounds. Delete it like any voice to remove the sequence. With no empty voice or no memory left, the FZ shows `STEP: NO ROOM`.
+
 **Output CUE** uses the FZ's CUE play mode: each step jumps to a place in the sample (the note's degree of Range, from the start to the end) and plays the voice's first note there, so one sample is sliced into steps without chopping it. The sequencer puts the voice in CUE play mode itself. **Reverse steps** play some steps backwards: ARP and EUCLID every other note, TURING and WOLFRAM where their flip bit is set. Stopping puts the play mode (and the bend) back.
 
-The sequencer and live FX share the FZ's memory: choosing a mode turns live FX off, and turning a live FX on, or capturing, stops the sequencer. Using a render tool, or sending a voice from the editor, makes it read its code from the disk again (a short pause). Notes are played one at a time, inside the voice's key range.
+The sequencer and live FX share the FZ's memory: choosing a mode turns live FX off, and turning a live FX on, or capturing, stops the sequencer. Using a render tool, or sending a voice from the editor, makes it read its code from the disk again (a short pause). Notes are played one at a time (STEP: up to 4 at once), inside the voice's key range. Each mode's own code is in its own disk sector (RH46), read when the mode is chosen; STEP reads another while recording.
 
 ## 19. Slices
 
