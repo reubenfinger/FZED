@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## Steps Keep Time While A Knob Turns (next, RH46b)
+
+- FZED: **a knob turned fast no longer drags the sequencer.** With MIDI clock coming in and the cutoff turning, STEP's notes came late by up to tens of ms and caught up only when the knob stopped: each value of the sweep was applied in turn, up to 4 a pass at about 7 ms each on the FZ, so a queue built up and the clock bytes behind it were counted one pass late. Now, when a newer value of the same control is already waiting, the older one is skipped (value controls only: CC50-95 and CC113-117; never CC10 / CC11, buttons or modes; a CC10-16 or CC112 in between stops the skip; running status, clock bytes inside messages and SysEx are read as before). And the clock bytes are counted just before every sequencer turn, between CCs too, not once a pass.
+- Measured in the emulator at about the FZ's speed for FZED, STEP on 120 BPM MIDI clock with the cutoff swept: at 200 CC/s steps were up to 23 ms late (RH46), now under 9; at 400 CC/s a 206-byte queue left the cutoff 40 values behind the knob (RH46), now at most 13 bytes wait and it ends where the knob ended. Without CCs the steps are about 3.5 ms closer to the clock than before.
+- Tests: `cc46b.py` (which CCs are skipped and which kept; the timing and the queue under a 300 CC/s sweep). The emulator's timer can run at FZED's share of the FZ (`FZTPER=60`).
+
 ## STEP: A Step Sequencer With Chords (next, RH46)
 
 - FZED: **STEP**, the sequencer's fifth mode (MODE 80-95), in the manner of the SH-101 and the KeyStep: up to 64 steps of up to 4 notes each. **FZED 69 STEP REC** (64-127) records from SEQ IN: a note or chord is the next step when its last key is let go, heard as it is played, its velocity kept; **FZED 70 REST**, **71 TIE**, **72 BACK** (each as its value rises past 64). Playing: the steps at RATE and GATE, a tie carrying the chord before it on; a key held on SEQ IN transposes from the first note and the transposition stays; VELOCITY 0 plays the recorded velocities. The FZ shows `STEP REC nn`.

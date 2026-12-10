@@ -24,6 +24,7 @@ TESTS = [
     ('xfade43',     ['xfade43.py', '{N}'],                                        2400, {}, True),
     ('seq44',       ['seq44.py', '{N}'],                                          2400, {}, True),
     ('stp46',       ['stp46.py', '{N}'],                                          2400, {}, True),
+    ('cc46b',       ['cc46b.py', '{N}'],                                          1200, {}, True),
     ('tr45',        ['tr45.py', '{N}'],                                           2400, {}, False),
     ('sw45',        ['sw45.py', '{N}'],                                           2400, {}, False),
     ('ts45',        ['ts45.py', '{N}'],                                           2400, {}, False),

@@ -218,14 +218,14 @@ MAIN:               ; FZED41A: the one-time start-up runs from sector 51 (fx/ov7
 .np:
     call CAPTICK            ; PERF38M: capture mode, then LFOALL
     call MATRIX
-    call SQTICK             ; RH44: the sequencer (fx/seq.asm)
+    call RTSQ               ; RH44: the sequencer (fx/seq.asm; RH46b: the clock bytes counted first, fx/ccnew.asm)
     call RVPATCH
     call STSTAT             ; FZED41K: STATUS OUT, then (FZED41I) Window Snap GLIDE's next step (fx/glide.asm)
     call LVRUNX             ; PERF38H: paced LCD, curve steps, then live FX
     mov byte [CCN],4        ; review diff B1: up to 4 CCs a pass
     call RTSCAN             ; review diffs B2 / C1: realtime bytes and the backlog guard, then PARSE (falls through)
     jmp short .pj
-.pa: call SQTICK             ; RH44b: the sequencer between CCs too
+.pa: call RTSQ               ; RH44b: the sequencer between CCs too (RH46b: with the clock bytes that came meanwhile)
     call PARSE              ; (2nd to 4th CC of a pass: the clock scan and guard run once a pass, not once a CC)
 .pj: jc .idle
     call MROUTE             ; bank CCs; bank mode: edit the voice on this CC's channel
@@ -2548,9 +2548,11 @@ section xt follows=lv vstart=0xDC00
 %include "fx/dis3.asm"
 %include "fx/mdump.asm"                        ; RH33: fast MIDI SEND
 %include "fx/seq.asm"                          ; RH44: the sequencer's always-loaded part (the engine: fx/ov28.asm, fx/ov29.asm)
+%include "fx/ccnew.asm"                        ; RH46b: clock bytes before each sequencer pass; a knob's older values dropped
 XTEND:
 %if ($-$$) > 0x1000
-%error code sectors 40-43 full
+%assign XTOVER ($-$$)-0x1000
+%error code sectors 40-43 full by XTOVER
 %endif
 %if ($-$$) < 0x1000
     times 0x1000-($-$$) db 0x5a

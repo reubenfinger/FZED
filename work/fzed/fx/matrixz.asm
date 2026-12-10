@@ -208,18 +208,8 @@ RAND:               ; al = random byte
     ret
 
 RTSCAN:             ; review diff B2: every pass, first take the realtime bytes (clock, start, stop) from the whole ring
-.l: mov bl,[RTI]            ; with their own read index, so a clock never waits behind queued CCs; PARSE skips them
-    cmp bl,[0x9d8]
-    jz .g
-    xor bh,bh
-    inc byte [RTI]
-    mov al,[bx+0x8d6]
-    cmp al,0xf8
-    jb .l
-    call SCHLATE            ; RH42: how long the clock byte waited (FZED 48 LOOP TIME)
-    call RTB2
-    jmp .l
-.g: call RGUARD             ; review diff C1 (fzed.asm): a backlog of 200 bytes or more is dropped before the ring wraps
+    call RTONLY
+    call RGUARD             ; review diff C1 (fzed.asm): a backlog of 200 bytes or more is dropped before the ring wraps
 PARSE:              ; MIDI in (running status): notes/pressure/bend/CC1-4 feed the matrix; CC10-110, 112-119 returned (CF=0, al = value)
     call L6331
     jc .r
@@ -317,11 +307,29 @@ PARSE:              ; MIDI in (running status): notes/pressure/bend/CC1-4 feed t
     jmp PARSE
 .n123: cmp ah,120
     jae PARSE
+    call CCNEW              ; RH46b: a newer value of this knob already waiting: this one dropped (fx/ccnew.asm)
     mov [CCCH],bl
     mov [cs:LASTCC],ah
     xor ah,ah
     clc
 .r: ret
+
+RTONLY:             ; (RTSCAN's; RH46b: also from RTSQ, fx/ccnew.asm) the realtime bytes with their own read index, so a
+.l: mov bl,[RTI]            ; clock never waits behind queued CCs; PARSE skips them
+    cmp bl,[0x9d8]
+    jz .g
+    xor bh,bh
+    inc byte [RTI]
+    mov al,[bx+0x8d6]
+    cmp al,0xf8
+    jb .l
+    call SCHLATE            ; RH42: how long the clock byte waited (FZED 48 LOOP TIME)
+    call RTB2
+    jmp .l
+.g: ret
+RTSQ:               ; RH46b, main loop: the clock bytes counted first, then the sequencer's pass, so a step due on a clock
+    call RTONLY             ; plays in this pass (at the pass's start and between its CCs), not one pass later
+    jmp SQTICK
 
 MXCAP:              ; user sent a CC that is a slow matrix destination: it becomes that destination's base
     cmp byte [MXQ],0

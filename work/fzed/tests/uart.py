@@ -2,6 +2,7 @@
 # FZTIMER=1 in the environment: the FZ timer word 040Ah also runs (+20h per 200 steps, about 3,240 interrupts/s)
 import os
 TIMER=os.environ.get('FZTIMER')=='1'
+TPER=int(os.environ.get('FZTPER','200'))   # RH46b: steps a timer tick (60: about the share of the FZ's CPU FZED gets)
 class UART:
     def __init__(s,cpu,per=60):
         s.c=cpu; s.per=per; s.q=[]; s.buf=None; s.t=0; s.lost=0; s.err=0; s.tn=0
@@ -11,7 +12,7 @@ class UART:
         s.t+=1
         if TIMER:
             s.tn+=1
-            if s.tn>=200:
+            if s.tn>=TPER:
                 s.tn=0; m=s.c.m; v=(m[0x40a]|(m[0x40b]<<8))+0x20; m[0x40a]=v&0xff; m[0x40b]=(v>>8)&0xff
         if s.q and s.t>=s.per:
             s.t=0
@@ -19,7 +20,7 @@ class UART:
             s.buf=s.q.pop(0)
     def advance(s,n):   # the same as n calls of tick(), in one go (the idle delay loop's fast path: emu.idle)
         if TIMER:
-            s.tn+=n; k=s.tn//200; s.tn%=200
+            s.tn+=n; k=s.tn//TPER; s.tn%=TPER
             if k: m=s.c.m; v=(m[0x40a]|(m[0x40b]<<8))+0x20*k; m[0x40a]=v&0xff; m[0x40b]=(v>>8)&0xff
         while n>0:
             if not s.q: s.t+=n; return
