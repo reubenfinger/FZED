@@ -1,4 +1,4 @@
-; RH45: STRETCH's settings and places, shared by its two halves (fx/ext14.asm, sector 68; fx/ext14b.asm, sector 80): in THT
+; RH45: STRETCH's settings and places, shared by its two halves (fx/ext14.asm, sector 68; fx/ext14b.asm, sector 85): in THT
 TSA equ THT                 ; 128 words: the grain fading in (and LOCK's look ahead)
 TSB equ THT+0x100           ; 128 words: the grain fading out
 TSSRC equ THT+0x390         ; the edit voice, the new voice's slot

@@ -1,7 +1,7 @@
-; ---------- RH45: SWELL's second half, disk sector 81 (signature 4051h): the sound added after the swell, then the message.
+; ---------- RH45: SWELL's second half, disk sector 86 (signature 4056h): the sound added after the swell, then the message.
 ; EXT module 14 (fx/ext13.asm, sector 67) hands over with OVCALL; the settings are in THT (fx/swvar.inc). Not an EXT
-; module (no build stamp: FZED 19 module 11 shows BAD MODULE).
-    dw 0x4051
+; module (no build stamp).
+    dw 0x4056
     db 0, 0
     dw 0, 0, 0, 0
     db 'SWELL 2',0
@@ -191,5 +191,5 @@ SXWR:               ; LVBUF (SWB words) to NEW + dx:ax; P += SWB
 %error SWELL's second half reaches the top of its sector
 %endif
     times 0x3BE-($-$$) db 0
-    dw 0x4051
+    dw 0x4056
     times 0x400-($-$$) db 0x5a

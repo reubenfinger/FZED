@@ -1,5 +1,13 @@
 # FZED Menu Revision
 
+## REGION And SATURATE (next, RH45d)
+
+- FZED: **EXT REGION** (module 9, sector 79): SILENCE, GAIN, FADE IN or FADE OUT over FROM..TO only (CC113-116), with undo; 32-word ramps at the edges of SILENCE and GAIN.
+- FZED: **EXT SATURATE** (module 10, sector 80): TUBE (asymmetric), TAPE (soft, highs rolled off), CONSOLE (gentle) saturation as a render (CC113 SHAPE, CC114 DRIVE x 1-8, CC115 CHARACTER, CC116 OUTPUT). The live curve shapes planned for these need always-loaded memory there is none left of, so they are render-only.
+- FZED: STRETCH's and SWELL's second halves moved to sectors 85 and 86 (modules 10 and 11 free for modules).
+- Gills: Core 158: the module pot through REGION and SATURATE (15 steps) and their P2-P5 names.
+- Tests: `rs45.py` (every word against models of both); `ext41.py`'s slot checks follow.
+
 ## The Sequencer And The Matrix (next, RH45c)
 
 - FZED: **FZED 66 / 67 SEQ MOD A / B**: a sequencer setting (rate, tempo, gate, shape, length, rotate, scale, range, output, velocity, humanise) follows **FX MIX** (CC117) / **FX PARAMETER** (CC94) while the sequencer plays: their knobs and any matrix route or LFO 2 Dest 2 to them. Those two destinations do nothing else then (live FX can't run with the sequencer), so no source or destination slot was taken.

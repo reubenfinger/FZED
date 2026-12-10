@@ -2623,16 +2623,20 @@ section ov29 follows=ov28 vstart=0xBE00         ; RH44: sector 77, the sequencer
 %include "fx/ov29.asm"
 section ov35 follows=ov29 vstart=0xD400          ; RH45: EXT module 8 PING-PONG, sector 78
 %include "fx/ext15.asm"
-section pad79 follows=ov35 vstart=0xD400         ; RH45: sector 79, EXT module 9 (next)
+section ov39 follows=ov35 vstart=0xD400          ; RH45d: EXT module 9 REGION, sector 79
+%include "fx/ext16.asm"
+section ov40 follows=ov39 vstart=0xD400          ; RH45d: EXT module 10 SATURATE, sector 80
+%include "fx/ext17.asm"
+section pad81 follows=ov40 vstart=0xD400         ; RH45d: sector 81, EXT module 11 (none)
     times 0x400 db 0x5a
-section ov34 follows=pad79 vstart=0xD400         ; RH45: sector 80 (EXT module 10's), STRETCH's second half
-%include "fx/ext14b.asm"
-section ov32 follows=ov34 vstart=0xD400         ; RH45: sector 81 (EXT module 11's), SWELL's second half
-%include "fx/ext13b.asm"
 %include "fx/chflt.asm"
-section ov36 follows=ov32 vstart=0xD400         ; RH45b: sector 82, the LADDER filter (FILTER, CC114 MODEL 32-63)
+section ov36 follows=pad81 vstart=0xD400         ; RH45b: sector 82, the LADDER filter (FILTER, CC114 MODEL 32-63)
     CHFILT LA, 0x4052, 1
 section ov37 follows=ov36 vstart=0xD400         ; RH45b: sector 83, the MS-20 filter (MODEL 64-95)
     CHFILT MS, 0x4053, 2
 section ov38 follows=ov37 vstart=0xD400         ; RH45b: sector 84, the SEM filter (MODEL 96-127)
     CHFILT OB, 0x4054, 3
+section ov34 follows=ov38 vstart=0xD400         ; RH45: sector 85, STRETCH's second half (RH45d: was 80)
+%include "fx/ext14b.asm"
+section ov32 follows=ov34 vstart=0xD400         ; RH45: sector 86, SWELL's second half (RH45d: was 81)
+%include "fx/ext13b.asm"

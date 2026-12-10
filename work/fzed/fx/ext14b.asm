@@ -1,7 +1,7 @@
-; ---------- RH45: STRETCH's second half, disk sector 80 (signature 4050h): the grains, the new voice's data, the message.
+; ---------- RH45: STRETCH's second half, disk sector 85 (signature 4055h): the grains, the new voice's data, the message.
 ; EXT module 15 (fx/ext14.asm, sector 68) hands over with OVCALL; the settings are in THT (fx/stvar.inc). Not an EXT
-; module (no build stamp: FZED 19 module 10 shows BAD MODULE).
-    dw 0x4050
+; module (no build stamp).
+    dw 0x4055
     db 0, 0
     dw 0, 0, 0, 0
     db 'STRETCH 2',0
@@ -336,5 +336,5 @@ TSADJ:              ; the address at [bx]: if in the sound, NEW + its place x F 
 %error STRETCH's second half reaches the top of its sector
 %endif
     times 0x3BE-($-$$) db 0
-    dw 0x4050
+    dw 0x4055
     times 0x400-($-$$) db 0x5a

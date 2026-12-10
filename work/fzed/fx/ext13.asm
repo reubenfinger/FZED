@@ -10,7 +10,7 @@
 ; it reads forwards; then the sound itself is added where it belongs, after the swell. The new voice's start is the
 ; swell's start, its end the sound's end; the sound's loops and the rest of its voice data come with it. Its name is
 ; the source's first 7 characters and SWL. THT is the live FX curve's room: the curve is built again when next needed.
-; The second half (the sound added, the message) is in sector 81 (fx/ext13b.asm); the settings pass between them in THT.
+; The second half (the sound added, the message) is in sector 86 (fx/ext13b.asm); the settings pass between them in THT.
     dw 0x4043
     db 1, 2                 ; ABI 1, tool
     dw LOWEND,HIGHEND,LVEND,XTEND
@@ -144,8 +144,8 @@ SWRUN:              ; si = the edit voice
     mov [SWP],ax
     mov [SWP+2],ax
     call SWP1
-    push word SXP2          ; the rest: the sound added after the swell, in sector 81 (fx/ext13b.asm)
-    push word 0x4051
+    push word SXP2          ; the rest: the sound added after the swell, in sector 86 (fx/ext13b.asm)
+    push word 0x4056
     jmp OVCALL
 
 SWBLK:              ; SWB = min(128, L - P); ZF=1 when nothing is left; dx:ax = L - P

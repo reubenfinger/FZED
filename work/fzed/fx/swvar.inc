@@ -1,4 +1,4 @@
-; RH45: SWELL's settings and places, shared by its two halves (fx/ext13.asm, sector 67; fx/ext13b.asm, sector 81): in THT
+; RH45: SWELL's settings and places, shared by its two halves (fx/ext13.asm, sector 67; fx/ext13b.asm, sector 86): in THT
 SWC equ THT                 ; 128 words: the reversed sound, then the dry words
 SWA1 equ THT+0x100          ; allpass 1, 113 words
 SWA2 equ THT+0x1E2          ; allpass 2, 211 words (to C188h)

@@ -125,8 +125,8 @@ TSRUN:              ; si = the edit voice
     and dx,0x1f
     mov [TSNEW],ax
     mov [TSNEW+2],dx
-    push word TSRUN2        ; the rest in sector 80 (fx/ext14b.asm): the grains, the voice data, the message
-    push word 0x4050
+    push word TSRUN2        ; the rest in sector 85 (fx/ext14b.asm): the grains, the voice data, the message
+    push word 0x4055
     jmp OVCALL
 
 %if ($-$$) > 0x3A0

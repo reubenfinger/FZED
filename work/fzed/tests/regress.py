@@ -28,6 +28,7 @@ TESTS = [
     ('ts45',        ['ts45.py', '{N}'],                                           2400, {}, False),
     ('pp45',        ['pp45.py', '{N}'],                                           2400, {}, True),
     ('filt45',      ['filt45.py', '{N}'],                                         2400, {}, False),
+    ('rs45',        ['rs45.py', '{N}'],                                           2400, {}, False),
     ('rep40',       ['rep40.py', '{N}'],                                          2400, {}, True),
     ('bank38',      ['bank38.py', '{N}'],                                         2400, {}, False),
     ('pick37',      ['pick37.py', '{N}'],                                         2400, {}, True),
