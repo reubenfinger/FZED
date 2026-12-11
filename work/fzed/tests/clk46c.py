@@ -1,11 +1,11 @@
 # RH46c: the sequencer's CLOCK (FZED 73): AUTO follows a MIDI clock when one comes and waits when it stops; AUTO +
 # FALLBACK goes back to its own tempo 0.4 s after the clock stops; INTERNAL ignores the clock (and Start); MIDI CLOCK
-# ONLY plays nothing without one. ARP at 1/16, TEMPO 60 (120 BPM: a step every 125 ms), the clock at 100 BPM (150 ms).
+# ONLY plays nothing without one. (RH46g: timed in real time, the FZ's clock losing ticks as measured: fzloss.py) ARP at 1/16, TEMPO 60 (120 BPM: a step every 125 ms), the clock at 100 BPM (150 ms).
 #   python3 clk46c.py BUILD
 import os, sys
 os.environ['FZTIMER'] = '1'
 T = os.path.dirname(os.path.abspath(__file__))
-B = sys.argv[1]; sys.argv = [sys.argv[0], B]
+B = sys.argv[1]; sys.argv = [sys.argv[0], B]; sys.path.insert(0, T)
 src = open(os.path.join(T, 'ext41.py')).read()
 exec(src.split('ok = True')[0])
 ok = True
@@ -15,15 +15,11 @@ def check(c_, msg):
 
 g = boot(); c = g['c']; u = g['u']
 M = lambda k: MAP[k]
-def run(n): g['run'](c, u, n)
 def ring(*bs):
     m = c.m; wp = m[0x9d8]
     for b in bs: m[0x8d6 + wp] = b; wp = (wp + 1) & 0xff
     m[0x9d8] = wp
-T40 = lambda: c.m[0x40a] | (c.m[0x40b] << 8)
-U = [T40(), 0]
-def now():
-    r = T40(); U[1] += (r - U[0]) & 0xffff; U[0] = r; return U[1]
+from fzloss import FZLoss          # RH46g: the FZ's clock losing ticks as on the FZ (its own tempo gives them back)
 ons = []
 prev = c.int3
 def i3():
@@ -31,6 +27,9 @@ def i3():
     if c.rd16(sp) == 0x33 and c.rd16(sp + 2) == 0x90: ons.append(now())
     prev()
 c.int3 = i3
+L = FZLoss(c, lambda n: g['run'](c, u, n)); L.on = True
+run = L.run
+def now(): L.tick(); return L.real
 MS = 0.3086 / 32
 def play(secs, clock_bpm=None):
     """run secs with (or without) a MIDI clock; the gaps between notes (ms)"""

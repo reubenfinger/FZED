@@ -1,5 +1,9 @@
 # FZED Menu Revision
 
+## Internal Tempo Keeps Time (next, RH46g)
+
+- FZED: **the sequencer's own tempo now plays at the tempo set**, with single notes or chords. Recordings at 61, 120 and 187 BPM showed it slow by a near-fixed amount: at 120, a 1/16 step took 143 ms with single notes and 168 ms with 4-note chords instead of 125. The FZ's own routines miss ticks of the FZ's clock while they run: about 3 ms in each note started or stopped, about 9 ms more in each step that plays, and 3-8 % of the time while notes sound (more with more notes). The sequencer now counts those and adds the time back. Steps on a MIDI clock were already exact and are unchanged.
+
 ## Internal Tempo Holds While A Knob Turns (next, RH46f)
 
 - FZED: **no CC value on the FZ's screen while the sequencer plays.** Recordings on Internal clock showed the sequence falling steadily behind while the cutoff (and resonance) turned, by 16-30 ms each second (about 3 %), never catching up, and not with tape speed alone. The emulator showed the only extra FZ call a turning knob makes is the screen line for its value (about 6 a second); writing a line evidently holds the FZ's clock interrupt up, so the time the sequencer counts from lost those moments. The sequencer's own messages still show.

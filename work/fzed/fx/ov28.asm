@@ -20,6 +20,7 @@ P2NAME equ 0xBE0E
 P2HF equ 0xBE11
 P2HV equ 0xBE14
 P2PASS equ 0xBE17
+P2MSG equ 0xBE1A             ; RH46g: a note to the FZ, counted (the time the FZ's clock loses in it given back)
 SQSEC: db 0,77,88,89,90,91,90,90    ; RH46: MODE / 16 -> the mode's sector (ARP 77, EUCLID 88, TURING 89, WOLFRAM 90, STEP 91)
 SQRUN:
     mov bl,[SQP]            ; the mode's part in THT, or read now
@@ -261,7 +262,7 @@ SQNOFF:             ; the note sounding off (the bend is left: a CUE note plays 
     jz .r
     mov ah,0x80
     xor cl,cl
-    jmp SQMSG
+    jmp P2MSG
 .r: ret
 
 SQSTEP:             ; a step: the mode's degree (or a rest), then the note
@@ -296,7 +297,7 @@ SQSTEP:             ; a step: the mode's degree (or a rest), then the note
     jz .nt
     mov cl,[QV]             ; CUE: d / R of the way through the sample (bend 0-127), the note the first degree's
     mov ax,0xe000
-    call SQMSG
+    call P2MSG
     mov byte [QD],0
 .nt: mov al,[QD]
     call P2PITCH
@@ -313,7 +314,7 @@ SQSTEP:             ; a step: the mode's degree (or a rest), then the note
     cmp byte [SQP+3],127    ; TIE on the same note: it carries on
     jae .gt
 .on: mov ah,0x90
-    call SQMSG
+    call P2MSG
     mov al,[QN]
     mov [SQSN],al
     mov al,[QO]
@@ -323,7 +324,7 @@ SQSTEP:             ; a step: the mode's degree (or a rest), then the note
     jz .gt
     mov ah,0x80             ; TIE: the old note off now
     xor cl,cl
-    call SQMSG
+    call P2MSG
 .gt: mov dx,0x7fff
     mov cl,[SQP+3]
     cmp cl,127

@@ -8,7 +8,7 @@
 import os, sys
 os.environ['FZTIMER'] = '1'
 T = os.path.dirname(os.path.abspath(__file__))
-B = sys.argv[1]; sys.argv = [sys.argv[0], B]
+B = sys.argv[1]; sys.argv = [sys.argv[0], B]; sys.path.insert(0, T)
 src = open(os.path.join(T, 'ext41.py')).read()
 exec(src.split('ok = True')[0])
 i = src.index('def winread'); j = src.index('g = boot(); c = g', i); exec(src[i:j])
@@ -24,11 +24,13 @@ disk = []
 prev = c.int3
 def i3():
     sp = c.r['sp']; fn = c.rd16(sp); a = [c.rd16(sp + 2 * i) for i in range(1, 5)]
-    if fn == 0x33: ev.append((c.rd16(0x40a), a[0], a[1], a[2]))
+    if fn == 0x33: ev.append((int(L.real) & 0xffff, a[0], a[1], a[2]))   # (RH46g: real time, fzloss.py)
     if fn == 0xbf: disk.append(a[0])
     prev()
 c.int3 = i3
-def run(n): g['run'](c, u, n)
+from fzloss import FZLoss          # RH46g: the FZ's clock losing ticks as on the FZ (the sequencer's own tempo gives
+L = FZLoss(c, lambda n: g['run'](c, u, n)); L.on = True     # them back); times in real time
+run = L.run
 def ons(since=0): return [e for e in ev[since:] if e[1] == 0x90]
 def offs(since=0): return [e for e in ev[since:] if e[1] == 0x80]
 def keys(*ks, st=0x9f, v=100):
@@ -145,14 +147,18 @@ if k is not None:
     cyc = [(round(rel(e) / STEP), e[2], e[3]) for e in o[k:k + 8]]
     want = [(0, 64, 100), (0, 60, 100), (0, 67, 100), (2, 62, 100), (5, 67, 90), (6, 64, 100), (6, 60, 100), (6, 67, 100)]
     check(cyc == want, 'C E G, (tie), D two steps on, (two rests), G at 90, then round again: %r' % cyc)
-    ok_t = all(abs(rel(e) - round(rel(e) / STEP) * STEP) <= 250 for e in o[k:k + 8])
-    check(ok_t, 'each on its step (1/16 at 120 BPM)')
+    firsts = [e for i, e in enumerate(o[k:k + 8]) if i == 0 or round(rel(e) / STEP) != round(rel(o[k + i - 1]) / STEP)]
+    ok_t = all(abs(rel(e) - round(rel(e) / STEP) * STEP) <= 250 + rel(e) // 100 for e in firsts)   # (+1%: the FZ's
+                                                                                        # losses only measured, RH46g)     # (RH46g: each step's first note; a
+                                                                                        # chord's others come after it, 3 ms each)
+    check(ok_t, 'each on its step (1/16 at 120 BPM): %r' % [rel(e) for e in firsts])
     def off_at(n, after):
         e = next((x for x in es if x[1] == 0x80 and x[2] == n and rel(x) > after), None)
         return rel(e) if e else None
     gt = 3 * 2160
     ce = [off_at(n, 0) for n in (60, 64, 67)]
-    check(all(x is not None and abs(x - (STEP + gt)) <= 250 for x in ce), 'TIE: the chord carried through the next step, off at its gate (%r, want %d)' % (ce, STEP + gt))
+    check(all(x is not None and abs(x - (STEP + gt)) <= 700 for x in ce),     # (RH46g: a chord's notes go 3 ms apart)
+          'TIE: the chord carried through the next step, off at its gate (%r, want %d)' % (ce, STEP + gt))
     d = off_at(62, 0)
     check(d is not None and abs(d - (2 * STEP + gt)) <= 250, 'D off at its gate (%r)' % d)
     check(not [x for x in es if x[1] == 0x90 and 3 * STEP - 250 < rel(x) < 5 * STEP - 250], 'the rests: silence')

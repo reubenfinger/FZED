@@ -10,7 +10,7 @@
 import os, sys
 os.environ['FZTIMER'] = '1'
 T = os.path.dirname(os.path.abspath(__file__))
-B = sys.argv[1]; sys.argv = [sys.argv[0], B]
+B = sys.argv[1]; sys.argv = [sys.argv[0], B]; sys.path.insert(0, T)
 src = open(os.path.join(T, 'ext41.py')).read()
 exec(src.split('ok = True')[0])
 ok = True
@@ -26,11 +26,13 @@ disk = []
 prev = c.int3
 def i3():
     sp = c.r['sp']; fn = c.rd16(sp); a = [c.rd16(sp + 2 * i) for i in range(1, 5)]
-    if fn == 0x33: ev.append((c.rd16(0x40a), a[0], a[1], a[2]))
+    if fn == 0x33: ev.append((int(L.real) & 0xffff, a[0], a[1], a[2]))   # (RH46g: real time, fzloss.py)
     if fn == 0xbf: disk.append(a[0])
     prev()
 c.int3 = i3
-def run(n): g['run'](c, u, n)
+from fzloss import FZLoss          # RH46g: the FZ's clock losing ticks as on the FZ (the sequencer's own tempo gives
+L = FZLoss(c, lambda n: g['run'](c, u, n)); L.on = True     # them back); times in real time
+run = L.run
 def ons(since=0): return [e for e in ev[since:] if e[1] == 0x90]
 def notes(since=0): return [e[2] for e in ons(since)]
 def keys(*ks, st=0x9f, v=100):
@@ -265,7 +267,7 @@ check(len(ons(n0)) >= 4 and c.m[M('SQHN')] == 3, 'START/STOP off: plays with no 
 lt = []
 class TL(list):
     def append(s_, x):
-        if x[0] == 'lcd': lt.append(c.rd16(0x40a))
+        if x[0] == 'lcd': L.tick(); lt.append(int(L.real) & 0xffff)
         list.append(s_, x)
 c.log = TL(c.log)
 seqset(52, 32); seqset(57, 56); seqset(56, 127); run(300000)   # EUCLID 8 of 8: a note every step
