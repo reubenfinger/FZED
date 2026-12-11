@@ -1,5 +1,13 @@
 # FZED Menu Revision
 
+## STEP Editing: 128 Steps, Position, Rest / Tie, Delete, Clear (next, RH46e)
+
+- FZED: STEP holds **128 steps** (a SEQ STEPS voice of 400 words; one made by RH46-RH46d keeps its 64).
+- FZED: **FZED 70 STEP TYPE** (REST below 16 / NOTE in the middle / TIE 112 up: a rest or tie each time an end is reached), **71 POSITION** (step 1-127, END), **72 DELETE** (below 16: the step at Position or the last; 112 up held 3 s, `CLEAR 1, 2, 3`: all). With Position on a step the FZ shows it (`003 D4`, `001 E4 C4 G4`, `004 REST`) and what is played there replaces it, Position moving on. Turning STEP REC on keeps the sequence.
+- FZED: STEP's code is now four sectors: 91 playing, 92 recording / editing, 93 making SEQ STEPS and clearing, 94 showing a step and deleting one (read for a moment when needed). The `STEP: NO ROOM` message is `NO ROOM`; `STEP FULL` when there is no room for another step.
+- Editor: STEP's Rest / Tie / Delete / Clear all and Position. Gills: Core 163: in STEP mode SEQUENCER P6 STEP TYPE, P7 POSITION, P8 DELETE.
+- Tests: `stp46.py` (recording with the new controls, POSITION shown and replacing, DELETE at END and at a step, CLEAR held, 128 steps and STEP FULL, an RH46 voice kept to 64).
+
 ## STEP REC No Longer Breaks The Voice Being Edited (next, RH46d)
 
 - FZED: making the **SEQ STEPS** voice (STEP REC, the first time) asks the FZ for memory, and the FZ can move other voices' samples to make room, the voice being edited among them. FZED kept its own copy of that voice's addresses (Loop Mode Original's loops, the start and end, the loop window's base) and did not refresh it, so after STEP REC the wavetable / loop could not be put back and a render went wrong. Now, if the edit voice moved, FZED refreshes its copies at once, as live FX already does. The `STEP: NO ROOM` message is `NO ROOM` (room for this).

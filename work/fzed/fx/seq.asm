@@ -25,10 +25,10 @@ SQP: db 0                   ; 52 MODE: 0-15 OFF, 16-31 ARP, 32-47 EUCLID, 48-63 
     db 0                    ;    that follows FX MIX (CC117: its knob, and the matrix's FX MIX routes); 67 SEQ MOD B: FX
                             ;    PARAMETER's (CC94); 68 SEQ OUT: 64 up: the Pattern sources carry the step's place in its
     db 0                    ;    range (0-127) while the sequencer plays (set Pattern Smooth high for steps without slew)
-    db 0                    ; 69 STEP REC (RH46): 64-127 records STEP's sequence (turned on: a new one), below 64 plays
-    db 0                    ; 70 STEP REST, 71 STEP TIE, 72 STEP BACK (RH46): each rising past 64 adds a rest, a tie,
-    db 0                    ;    or takes the last step away (fx/seqstep.inc)
-    db 0
+    db 0                    ; 69 STEP REC (RH46): 64-127 records / edits STEP's sequence, below 64 plays
+    db 64                   ; 70 STEP TYPE (RH46e): below 16 adds a rest, 112 up a tie (each time it gets there), between: notes
+    db 127                  ; 71 STEP POSITION: the step 0-126 (shown, replaced next), 127 END (added after the last)
+    db 64                   ; 72 STEP DELETE: below 16 deletes that step; 112 up held 3 s clears them all (fx/seqstep.inc)
     db 0                    ; 73 CLOCK (RH46c): 0-31 AUTO (its tempo until a MIDI clock comes, then the clock), 32-63 AUTO
                             ; + FALLBACK (its tempo again 0.4 s after the clock stops), 64-95 INTERNAL (MIDI clock, Start
                             ; and Stop ignored), 96-127 MIDI CLOCK ONLY

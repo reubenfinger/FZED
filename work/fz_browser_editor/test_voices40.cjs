@@ -131,10 +131,11 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  check(await srow('Steps').count()===1&&await srow('Scale').count()===0&&await srow('Output').count()===0&&await srow('Range').count()===0,'STEP shows Steps, not Scale / Range / Output (RH46)');
  check(await srow('Steps').locator('button',{hasText:'Rest'}).isDisabled(),'STEP: Rest waits for Record');
  await srow('Steps').locator('input[type=checkbox]').check();await page.waitForTimeout(300);
- for(const t of ['Rest','Tie','Back']){await srow('Steps').locator('button',{hasText:t}).click();await page.waitForTimeout(150);}
+ for(const t of ['Rest','Tie','Delete']){await srow('Steps').locator('button',{hasText:t}).click();await page.waitForTimeout(150);}
  await page.waitForTimeout(500);
  const sp=await page.evaluate(()=>[52,69,70,71,72].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
- check(JSON.stringify(sp)==='[[32,80],[127],[127,0],[127,0],[127,0]]','STEP sends FZED 52 80; Record FZED 69 127; Rest, Tie, Back FZED 70-72 127 then 0 ('+JSON.stringify(sp)+')');
+ check(JSON.stringify(sp)==='[[32,80],[127],[0,64,127,64],[],[0,64]]','STEP sends FZED 52 80; Record FZED 69 127; Rest / Tie FZED 70 0 / 127 then 64; Delete FZED 72 0 then 64 ('+JSON.stringify(sp)+')');
+ check(await srow('Position').count()===1,'STEP recording: Position shown (RH46e)');
  await page.locator('#seqView button',{hasText:'Stop'}).click();await page.waitForTimeout(300);
  const st=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===52).map(x=>x[2]));
  check(JSON.stringify(st)==='[32,80,0]','Stop sends FZED 52 0');

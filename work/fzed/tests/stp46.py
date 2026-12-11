@@ -48,7 +48,7 @@ def seqvoices(): return [v for v in SLOTS if c.rd16(v + 0x10) and bytes(c.m[v + 
 def steps(v):
     w0 = d32(v + 8) & 0x1fffff; wv = g['wv']
     head = [wv(w0 + i) for i in range(3)]
-    st = [[wv(w0 + 3 + 3 * k + i) for i in range(3)] for k in range(head[1])] if head[0] == 0x5153 else []
+    st = [[wv(w0 + 3 + 3 * k + i) for i in range(3)] for k in range(head[1])] if head[0] in (0x5153, 0x5154) else []
     return head, [([x & 0xff for x in (s[0], s[0] >> 8, s[1], s[1] >> 8) if x & 0xff != 0xff], s[2] & 0xff, s[2] >> 8) for s in st]
 def allocs(): return [x for x in g['calls'] if x[0] == 'alloc']
 def lcdtail(n0): return [x.rstrip() for x in lcds(g)[n0:]]
@@ -81,12 +81,12 @@ c.int3 = prev3
 check([d32(0x80e8) & 0x1fffff, d32(0x80ec) & 0x1fffff] == addrs(EV)[:2] and bytes(c.m[0x8100:0x8140]) == bytes(c.m[EV + 0x14:EV + 0x54]),
       'the FZ moved the edit voice to make room: FZED\'s copies (start, end, the loops for Loop Mode Original) moved with it')
 sv = seqvoices()
-check(c.rd16(0xbe00) == 0x405c and 92 in disk[d0:], 'STEP REC on: sector 92 read (%r)' % disk[d0:])
-check(len(sv) == 1 and len(allocs()) == a0 + 1 and allocs()[-1][2] == 208, 'a SEQ STEPS voice made, 208 words (%r)' % allocs()[a0:])
+check(c.rd16(0xbe00) == 0x405c and [x for x in disk[d0:] if x >= 91][:3] == [92, 93, 92], 'STEP REC on: sector 92, none yet: 93 makes it, back to 92 (%r)' % disk[d0:])
+check(len(sv) == 1 and len(allocs()) == a0 + 1 and allocs()[-1][2] == 400, 'a SEQ STEPS voice made, 400 words (%r)' % allocs()[a0:])
 sv = sv[0] if sv else None
-check(sv and sv != c.rd16(0xe04) and (d32(sv + 0xc) & 0x1fffff) - (d32(sv + 8) & 0x1fffff) == 199, 'its own slot, its end 199 words on from its start')
-check(sv and steps(sv)[0] == [0x5153, 0, 0xff], 'empty: 5153h, length 0, no first note yet (%r)' % (steps(sv)[0] if sv else None,))
-check(lcdtail(l0)[-1:] == ['STEP REC 00'], 'the FZ shows STEP REC 00 (%r)' % lcdtail(l0)[-2:])
+check(sv and sv != c.rd16(0xe04) and (d32(sv + 0xc) & 0x1fffff) - (d32(sv + 8) & 0x1fffff) == 391, 'its own slot, its end 391 words on from its start (128 steps)')
+check(sv and steps(sv)[0] == [0x5154, 0, 0xff], 'empty: 5154h (room for 128), length 0, no first note yet (%r)' % (steps(sv)[0] if sv else None,))
+check(lcdtail(l0)[-1:] == ['STEP REC 000'], 'the FZ shows STEP REC 000 (%r)' % lcdtail(l0)[-2:])
 
 n0 = len(ev)
 keys(64, 60, 67)
@@ -95,20 +95,40 @@ check(steps(sv)[0][1] == 0, 'still held: no step yet')
 n1 = len(ev)
 keys(60, 64, 67, st=0x8f, v=0); run(40000)
 check(sounding(ev[n0:]) == set() and len(offs(n1)) == 3, 'all let go: the chord stops (%r)' % offs(n1))
-check(steps(sv) == ([0x5153, 1, 60], [([64, 60, 67], 100, 0)]), 'one step, C E G at 100, the first note 60 (%r)' % (steps(sv),))
-check(lcdtail(l0)[-1:] == ['STEP REC 01'], 'STEP REC 01 (%r)' % lcdtail(l0)[-1:])
-seqset(71, 127); seqset(71, 0)
+check(steps(sv) == ([0x5154, 1, 60], [([64, 60, 67], 100, 0)]), 'one step, C E G at 100, the first note 60 (%r)' % (steps(sv),))
+check(lcdtail(l0)[-1:] == ['STEP REC 001'], 'STEP REC 001 (%r)' % lcdtail(l0)[-1:])
+seqset(70, 127); seqset(70, 64)                    # STEP TYPE to TIE and back
 keys(62); keys(62, st=0x8f, v=0)
-seqset(70, 127); seqset(70, 0)
+seqset(70, 0); seqset(70, 64)                      # to REST and back
 keys(65); keys(65, st=0x8f, v=0)
-check(steps(sv)[0][1] == 5 and lcdtail(l0)[-1:] == ['STEP REC 05'], 'TIE, D, REST, F: five steps (%r)' % lcdtail(l0)[-1:])
-seqset(72, 127); seqset(72, 0)
-check(steps(sv)[0][1] == 4 and lcdtail(l0)[-1:] == ['STEP REC 04'], 'BACK: the F taken away (%r)' % lcdtail(l0)[-1:])
-seqset(70, 127); run(100000)
-check(steps(sv)[0][1] == 5, 'REST held up: one rest')
-seqset(70, 0); keys(67, v=90); keys(67, st=0x8f, v=0)
+check(steps(sv)[0][1] == 5 and lcdtail(l0)[-1:] == ['STEP REC 005'], 'TIE, D, REST, F: five steps (%r)' % lcdtail(l0)[-1:])
+d1 = len(disk)
+seqset(72, 0); seqset(72, 64); run(100000)         # DELETE at END: the last
+check(steps(sv)[0][1] == 4 and 'STEP DELETED' in lcdtail(l0)[-6:] and 94 in disk[d1:], 'DELETE (POSITION at END): the F taken away, by sector 94 (%r)' % lcdtail(l0)[-2:])
+seqset(70, 0); run(100000); seqset(70, 30); run(100000)
+check(steps(sv)[0][1] == 5, 'STEP TYPE held at REST, then only to re-arm: one rest')
+seqset(70, 64); keys(67, v=90); keys(67, st=0x8f, v=0)
 want = [([64, 60, 67], 100, 0), ([], 0, 1), ([62], 100, 0), ([], 0, 2), ([], 0, 2), ([67], 90, 0)]
-check(steps(sv) == ([0x5153, 6, 60], want), 'C E G, TIE, D, REST, REST, G at 90 (%r)' % (steps(sv)[1],))
+check(steps(sv) == ([0x5154, 6, 60], want), 'C E G, TIE, D, REST, REST, G at 90 (%r)' % (steps(sv)[1],))
+
+# ---- editing: POSITION shows a step; a chord there replaces it and moves on
+seqset(71, 2); run(150000)
+check(lcdtail(l0)[-1:] == ['003 D4'], 'POSITION 2: the FZ shows 003 D4 (%r)' % lcdtail(l0)[-2:])
+seqset(71, 0); run(150000)
+check(lcdtail(l0)[-1:] == ['001 E4 C4 G4'], 'POSITION 0: 001 E4 C4 G4 (%r)' % lcdtail(l0)[-1:])
+seqset(71, 3); run(150000)
+check(lcdtail(l0)[-1:] == ['004 REST'], 'POSITION 3: 004 REST (%r)' % lcdtail(l0)[-1:])
+seqset(71, 2); run(150000)
+keys(65, 69); keys(65, 69, st=0x8f, v=0)
+check(steps(sv)[1][2] == ([65, 69], 100, 0) and steps(sv)[0][1] == 6 and c.m[M('SQP') + 19] == 3, 'a chord at step 3: replaced, POSITION on to 4 (%r)' % (steps(sv)[1][2:4],))
+keys(60); keys(60, st=0x8f, v=0)
+check(steps(sv)[1][3] == ([60], 100, 0) and c.m[M('SQP') + 19] == 4, 'and the next: the rest replaced too')
+seqset(71, 2); run(100000); keys(62); keys(62, st=0x8f, v=0)
+seqset(70, 0); seqset(70, 64)
+check(steps(sv)[1][2] == ([62], 100, 0) and steps(sv)[1][3] == ([], 0, 2), 'put back: D, then a REST (STEP TYPE at the position) (%r)' % (steps(sv)[1][2:4],))
+seqset(71, 127); run(100000)
+check(steps(sv) == ([0x5154, 6, 60], want), 'END again: the six steps as recorded (%r)' % (steps(sv)[1],))
+
 
 # ---- playing
 d0, n0 = len(disk), len(ev)
@@ -163,7 +183,36 @@ check(c.m[M('SQSN')] == 0xff and all(c.m[M('SQPN') + i] == 0xff for i in range(3
 a0, l0 = len(allocs()), len(lcds(g))
 seqset(52, 88); seqset(69, 127); run(200000)
 check(len(allocs()) == a0 and seqvoices() == [sv], 'STEP REC again: the SEQ STEPS voice found, none made')
-check(steps(sv)[0] == [0x5153, 0, 0xff] and lcdtail(l0)[-1:] == ['STEP REC 00'], 'a new sequence (%r)' % (steps(sv)[0],))
+check(steps(sv)[0] == [0x5154, 6, 60] and lcdtail(l0)[-1:] == ['STEP REC 006'], 'the sequence kept (%r)' % (steps(sv)[0],))
+seqset(71, 1); run(100000); seqset(72, 0); seqset(72, 64); run(100000)
+check(steps(sv)[0][1] == 5 and steps(sv)[1][1] == ([62], 100, 0), 'DELETE at POSITION 1: the tie gone, the steps after it closed up (%r)' % (steps(sv)[1][:3],))
+l1 = len(lcds(g))
+seqset(72, 127)
+for _ in range(8): run(150000)
+msgs = lcdtail(l1)
+check(steps(sv)[0][1] == 5, 'DELETE turned to CLEAR, not yet held 3 s: nothing cleared yet')
+for _ in range(40):
+    if steps(sv)[0][1] == 0: break
+    run(150000)
+msgs = lcdtail(l1)
+check('CLEAR 1' in msgs and 'CLEAR 2' in msgs and 'CLEAR 3' in msgs and msgs[-1] == 'STEPS CLEARED' and steps(sv)[0][1] == 0,
+      'held: CLEAR 1, 2, 3, then STEPS CLEARED, length 0 (%r)' % [x for x in msgs if x][-6:])
+seqset(72, 64); run(100000)
+
+# ---- room: 128 steps in a 5154h voice; an older 5153h voice (RH46) keeps to 64
+def wvw(w, val): c.wave[w * 2] = val & 0xff; c.wave[w * 2 + 1] = val >> 8
+w0 = d32(sv + 8) & 0x1fffff
+seqset(69, 0); run(200000); wvw(w0 + 1, 127); wvw(w0 + 2, 60); seqset(69, 127); run(200000)
+l1 = len(lcds(g))
+keys(60); keys(60, st=0x8f, v=0)
+check(steps(sv)[0][1] == 128, '5154h: step 128 added (%r)' % (steps(sv)[0],))
+keys(62); keys(62, st=0x8f, v=0); run(200000)
+check(steps(sv)[0][1] == 128 and 'STEP FULL' in lcdtail(l1), 'the 129th: STEP FULL (%r)' % lcdtail(l1)[-2:])
+seqset(69, 0); run(200000); wvw(w0, 0x5153); wvw(w0 + 1, 64); seqset(69, 127); run(200000)
+l1 = len(lcds(g))
+keys(60); keys(60, st=0x8f, v=0); run(200000)
+check(steps(sv)[0][:2] == [0x5153, 64] and 'STEP FULL' in lcdtail(l1), 'an RH46 voice (5153h, 200 words): kept to 64 steps (%r)' % (steps(sv)[0],))
+wvw(w0, 0x5154); wvw(w0 + 1, 0)
 seqset(69, 0); n0 = len(ev); run(800000)
 check(not ons(n0), 'no steps: nothing plays')
 seqset(52, 0)

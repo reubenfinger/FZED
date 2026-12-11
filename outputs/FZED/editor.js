@@ -1227,13 +1227,14 @@ $('rateConv').onclick=()=>{const r=Number($('rateTo').value);if(enqueue([...mux(
 $('autoRoot').onclick=()=>{if(enqueue([...mux(50,0),...mux(50,127)],'AUTO ROOT'))status('AUTO ROOT: the FZ shows the note it found');};   // RH43
 // RH44: SEQUENCER (FZED 52-72): the FZ plays ARP / EUCLID / TURING / WOLFRAM / STEP (RH46) itself; each control sends its setting.
 // The values start as the FZ's own at start-up (the FZ is not read back).
-const SEQ={v:[0,32,60,64,0,127,0,8,0,15,0,0,0,0,0,0,0,0,0,0,0,0]};  // RH46c: + FZED 73 CLOCK  // RH44d: + FZED 64 HUMAN VEL, 65 HUMAN TIME; RH45c: 66-68 SEQ MOD A / B, SEQ OUT; RH46: 69-72 STEP REC, REST, TIE, BACK
+const SEQ={v:[0,32,60,64,0,127,0,8,0,15,0,0,0,0,0,0,0,0,64,127,64,0]};  // RH46e: 70 STEP TYPE, 71 POSITION, 72 DELETE start in the middle / END  // RH46c: + FZED 73 CLOCK  // RH44d: + FZED 64 HUMAN VEL, 65 HUMAN TIME; RH45c: 66-68 SEQ MOD A / B, SEQ OUT; RH46: 69-72 STEP REC, REST, TIE, BACK
 const SEQ_RATES=['1/32T','1/32','1/16T','1/16','1/8T','1/8','1/4T','1/4','1/2T','1/2','1 bar','2 bars','4 bars'];
 const SEQ_SCALES=['Chromatic','Major','Minor','Dorian','Phrygian','Lydian','Mixolydian','Harmonic minor','Pentatonic major','Pentatonic minor','Blues','Whole tone','Octaves','Fifths','Major triad','Minor triad'];
 const SEQ_RULES=[30,45,57,60,73,86,89,90,101,105,110,124,135,150,165,225];
 const SEQ_ORDERS=['Up','Down','Up-down','Down-up','Up + down (ends twice)','Random','As played'];
 function seqSend(i,v){v=Math.max(0,Math.min(127,Math.round(v)));SEQ.v[i]=v;enqueue(mux(52+i,v),'SEQ '+(52+i));}
-function seqPulse(i,label){if(enqueue([...mux(52+i,127),...mux(52+i,0)],label))status(label+': the FZ shows STEP REC and the steps so far');}  // RH46: REST, TIE, BACK act as their value rises past 64
+function seqPulse(i,to,label){if(enqueue([...mux(52+i,to),...mux(52+i,64)],label))status(label+': the FZ shows what it did');}  // RH46e: STEP TYPE (REST 0 / TIE 127) and DELETE (0) act as their value gets there, then back to the middle
+function seqClear(){if(!enqueue(mux(72,127),'CLEAR'))return;status('Clearing: the FZ counts 1, 2, 3 (DELETE held at CLEAR)');setTimeout(()=>enqueue(mux(72,64),'CLEAR done'),3600);}
 function seqShow(){
  let dlg=$('seqView');if(!dlg){dlg=node('dialog',{id:'seqView',class:'sample-view seq-view'});document.body.append(dlg);}
  const v=SEQ.v,mode=(v[0]>>4)===5?5:Math.min(4,v[0]>>4),n=(v[5]>>3)+1,rows=[];  // RH46: 5 STEP (80-95)
@@ -1246,11 +1247,12 @@ function seqShow(){
  rows.push(row('Tempo',rng(60,187,v[2]?v[2]+60:60,x=>seqSend(2,x<61?0:x-60),x=>x<61?'MIDI clock only':x+' BPM'),'MIDI clock takes over once one comes; moving Tempo goes back to it'));
  rows.push(row('Clock',sel([['Auto',0],['Auto + fallback',40],['Internal',72],['MIDI clock only',104]],(v[21]>>5)*32+(v[21]>>5===0?0:8),x=>{seqSend(21,x);seqShow();}),['Its tempo until a MIDI clock comes, then the clock; when the clock stops it waits','As Auto, but 0.4 s after the clock stops it plays on at its own tempo','MIDI clock and Start ignored: always its own tempo','Waits for a MIDI clock'][v[21]>>5]+' (FZED RH46c or later)'));  // RH46c: FZED 73
  rows.push(row('Gate',rng(0,127,v[3],x=>seqSend(3,x),x=>x>=127?'Tie':Math.round((x+1)*100/128)+'%')));
- if(mode===5){  // RH46: STEP: record from SEQ IN; REST, TIE, BACK while recording
-  const rw=node('span',{class:'seq-rng'}),rec=v[17]>=64,bs=[button('Rest','pause',()=>seqPulse(18,'REST')),button('Tie','link',()=>seqPulse(19,'TIE')),button('Back','delete',()=>seqPulse(20,'BACK'))];
+ if(mode===5){  // RH46: STEP: record from SEQ IN; RH46e: at POSITION, REST / TIE, DELETE, CLEAR
+  const rw=node('span',{class:'seq-rng'}),rec=v[17]>=64,bs=[button('Rest','pause',()=>seqPulse(18,0,'REST')),button('Tie','link',()=>seqPulse(18,127,'TIE')),button('Delete','delete',()=>seqPulse(20,0,'DELETE')),button('Clear all','trash-2',()=>seqClear())];
   for(const b of bs)b.disabled=!rec;
   rw.append(chk('Record',rec,b=>{seqSend(17,b?127:0);seqShow();}),...bs);
-  rows.push(row('Steps',rw,rec?'Play a note or chord on SEQ IN: it is the next step when its last key is let go (Latch off). Rest, Tie (carries the step before on), Back (takes the last away)':'Record starts a new sequence (up to 64 steps of up to 4 notes, kept in a voice named SEQ STEPS). Playing: a key held on SEQ IN transposes it. FZED RH46 or later'));
+  rows.push(row('Steps',rw,rec?'Play a note or chord on SEQ IN: a step when its last key is let go (Latch off), at Position (then on to the next) or after the last (END). Rest, Tie (carries the step before on), Delete (the step at Position, or the last), Clear all':'Record / edit: up to 128 steps of up to 4 notes, kept in a voice named SEQ STEPS (saved with the bank). Playing: a key held on SEQ IN transposes it. FZED RH46e or later'));
+  if(rec)rows.push(row('Position',rng(0,127,v[19],x=>seqSend(19,x),x=>x===127?'END':'Step '+(x+1)),'The FZ shows the step; a chord, Rest or Tie played there replaces it'));
  }
  if(mode===1)rows.push(row('Order',sel(SEQ_ORDERS.map((t,i)=>[t,i*16]),Math.min(6,v[4]>>4)*16,x=>seqSend(4,x))));
  if(mode===2)rows.push(row('Hits',rng(0,n,(v[4]*(n+1))>>7,x=>seqSend(4,Math.ceil(x*128/(n+1))),x=>x+' of '+n)));

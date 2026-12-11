@@ -369,7 +369,7 @@
 %endif
 %1NAME:             ; line 3: 'SEQ ARP' .. 'SEQ WOLFRAM'
 %if %3 >= 5
-    mov bx,%1MN+48          ; RH46: 'SEQ STEP'
+    mov bx,%1MN             ; RH46: 'SEQ STEP'
     jmp NMSG
 %endif
     mov al,[SQP]
@@ -383,11 +383,15 @@
     add ax,%1MN
     xchg ax,bx
     jmp NMSG
-%1MN: db 'SEQ ARP',0,0,0,0,0,'SEQ EUCLID',0,0,'SEQ TURING',0,0,'SEQ WOLFRAM',0,'SEQ STEP',0
+%if %3 >= 5
+%1MN: db 'SEQ STEP',0
+%else
+%1MN: db 'SEQ ARP',0,0,0,0,0,'SEQ EUCLID',0,0,'SEQ TURING',0,0,'SEQ WOLFRAM',0
+%endif
 %if %3 < 5
 %1SCL: dw 0xfff,0xab5,0x5ad,0x6ad,0x5ab,0xad5,0x6b5,0x9ad,0x295,0x4a9,0x4e9,0x555,0x001,0x081,0x091,0x089
 %endif
-%if %3 == 6
+%if %3 >= 6
 %1HF:
 %1HV: ret
 %else

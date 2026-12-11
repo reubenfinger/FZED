@@ -2655,3 +2655,7 @@ section ov45 follows=ov44 vstart=0xBE00
     SQP2 QS, 0x405B, 5
 section ov46 follows=ov45 vstart=0xBE00         ; RH46: sector 92, STEP while recording
     SQP2 QR, 0x405C, 6
+section ov47 follows=ov46 vstart=0xBE00         ; RH46e: sector 93, STEP's jobs (make SEQ STEPS, delete a step, clear)
+    SQP2 QM, 0x405D, 7
+section ov48 follows=ov47 vstart=0xBE00         ; RH46e: sector 94, STEP's step shown, a step deleted
+    SQP2 QD, 0x405E, 8

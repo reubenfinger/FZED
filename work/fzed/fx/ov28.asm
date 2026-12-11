@@ -26,11 +26,11 @@ SQRUN:
     shr bl,4
     xor bh,bh
     mov bl,[bx+SQSEC]
-    cmp bl,91               ; (STEP recording: sector 92)
+    cmp bl,91               ; (STEP: 91 playing, 92 recording / editing, 93 its jobs: SQRF bits 0-1, set by them)
     jnz .q
-    cmp byte [SQP+17],64
-    jb .q
-    inc bx
+    mov al,[SQRF]
+    and al,3
+    add bl,al
 .q: mov [QSEC],bx
     mov bh,0x40             ; (its signature)
     cmp [0xbe00],bx
