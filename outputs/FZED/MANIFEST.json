@@ -9,8 +9,8 @@
   "sourceSHA256": {
     "Core110 patch": "2ca1ae62f3c24b28ed92b2b98960cd3090fcb4ae9acb88bbe0d0f38a236ae90b",
     "Core110 header": "fbd637351a3cdc1eb51a9f259051c4f48dd59d9a1ea2e5474f0b2e5cf9532c3c",
-    "FZED program": "70a211e53d40ae4e05851855cac444c9b6b5f3784f6ecd6c4751937b203c5d7c",
-    "FZED disk": "05cc478f3df5c107e0c7685791c9499a2215add294377e6a3d3339312b441bfb"
+    "FZED program": "9b3267c9506d251d66292cf7693bf227762fc196f0169f6845b4f24e433324f5",
+    "FZED disk": "35262d8ad3ca90ab5bcb515ea0f6f264b3eca89824a72c127ff93394a9379415"
   },
   "sourceReview": [
     "PERF40N READMEs and current FZED mappings cross-checked with Core110 (fzCode, fzSendCode, potSteps / stepRaw)",

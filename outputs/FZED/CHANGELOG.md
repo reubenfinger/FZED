@@ -1,5 +1,9 @@
 # FZED Menu Revision
 
+## Internal Tempo Holds While A Knob Turns (next, RH46f)
+
+- FZED: **no CC value on the FZ's screen while the sequencer plays.** Recordings on Internal clock showed the sequence falling steadily behind while the cutoff (and resonance) turned, by 16-30 ms each second (about 3 %), never catching up, and not with tape speed alone. The emulator showed the only extra FZ call a turning knob makes is the screen line for its value (about 6 a second); writing a line evidently holds the FZ's clock interrupt up, so the time the sequencer counts from lost those moments. The sequencer's own messages still show.
+
 ## STEP Editing: 128 Steps, Position, Rest / Tie, Delete, Clear (next, RH46e)
 
 - FZED: STEP holds **128 steps** (a SEQ STEPS voice of 400 words; one made by RH46-RH46d keeps its 64).

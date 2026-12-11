@@ -48,6 +48,8 @@ S_FMN: db 'POCKEY2',0,'TAPEHACK',0,'TAPE>POCKEY',0,'LINEAR CRUSH',0,'RING MOD',0
        db 'TUBE2',0,'FILTER',0,'RECTIFIER',0,'DECIMATOR',0,'BIT MANGLE',0,'ECHO / COMB',0,'POSITION',0,'XOVER FUZZ',0
 
 ECHOF:              ; PERF38I, main loop after DISPATCH: al = value. CC echo in decimal 'C=ccc vvv' ('P=ppp vvv' for CC11,
+    cmp byte [SQP],16       ; RH46f: not while the sequencer plays (each line written held the FZ's clock up: its tempo
+    jae .s                  ; dragged while a knob turned)
     mov di,S_C+6            ; with the parameter chosen by CC10 on that channel); none if the control drew its own message
     call DEC3
     mov word [S_C],0x3d43   ; 'C='

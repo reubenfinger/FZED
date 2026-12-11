@@ -275,7 +275,7 @@ for i in range(200):
 st = [e[0] for e in ons(n0)]
 def after_step(t): return min(((t - s_) & 0xffff) for s_ in st if ((t - s_) & 0xffff) < 0x8000) if st else 99999
 far = [after_step(t) for t in lt[l0:] if after_step(t) > 2500]
-check(len(lt) - l0 >= 5 and not far, 'a CC stream while it plays: %d LCD lines, each just after a step (late: %r)' % (len(lt) - l0, far[:5]))
+check(len(lt) - l0 == 0, 'a CC stream while it plays: no CC echo lines on the screen (RH46f: each held the FZ clock up): %d' % (len(lt) - l0))
 dt = [(b - a) & 0xffff for a, b in zip(st, st[1:])]
 check(len(dt) > 10 and all(abs(x - STEP) <= 400 for x in dt), 'and the steps keep time: %r' % dt[:8])
 seqset(52, 0); run(100000)
