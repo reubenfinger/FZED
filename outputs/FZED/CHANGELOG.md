@@ -1,5 +1,11 @@
 # FZED Menu Revision
 
+## STEP REC No Longer Breaks The Voice Being Edited (next, RH46d)
+
+- FZED: making the **SEQ STEPS** voice (STEP REC, the first time) asks the FZ for memory, and the FZ can move other voices' samples to make room, the voice being edited among them. FZED kept its own copy of that voice's addresses (Loop Mode Original's loops, the start and end, the loop window's base) and did not refresh it, so after STEP REC the wavetable / loop could not be put back and a render went wrong. Now, if the edit voice moved, FZED refreshes its copies at once, as live FX already does. The `STEP: NO ROOM` message is `NO ROOM` (room for this).
+- Gills Core 162 (with RH46c) stops the SEQUENCER view's P5-P10 sending when MODE changes their meaning, which turned STEP REC on by itself.
+- Tests: `stp46.py` moves the edit voice's sample as the SEQ STEPS voice is made and checks FZED follows (fails on RH46c).
+
 ## Sequencer Clock Setting; Matrix Destinations Reordered (next, RH46c)
 
 - FZED: **FZED 73 CLOCK**: AUTO (as before: its tempo until a MIDI clock comes, then the clock; waits when it stops), AUTO + FALLBACK (its own tempo again 0.4 s after the clock stops, the clock again when it comes back), INTERNAL (MIDI clock and Start ignored; SEQ IN's START/STOP option still applies if on), MIDI CLOCK ONLY.

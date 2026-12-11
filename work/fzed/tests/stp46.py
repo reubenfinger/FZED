@@ -62,9 +62,24 @@ check(c.rd16(0xd400) == 0x404c and c.rd16(0xbe00) == 0x405b and disk[d0:d0 + 2] 
 check('SEQ STEP' in lcdtail(l0), 'the FZ shows SEQ STEP (%r)' % lcdtail(l0)[-2:])
 check(not ons(n0) and not seqvoices(), 'no SEQ STEPS voice: nothing plays')
 
-# ---- recording
+# ---- recording (RH46d: the FZ moves the edit voice's sample to make room, as it can: FZED must follow)
 l0, d0, a0 = len(lcds(g)), len(disk), len(allocs())
+EV = c.rd16(0xe04); MV = 0x1000
+def addrs(v): return [d32(v + o) & 0x1fffff for o in [8, 0xc] + list(range(0x14, 0x54, 4))]
+check(addrs(EV)[:2] == [d32(0x80e8) & 0x1fffff, d32(0x80ec) & 0x1fffff], 'before: FZED has the edit voice\'s start and end')
+prev3 = c.int3
+def i3m():
+    sp = c.r['sp']; fn = c.rd16(sp)
+    prev3()
+    if fn == 117:                               # the edit voice's data moved up MV words, its addresses with it
+        for o in [8, 0xc] + list(range(0x14, 0x54, 4)):
+            w = c.rd16(EV + o) | (c.rd16(EV + o + 2) << 16); lo = (w & 0x1fffff) + MV
+            w = (w & ~0x1fffff) | lo; c.wr16(EV + o, w & 0xffff); c.wr16(EV + o + 2, w >> 16)
+c.int3 = i3m
 seqset(69, 127); run(200000)
+c.int3 = prev3
+check([d32(0x80e8) & 0x1fffff, d32(0x80ec) & 0x1fffff] == addrs(EV)[:2] and bytes(c.m[0x8100:0x8140]) == bytes(c.m[EV + 0x14:EV + 0x54]),
+      'the FZ moved the edit voice to make room: FZED\'s copies (start, end, the loops for Loop Mode Original) moved with it')
 sv = seqvoices()
 check(c.rd16(0xbe00) == 0x405c and 92 in disk[d0:], 'STEP REC on: sector 92 read (%r)' % disk[d0:])
 check(len(sv) == 1 and len(allocs()) == a0 + 1 and allocs()[-1][2] == 208, 'a SEQ STEPS voice made, 208 words (%r)' % allocs()[a0:])

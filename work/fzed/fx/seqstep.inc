@@ -26,7 +26,7 @@
 %1CV: db 0
 %1PV: times 3 db 0xff       ; REST, TIE, BACK as last seen (FFh: not yet)
 %1S1: db 'STEP REC 00',0
-%1S2: db 'STEP: NO ROOM',0
+%1S2: db 'NO ROOM',0
 %endif
 %1FIND:             ; %1V = SEQ STEPS' first word (CF=1: there is none, %1V 0); %1LEN, %1BAS from its words
     xor ax,ax
@@ -201,7 +201,10 @@
     loop .v
     stc
     ret
-.g: push di
+.g: call L61DB              ; RH46d: the edit voice's sample start before: the FZ may move it to make room
+    push word [si+8]
+    push word [si+0xa]
+    push di
     push word 0
     push word 208
     push word 0
@@ -210,6 +213,8 @@
     pop di
     or bx,bx
     jz .a
+    pop ax
+    pop ax
     stc
     ret
 .a: push word [di+8]        ; (the allocation's first word)
@@ -247,7 +252,15 @@
     lea di,[di+0xb2]
     mov cx,12
     rep movsb
-    clc
+    call L61DB              ; RH46d: moved: FZED's copies of its addresses (Loop Mode Original, the window) refreshed, as
+    pop dx                  ; live FX does
+    pop ax
+    cmp ax,[si+8]
+    jnz .mv
+    cmp dx,[si+0xa]
+    jz .k
+.mv: call ADDREF
+.k: clc
     ret
 %1SET:              ; [bx] = dx:ax, its flags above bit 20 kept (keeps dx:ax, cx)
     push cx
