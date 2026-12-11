@@ -29,6 +29,9 @@ SQP: db 0                   ; 52 MODE: 0-15 OFF, 16-31 ARP, 32-47 EUCLID, 48-63 
     db 0                    ; 70 STEP REST, 71 STEP TIE, 72 STEP BACK (RH46): each rising past 64 adds a rest, a tie,
     db 0                    ;    or takes the last step away (fx/seqstep.inc)
     db 0
+    db 0                    ; 73 CLOCK (RH46c): 0-31 AUTO (its tempo until a MIDI clock comes, then the clock), 32-63 AUTO
+                            ; + FALLBACK (its tempo again 0.4 s after the clock stops), 64-95 INTERNAL (MIDI clock, Start
+                            ; and Stop ignored), 96-127 MIDI CLOCK ONLY
 SQHN: db 0                  ; notes held (or latched) on SEQ IN, 0-8
 SQPR: db 0                  ; keys down on SEQ IN (LATCH: a key after all are up starts a new chord)
 SQHK: times 8 db 0          ; their keys, in the order played

@@ -86,7 +86,14 @@ SQRUN:
     cmp ax,bx
     jz .nc
     mov [SQPC],ax
-    inc ax
+    mov cl,[SQP+21]         ; RH46c: CLOCK INTERNAL: the clock not followed (cl: bx is the last count; cx 0 again)
+    and cl,0x60
+    cmp cl,0x40
+    mov cl,0
+    jnz .fo
+    mov byte [SQEXT],0
+    jmp short .own
+.fo: inc ax
     jz .sta                 ; PCNT FFFFh: MIDI Start (step 1 on the first clock)
     dec ax
     sub ax,bx
@@ -107,10 +114,18 @@ SQRUN:
     mov word [SQAGE],0xffff
 .a: cmp word [SQAGE],40000  ; MIDI clock stopped (0.4 s): the note sounding stops
     jb .tk
-    call SQNOFF
+    mov bl,[SQP+21]         ; (RH46c: CLOCK AUTO + FALLBACK: its own tempo from here on)
+    and bl,0x60
+    cmp bl,0x20
+    jnz .a2
+    mov byte [SQEXT],0
+    jmp short .own
+.a2: call SQNOFF
     xor cx,cx
     jmp short .tk
-.own: mov bl,[SQP+2]
+.own: cmp byte [SQP+21],96
+    jae .tk                 ; (RH46c: CLOCK MIDI CLOCK ONLY)
+    mov bl,[SQP+2]
     or bl,bl
     jz .tk                  ; TEMPO 0: MIDI clock only
     add bl,60

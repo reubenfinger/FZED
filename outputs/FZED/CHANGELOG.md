@@ -1,5 +1,12 @@
 # FZED Menu Revision
 
+## Sequencer Clock Setting; Matrix Destinations Reordered (next, RH46c)
+
+- FZED: **FZED 73 CLOCK**: AUTO (as before: its tempo until a MIDI clock comes, then the clock; waits when it stops), AUTO + FALLBACK (its own tempo again 0.4 s after the clock stops, the clock again when it comes back), INTERNAL (MIDI clock and Start ignored; SEQ IN's START/STOP option still applies if on), MIDI CLOCK ONLY.
+- Editor and Gills: the matrix destinations (and LFO 2 Dest 2) step with **Sample Start, Loop Start and Loop End last**, after FX Parameter, so a destination control turned towards Loop Window or the FX never passes them. Their values are unchanged, so the FZ, saved banks and other controllers are not affected.
+- Editor: **Clock** in the Sequencer panel. Gills: Core 161: CLOCK on the SEQ IN view's P10 (START/STOP stays on P3, its own code now 1399); the destination order.
+- Tests: `clk46c.py` (each CLOCK mode with and without a clock); the editor test checks Clock and the destination order.
+
 ## Steps Keep Time While A Knob Turns (next, RH46b)
 
 - FZED: **a knob turned fast no longer drags the sequencer.** With MIDI clock coming in and the cutoff turning, STEP's notes came late by up to tens of ms and caught up only when the knob stopped: each value of the sweep was applied in turn, up to 4 a pass at about 7 ms each on the FZ, so a queue built up and the clock bytes behind it were counted one pass late. Now, when a newer value of the same control is already waiting, the older one is skipped (value controls only: CC50-95 and CC113-117; never CC10 / CC11, buttons or modes; a CC10-16 or CC112 in between stops the skip; running status, clock bytes inside messages and SysEx are read as before). And the clock bytes are counted just before every sequencer turn, between CCs too, not once a pass.

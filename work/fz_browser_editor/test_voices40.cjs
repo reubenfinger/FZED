@@ -122,6 +122,10 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await srow('Matrix A').locator('select').selectOption({label:'Rate'});await page.waitForTimeout(250);await srow('Step out').locator('input[type=checkbox]').check();await page.waitForTimeout(400);
  const mo=await page.evaluate(()=>[66,68].map(k=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===k).map(x=>x[2])));
  check(JSON.stringify(mo)==='[[12],[127]]','Matrix A Rate sends FZED 66 12; Step out FZED 68 127 (RH45c) ('+JSON.stringify(mo)+')');
+ // RH46c: CLOCK (FZED 73); matrix destinations with Sample Start, Loop Start, Loop End last
+ await srow('Clock').locator('select').selectOption('72');await page.waitForTimeout(300);
+ const ck=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===73).map(x=>x[2]));
+ check(JSON.stringify(ck)==='[72]','Clock Internal sends FZED 73 72 ('+JSON.stringify(ck)+')');
  // RH46: STEP: Record, then REST / TIE / BACK each a rise past 64 and back
  await srow('Mode').locator('select').selectOption('80');await page.waitForTimeout(300);
  check(await srow('Steps').count()===1&&await srow('Scale').count()===0&&await srow('Output').count()===0&&await srow('Range').count()===0,'STEP shows Steps, not Scale / Range / Output (RH46)');
@@ -134,6 +138,12 @@ function unzip(buf){const files={};let o=0;while(buf.readUInt32LE(o)===0x04034b5
  await page.locator('#seqView button',{hasText:'Stop'}).click();await page.waitForTimeout(300);
  const st=await page.evaluate(()=>window.__fz.log.filter(x=>x[0]==='fzed'&&x[1]===52).map(x=>x[2]));
  check(JSON.stringify(st)==='[32,80,0]','Stop sends FZED 52 0');
+ await page.keyboard.press('Escape');await page.waitForTimeout(200);  // RH46c: matrix destinations, Sample Start / Loop Start / Loop End last
+ await page.locator('#navigation [data-group="matrix"]').click();await page.waitForTimeout(200);
+ await page.locator('#subviews button',{hasText:'Destination'}).click();await page.waitForTimeout(300);
+ const kn=page.locator('#controls [data-slot="0"] .knob');await kn.focus();const dor=[];
+ for(let k=0;k<16;k++){await page.keyboard.press(k?'ArrowRight':'Home');await page.waitForTimeout(40);dor.push(await page.locator('#controls [data-slot="0"] output').textContent());}
+ check(dor.slice(-3).join('|')==='SAMPLE START|LOOP ST/CAP LEN|LOOP END/CAP RATE'&&dor[8]==='LOOP WINDOW','destinations: Loop Window after LFO1, Sample Start / Loop Start / Loop End last ('+dor.join(', ')+')');
  const armD=await page.evaluate(()=>{const m=window.__fz.midi,o=m.outputs.get('out');o.state='disconnected';m.onstatechange?.({port:{id:'out',type:'output',state:'disconnected'}});const r=document.getElementById('arm').getAttribute('aria-pressed');o.state='connected';return r;});
  check(armD==='false','the chosen output disconnected: output locked');
  check(errors.length===0,'no page errors '+JSON.stringify(errors));

@@ -340,6 +340,8 @@ There are ten routes. In the FZED browser editor, select Source, then Destinatio
 | FX Mix | Effect mix (RH28b: no longer the filter's resonance: the filter is render-only) |
 | FX Parameter | Effect parameter (RH28b: no longer the filter's cutoff) |
 
+**Destination order** (RH46c): the editor and the Gills step through the destinations as Off, Cutoff, Resonance, Level, Pitch, LFO1 > Pitch / Amp / Filter, Loop Window, LFO2 Rate, LFO2 Depth, FX Mix, FX Parameter, and last **Sample Start, Loop Start, Loop End**, so turning a destination control towards Loop Window or the FX no longer passes the ones that move a wavetable's start and loop. Each destination still has its own value (a destination sent from other gear: value / 8 in the order of the table above).
+
 Turning a route's **destination** (LFO 2 Dest 2 is route 10) silences the route at once, so the destination it had goes back to its own value; the new one is taken about a quarter of a second after the control stops moving (RH44). Destinations passed on the way are not touched: turning to Loop Window no longer moves Sample Start.
 
 Amount is signed, with raw 64 neutral. The display uses -64 to +63 as controller units, not semitones, milliseconds or a universal percentage. Several routes can influence a target, so begin with one route and small amounts. Avoid self-modulation or overlapping routes until the basic result is understood.
@@ -538,11 +540,11 @@ The browser confirms destructive actions and rearms slice creation before repeat
 
 ## 18. Sequencer
 
-The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own tempo. Open **Sequencer** in the editor's sidebar; every setting is an FZED number (52-72), so a sequencer or controller can send them too (CC10 = 88, CC11 = the number, CC10 = 89, CC11 = the value). The FZ shows `SEQ ARP` (the mode) when it starts and `SEQ 53 048` (the FZED number and the value) for each setting.
+The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own tempo. Open **Sequencer** in the editor's sidebar; every setting is an FZED number (52-73), so a sequencer or controller can send them too (CC10 = 88, CC11 = the number, CC10 = 89, CC11 = the value). The FZ shows `SEQ ARP` (the mode) when it starts and `SEQ 53 048` (the FZED number and the value) for each setting.
 
 **Where its notes come from.** The FZ's own keys play the FZ directly, so they cannot feed the sequencer. Play it from MIDI notes on **SEQ IN**, a channel the FZ itself does not play (16 to start with; set the FZ's MIDI to listen on its basic channel only). Up to 8 notes are held. **Latch** keeps them after you let go; the next key after all are up starts a new chord. EUCLID, TURING and WOLFRAM need no notes: with none held they play SCALE up from the voice's original key; with notes held, those notes (and their octaves above) are their scale.
 
-**Clock.** It follows MIDI clock as soon as one comes (24 a beat; MIDI Start puts it back to step 1). Before that, and after you move **Tempo**, it runs at its own tempo (61-187 BPM). **MIDI clock only** (Tempo at the bottom) waits for a clock. When the clock stops, the note sounding stops after 0.4 s.
+**Clock.** It follows MIDI clock as soon as one comes (24 a beat; MIDI Start puts it back to step 1). Before that, and after you move **Tempo**, it runs at its own tempo (61-187 BPM). **MIDI clock only** (Tempo at the bottom) waits for a clock. When the clock stops, the note sounding stops after 0.4 s. **Clock** (RH46c) chooses how its tempo and an incoming clock work together: **Auto** (as described), **Auto + fallback** (back to its own tempo 0.4 s after the clock stops, and to the clock when it comes again), **Internal** (the clock and MIDI Start are ignored, so a drum machine can keep clocking other gear) and **MIDI clock only**.
 
 **Start/Stop** (SEQ IN, RH44b) makes it obey your sequencer's transport: it plays only from a MIDI Start or Continue to the next MIDI Stop, even if the clock keeps running while stopped, and the note sounding stops on the Stop. Start goes back to step 1; Continue carries on. It also works with the FZ's own tempo. Turned on, it waits for the next Start or Continue. Changing only Start/Stop keeps the notes held.
 
@@ -575,6 +577,7 @@ The FZ plays an arpeggio or a pattern itself (RH44), on MIDI clock or its own te
 | Rest | 70 | RH46, STEP recording: a rest step each time the value rises from below 64 to 64 or more |
 | Tie | 71 | RH46, STEP recording: a tie step (the step before it carries on), as Rest |
 | Back | 72 | RH46, STEP recording: the last step taken away, as Rest |
+| Clock | 73 | RH46c: 0-31 AUTO (its tempo until a MIDI clock comes, then the clock; when the clock stops it waits), 32-63 AUTO + FALLBACK (the same, but 0.4 s after the clock stops it plays on at its own tempo), 64-95 INTERNAL (MIDI clock and Start ignored: always its own tempo; SEQ IN's START/STOP option still applies if on), 96-127 MIDI CLOCK ONLY |
 
 **ARP** plays the notes held, in the order chosen, over 1-4 octaves. Hold **one** note and choose a scale other than CHROMATIC, and it runs up that scale from the note instead (Range: octaves). A chord is played as you hold it; its notes are not moved into the scale.
 
