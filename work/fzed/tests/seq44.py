@@ -31,7 +31,7 @@ def i3():
     prev()
 c.int3 = i3
 from fzloss import FZLoss          # RH46g: the FZ's clock losing ticks as on the FZ (the sequencer's own tempo gives
-L = FZLoss(c, lambda n: g['run'](c, u, n)); L.on = True     # them back); times in real time
+L = FZLoss(c, lambda n: g['run'](c, u, n), u, MAP, g); L.on = True     # them back); times in real time
 run = L.run
 def ons(since=0): return [e for e in ev[since:] if e[1] == 0x90]
 def notes(since=0): return [e[2] for e in ons(since)]
@@ -182,7 +182,8 @@ seqset(52, 64); seqset(56, 0); seqset(57, 56); seqset(58, 0); seqset(60, 56); ru
 c.wr16(M('SQWR'), 0); c.m[M('SQWC')] = 0
 n0 = len(ev); run(6_000_000)
 got = notes(n0); want = [x for x in wol_model(8, 30, 1 << 4, 8, ROOT, 80) if x is not None]
-check(same(got, want) or got[2:] == want[:len(got) - 2], 'WOLFRAM rule 30, 8 cells: %r (model %r)' % (got[:10], want[:10]))
+got = got[:len(want)]                              # (RH46h: the run may hold more steps than the model: the late ticks given back)
+check(same(got, want) or got[2:] == want[:len(got) - 2], 'WOLFRAM rule 30, 8 cells: %r (model %r)' % (got, want))
 
 # ---- CUE and REVERSE
 seqset(52, 48); seqset(62, 32); run(100000)
@@ -286,7 +287,7 @@ seqset(52, 0); run(100000)
 seqset(52, 16); run(400000); keys(60, 64, 67); run(400000)
 d0 = len(disk); l0 = len(lcds(g)); fzed(g, 48, 127); run(20000)
 check(disk[d0:] == [] and c.rd16(0xd400) == 0x404c, 'LOOP TIME while the sequencer runs: shown from its own part, nothing read from the disk (%r)' % disk[d0:])
-check(any(x.startswith('L0') for x in lcds(g)[l0:]), 'the LOOP TIME line shown (%r)' % [x for x in lcds(g)[l0:] if x.startswith('L0')])
+check(any(x.startswith('L0') for x in lcds(g)[l0:]), 'the LOOP TIME line shown (%r)' % lcds(g)[l0:])
 n0 = len(ev); run(800000)
 check(len(ons(n0)) >= 4, 'and it plays on')
 fzed(g, 48, 0); keys(60, 64, 67, st=0x8f, v=0); seqset(52, 0); run(100000)

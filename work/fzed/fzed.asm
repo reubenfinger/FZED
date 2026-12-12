@@ -2518,7 +2518,6 @@ DISPATCH:           ; al = value of CC LASTCC (PERF's CC handlers; also used by 
 %include "fx/lfo3.asm"                          ; RH29: LFO 3 (RH37: moved here from the xt sectors for room)
 %include "fx/sched.asm"                         ; RH42: loop timing, MIDI clock wait, the timer hook
 %include "fx/names.asm"                         ; RH43: auto-naming (takes; slices in fx/ov24.asm)
-%include "fx/seqmod.asm"                        ; RH45c: SEQ MOD A / B
 HIGHEND:
 %if ($-$$) < 0x57FE
     times 0x57FE-($-$$) db 0x5a

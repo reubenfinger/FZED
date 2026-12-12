@@ -206,7 +206,7 @@
     call %1HV
     mov ah,0x90
     push ax
-    call %1NOT
+    call SQMSG
     pop ax
     pop si
     cmp byte [SQSN],0xff    ; the first note playing: the one whose gate counts down
@@ -214,7 +214,6 @@
     mov [SQSN],al
     jmp short .nn
 .p: mov [si+SQPN-1],al
-    inc byte [%1NC]         ; (RH46g: its note off comes from SQPOFF, not counted there: counted now)
 .nn: inc si
     cmp si,4
     jb .n

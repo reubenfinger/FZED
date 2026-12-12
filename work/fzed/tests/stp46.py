@@ -29,7 +29,7 @@ def i3():
     prev()
 c.int3 = i3
 from fzloss import FZLoss          # RH46g: the FZ's clock losing ticks as on the FZ (the sequencer's own tempo gives
-L = FZLoss(c, lambda n: g['run'](c, u, n)); L.on = True     # them back); times in real time
+L = FZLoss(c, lambda n: g['run'](c, u, n), u, MAP, g); L.on = True     # them back); times in real time
 run = L.run
 def ons(since=0): return [e for e in ev[since:] if e[1] == 0x90]
 def offs(since=0): return [e for e in ev[since:] if e[1] == 0x80]
@@ -102,7 +102,7 @@ check(lcdtail(l0)[-1:] == ['STEP REC 001'], 'STEP REC 001 (%r)' % lcdtail(l0)[-1
 seqset(70, 127); seqset(70, 64)                    # STEP TYPE to TIE and back
 keys(62); keys(62, st=0x8f, v=0)
 seqset(70, 0); seqset(70, 64)                      # to REST and back
-keys(65); keys(65, st=0x8f, v=0)
+keys(65); keys(65, st=0x8f, v=0); run(60000)        # (RH46h: the line a moment after)
 check(steps(sv)[0][1] == 5 and lcdtail(l0)[-1:] == ['STEP REC 005'], 'TIE, D, REST, F: five steps (%r)' % lcdtail(l0)[-1:])
 d1 = len(disk)
 seqset(72, 0); seqset(72, 64); run(100000)         # DELETE at END: the last

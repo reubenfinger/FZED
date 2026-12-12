@@ -3,76 +3,32 @@
 ; fx/ov28.asm, when the mode needs it): ARP sector 77, EUCLID 88, TURING 89, WOLFRAM 90, STEP 91. Each starts with the same
 ; table of entries (BE02h on) the first part calls; then the common code (the held notes, the scales, the pitch, the
 ; name, humanise) and its own mode. (RH44: all four modes in sector 77.)
-CMPCALL equ 304             ; RH46g: 40Ah units (103,680 a second) lost in each note call: 2.9 ms
-CMPSTEP equ 3               ; RH46g: and each step, in note calls: 8.8 ms
-CMPB equ 5                  ; RH46g: the share lost while notes sound, /256: 5 + 4 a note (one note 3.5%, four 8.2%)
-CMPN equ 4
 %macro SQP2 3               ; prefix, signature, mode (1 ARP, 2 EUCLID, 3 TURING, 4 WOLFRAM, 5 STEP)
     dw %2
-%if %3 >= 6
-    jmp near %1DO            ; BE02h: a step (none while recording)
-%else
-    jmp near %1CDO           ; BE02h: a step (RH46g: counted, %1CDO)
-%endif
+    jmp near %1DO            ; BE02h: a step
     jmp near %1LIST          ; BE05h
     jmp near %1MODE          ; BE08h
     jmp near %1PITCH         ; BE0Bh
     jmp near %1NAME          ; BE0Eh
     jmp near %1HF            ; BE11h
     jmp near %1HV            ; BE14h
-%if %3 >= 6
     jmp near %1PASS          ; BE17h: every pass
-    jmp near SQMSG           ; BE1Ah: a note to the FZ (STEP REC, its jobs: nothing plays, nothing counted)
-%else
-    jmp near %1CPS           ; BE17h: every pass (RH46g: the clock's lost time given back first, %1CPS)
-    jmp near %1NOT           ; BE1Ah: RH46g: a note to the FZ (counted)
-; RH46g: the FZ's clock (40Ah) loses ticks while its own routines run, so the sequencer's own tempo ran slow: about
-; 3 ms in each note call (FZ call 33h), about 9 ms more each step that plays a note, and a share of the time while notes sound, more
-; with more of them (measured on the FZ: 120 BPM single notes 143 ms a 1/16 step, 4-note chords 168 ms). Given back:
-; the time is taken off SQLT (the first part's 40Ah at the last pass), so the next pass counts it. A MIDI clock is not
-; affected (its steps come from the clock's own count).
-%1CDO: or byte [%1VN],0x80   ; (the next note on starts the step's count of notes, and its CMPSTEP: none in a rest)
-    jmp %1DO
-%1NOT: inc byte [%1NC]
-    cmp ah,0x90
-    jnz .m
-    or cl,cl
-    jz .m
-    test byte [%1VN],0x80
-    jz .i
-    mov byte [%1VN],0
-    add byte [%1NC],CMPSTEP
-.i: inc byte [%1VN]
-.m: jmp SQMSG
-%1CPS: mov ax,[0x40a]
-    sub ax,[SQLT]
-    js .p                   ; (8000h or more: a long disk read, clamped by the first part anyway)
-    mov bl,[%1VN]           ; the share: (CMPB + CMPN x notes of the last step) / 256 of the time
-    and bl,0x7f
-    jz .z
-    cmp bl,8
-    jbe .n
-    mov bl,8
-.n: mov bh,CMPN
-    xchg ax,bx
-    mul ah
-    add al,CMPB
-    xor ah,ah
-    mul bx
-    mov al,ah
-    mov ah,dl
-    jmp short .y
-.z: xor ax,ax
-.y: xchg ax,bx
-    mov al,0
-    xchg al,[%1NC]          ; + CMPCALL for each note call (CMPSTEP more each step)
-    xor ah,ah
-    mov dx,CMPCALL
-    mul dx
-    add ax,bx
-    sub [SQLT],ax
-.p: jmp %1PASS
-%endif
+    jmp near %1MODS          ; BE1Ah: RH46h: SEQ MOD A / B, every pass (moved from the always-loaded code, for room)
+%1MODS:             ; RH45c: SEQ MOD A follows FX MIX (CC117), B FX PARAMETER (CC94): knob and matrix routes to them
+    mov al,[FXMIX]
+    mov bl,[SQP+14]
+    call .m
+    mov al,[FXRF]
+    mov bl,[SQP+15]
+.m: shr bl,3
+    jz .r
+    cmp bl,9
+    jz .r
+    cmp bl,14
+    jae .r
+    xor bh,bh
+    mov [bx+SQP],al
+.r: ret
 %if %3 < 5
 %1DO: jmp SQSTEP
 %1PASS: ret
@@ -459,7 +415,7 @@ CMPN equ 4
     cmp byte [QHP],0
     jz .r
     mov byte [QHP],0
-    call %1CDO
+    call %1DO
     cmp word [QHD],0x400    ; (its gate counts MIDI clock ticks from the grid: a note 10 ms or more late gets one tick
     jb .l                   ; more, so a late note is not cut short)
     cmp word [SQOFC],0x7fff
@@ -490,10 +446,6 @@ CMPN equ 4
     pop ax
 .r: ret
 
-%endif
-%if %3 < 6
-%1NC: db 0                   ; RH46g: note calls since the last pass (+ CMPSTEP a step)
-%1VN: db 0                   ; RH46g: notes on in the last step (bit 7: a new step, none yet)
 %endif
 %1END:
 %if ($-$$) > 0x3BE

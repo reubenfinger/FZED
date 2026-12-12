@@ -27,7 +27,7 @@ def i3():
     if c.rd16(sp) == 0x33 and c.rd16(sp + 2) == 0x90: ons.append(now())
     prev()
 c.int3 = i3
-L = FZLoss(c, lambda n: g['run'](c, u, n)); L.on = True
+L = FZLoss(c, lambda n: g['run'](c, u, n), u, MAP, g); L.on = True
 run = L.run
 def now(): L.tick(); return L.real
 MS = 0.3086 / 32

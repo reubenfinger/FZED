@@ -1,6 +1,11 @@
 # FZED Menu Revision
 
-## Internal Tempo Keeps Time (next, RH46g)
+## The FZ's Clock Keeps Time: Measured, Not Estimated (next, RH46h)
+
+- FZED: **the time the FZ's clock loses is now measured and given back**, replacing RH46g's estimate. The FZ's timer counts 1,000 down, interrupts, and is started again by the FZ's handler; while the FZ's own routines (notes starting and stopping, its sound work, a screen line) hold that interrupt up, the late part was lost. The timer counts on past 0 meanwhile, so FZED's tick handler now reads how far past 0 it is and adds that time back to the FZ's clock. This corrects everything timed by that clock, not only the sequencer's own tempo: the free-running LFOs, the free-running Pattern, glide and the screen pacing. A tick up to 18 ms late is caught; longer gaps (a disk read) are handled as before.
+- FZED: SEQ MOD A / B's code moved into the sequencer's own sectors, to make room.
+
+## Internal Tempo Keeps Time (next, RH46g; replaced by RH46h's measurement)
 
 - FZED: **the sequencer's own tempo now plays at the tempo set**, with single notes or chords. Recordings at 61, 120 and 187 BPM showed it slow by a near-fixed amount: at 120, a 1/16 step took 143 ms with single notes and 168 ms with 4-note chords instead of 125. The FZ's own routines miss ticks of the FZ's clock while they run: about 3 ms in each note started or stopped, about 9 ms more in each step that plays, and 3-8 % of the time while notes sound (more with more notes). The sequencer now counts those and adds the time back. Steps on a MIDI clock were already exact and are unchanged.
 

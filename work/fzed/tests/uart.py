@@ -31,12 +31,17 @@ class UART:
             s.buf=s.q.pop(0)
     def get(s,p,d=0):
         if p==0x1a: return 3
+        if p==0xc0:     # RH46h: the FZ's timer counter 0, latched (control 00h to C6h): low byte, then high
+            l=getattr(s,'lat',None)
+            return l.pop(0) if l else 0
         if p==0xd2: return (2 if s.buf is not None else 0)|s.err
         if p==0xd0:
             b=s.buf if s.buf is not None else 0; s.buf=None; return b
         return getattr(s,'mem',{}).get(p,d)
     def __setitem__(s,k,v):
         if not hasattr(s,'mem'): s.mem={}
+        if k==0xc6 and v==0:    # RH46h: latch counter 0: as the counter reads now, s.late counts past 0 (a test sets it)
+            c=(-getattr(s,'late',0))&0xffff; s.lat=[c&0xff,c>>8]
         if k==0x22: s.mem[k]=v
         if k==0xd2 and v&0x10: s.err=0
     def __getitem__(s,k): return 0

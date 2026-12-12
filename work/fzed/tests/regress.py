@@ -26,7 +26,7 @@ TESTS = [
     ('stp46',       ['stp46.py', '{N}'],                                          2400, {}, True),
     ('cc46b',       ['cc46b.py', '{N}'],                                          1200, {}, True),
     ('clk46c',      ['clk46c.py', '{N}'],                                         1200, {}, True),
-    ('tim46g',      ['tim46g.py', '{N}'],                                         1800, {}, True),
+    ('tim46h',      ['tim46h.py', '{N}'],                                         1800, {}, True),
     ('tr45',        ['tr45.py', '{N}'],                                           2400, {}, False),
     ('sw45',        ['sw45.py', '{N}'],                                           2400, {}, False),
     ('ts45',        ['ts45.py', '{N}'],                                           2400, {}, False),
