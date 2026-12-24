@@ -111,10 +111,13 @@ LMSG:               ; FZED: CC86 loop mode, then its name (0-42 one-shot, 43-84 
 NMSGD:              ; bx = FX value message
     cmp byte [MXQ],0
     jnz LCDCHK.r
-    mov [LCDP],bx
+    cmp byte [SQP],16       ; RH46i: none while the sequencer plays (each line written holds the FZ's clock up; the Gills
+    jb .w                   ; and the editor show the values: SEQ 53 048, the FX values), but while STEP REC is on (its
+    cmp byte [SQP+17],64    ; CLEAR 1-3 and its jobs' messages). SEQ OFF still shows (the sequencer is off by then).
+    jb LCDCHK.r
+.w: mov [LCDP],bx
     mov byte [LCDE],2       ; PERF38I: this control has its own message, no CC echo for it
-    jmp short LCDCHK
-LCDCHK:             ; write one waiting line if it is time
+LCDCHK:             ; write one waiting line if it is time (RH46i: NMSGD runs on into it; its jump here went)
     mov ax,[0x40a]
     sub ax,[LCDT]
     cmp ax,LCDINT

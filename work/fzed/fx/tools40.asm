@@ -287,14 +287,8 @@ OUTM:               ; bx = message 'xxxxxxOFF' / output number at +7 ('OUTPUT 3'
 .m: mov word [bx+7],'OF'
     mov byte [bx+9],'F'
 .m2: jmp NMSG
-WVSH:               ; preset wave: si = edit voice. If it shares its wave memory, it lets go of it (WDEL) so the
-    call L61DB              ; wave goes into new memory and the other voice keeps its sound
-    cmp word [si+0x10],0
-    jz .r
-    call SHARED
-    jnz .r
-    call WDEL
-.r: ret
+; (RH46i: WVSH, a shared wave let go before a new one is made, is in each of the three modules that use it now:
+; WVSH3 fx/ext4.asm, WVSH4 fx/ext6.asm, WVSH6 fx/ext8.asm)
 
 PSW:                ; PERF40G WRITEL: in per-slice mode, a filter / envelope / LFO 1 control (CC or parameter 10-56,
     push bx                 ; CC73-75, CC78-85) is written to the chop slice chosen with SLICE, not the source voice

@@ -25,7 +25,6 @@ FXGOUT equ 0x8338
 FXA equ 0x833A
 FXSG equ 0x833C
 FXF equ 0x833E
-FXW2 equ 0x8340
 FXLP equ 0x8342
 LVON equ 0x8344
 LVDIRTY equ 0x8345
@@ -351,10 +350,7 @@ FXPAR:              ; all render/live parameters from the CCs; LVLP = fast loop 
     mul cx
     mov cx,127
     div cx
-    mov [FXW],ax
-    mov cx,16384
-    sub cx,ax
-    mov [FXW2],cx
+    mov [FXW],ax            ; (RH46i: FXW2 = 16384 - FXW went: nothing read it)
 .m: mov al,[FXIN]
     xor ah,ah
     mov cx,2560

@@ -1,6 +1,6 @@
 # python3 mkimg.py <base FZ disk image> <fzedflat.bin> <out.img>
 # Puts the 39 KB program at sector 17 (byte 17408, sectors 17-56; 44-45 = the capture overlay, 46-49 = the tools
-# overlays, 50 = the wave overlay, 51 = the start-up overlay, 52-58 = EXT modules 1-7 (RH24: 57 LIBRARY, 58 SAMPLE),
+# overlays, 50 free (RH46i; the wave overlay was there), 51 = the start-up overlay, 52-58 = EXT modules 1-7 (RH24: 57 LIBRARY, 58 SAMPLE),
 # 59 the unison overlay, 60 WTCOM, 61 SMPCUT; RH26: 62 the exit overlay; RH24: 63 the LIBRARY tables' names; RH28: 64 the
 # undo overlay; RH27: 65 EXT module 12; 66-68 EXT modules 13-15 (none); RH28b: 69 the filter overlay; 70-79 free
 # (RH26); the tables at 80-687 (RH26; 64-671 in RH24-RH25), two cycles a sector; 688-1279 free), marks them used and names the program FZED. Any earlier PERF image works as the base.

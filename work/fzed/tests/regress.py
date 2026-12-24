@@ -110,6 +110,8 @@ def main():
     ap.add_argument('--smoke', action='store_true'); ap.add_argument('--log'); ap.add_argument('--only')
     o = ap.parse_args()
     build = os.path.abspath(o.build)
+    if build == T:                                          # RH46i: the copies below would be tested, not a build
+        sys.exit('regress.py: give the build folder (.. from here), not tests/')
     for f in ('fzedflat.bin', 'fzed.map'):                  # keep40 / esc26 (VER=fzed) read these from here
         shutil.copy(os.path.join(build, f), os.path.join(T, f))
     tests = [t for t in TESTS if (not o.smoke or t[4]) and (not o.only or t[0].split()[0] in o.only.split(','))]
@@ -133,6 +135,9 @@ def main():
     out.append('== DONE %d tests, %d failed, %.0f s' % (len(tests), nbad, time.time() - t0))
     print('\n'.join(out))
     if log: log.write('\n'.join(out) + '\n'); log.close()
+    for f in ('fzedflat.bin', 'fzed.map'):                  # RH46i: the copies go again, so none is left to be run by mistake
+        try: os.remove(os.path.join(T, f))
+        except OSError: pass
     sys.exit(1 if nbad else 0)
 
 if __name__ == '__main__':

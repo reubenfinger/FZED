@@ -1,5 +1,13 @@
 # FZED Menu Revision
 
+## Quieter Screen While The Sequencer Plays, Room Won Back (next, RH46i)
+
+- FZED: **nothing is written to the FZ's screen for a setting or an FX value while the sequencer plays.** Each line written holds the FZ's clock up, so turning a sequencer setting or an FX control while it played could drag the timing; the Gills and the editor show those values anyway. STEP REC's own lines (the step, CLEAR 1-3, STEPS CLEARED and the rest) still show, and `SEQ OFF` still shows when it stops. (RH46f did the same for the CC echo.)
+- FZED: **CHOP no longer reads the disk again to show its last message** (`CHOP 08/08 OK` and the rest): the message moved into the CHOP-slices overlay. Disk sector 50, which held only that message, is free for later.
+- FZED: **131 bytes of always-loaded code won back** (5 were free, now 136), with nothing made slower: MIDI RECEIVE's reply, the wavetable and LIBRARY modules' shared-wave check and `CHOP: NO VOICE` moved to the overlays that use them; three variables nothing read went; shifts by a constant in four places no longer load a register first, which also makes them faster (LFO 2's rate, the loop points, CC2-4 from MIDI input, glide's bend). Live FX are unchanged.
+- FZED: two unused source files (the old ARP second part, a copy of the cutoff table) went; the regression no longer leaves copies of the build in tests/.
+- With Gills Core 164, a pot on the Gills sends CC11 alone while FZED already has the parameter or FZED number (FZED always worked that way), so the FZ takes up to four pot steps per pass instead of one.
+
 ## RH46h Withdrawn (next)
 
 - RH46h (measuring how late each tick of the FZ's clock comes and adding it to the clock word) is taken back out: back to RH46g. On the FZ it ran the internal tempo fast (an ARP at 120 BPM stepped every 92 ms, not 125), and it bent the pitch: the FZ's own handler uses the same clock word to take turns reading its wheels and sliders, so moving it on made it read the wrong one. FZED never changes the FZ's clock word now.

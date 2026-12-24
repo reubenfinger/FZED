@@ -1,7 +1,7 @@
 ; ---------- RH38: MIDI RECEIVE's bank, the overlay, disk sector 71 (signature 4047h at D400h and D7BEh), loaded through
 ; OVCALL by SXEND (fx/matrixz.asm). After the editor has sent a set of voices (chopped slices, or a batch of files) it lays
 ; them out as a bank, as CHOP does: the voices' keys and the bank's places (high, low and original key, level 7Fh, all
-; outputs, the FZ's MIDI channel, the voice). Answered as the other receive messages (MRRPLY): 21 s q.
+; outputs, the FZ's MIDI channel, the voice). Answered as the other receive messages (MRRPLYB): 21 s q.
 ;   F0 7D 46 5A 14 k <12-character name> ck F7          a new bank (the first empty one) for k places; q = its number (1-8);
 ;                                                         s 2: no empty bank
 ;   F0 7D 46 5A 15 i0 n <n x (voice 1-64, high, low, original)> ck F7    places i0 .. i0+n-1 (n <= 16); q = i0 + n;
@@ -36,7 +36,7 @@ MRBGO:
     add bx,0x290
     loop .f
     mov bl,2
-.rp: jmp MRRPLY0
+.rp: jmp MRRPLY0B
 .got: mov [MRBK],bx
     lea di,[bx+0x282]
     mov si,THT+5
@@ -53,7 +53,7 @@ MRBGO:
     inc ax
     mov [MRQ],ax
     xor bl,bl
-    jmp MRRPLY
+    jmp MRRPLYB
 .r: ret
 
 MRBP:               ; places
@@ -62,7 +62,7 @@ MRBP:               ; places
     or bx,bx
     jnz .ok
     mov bl,7
-    jmp MRRPLY0
+    jmp MRRPLY0B
 .ok: mov cl,[THT+5]         ; n
     xor ch,ch
     mov al,cl
@@ -136,8 +136,8 @@ MRBP:               ; places
 .end: xor dh,dh
     mov [MRQ],dx
     xor bl,bl
-    jmp MRRPLY
-.bad: jmp MRRPLY0
+    jmp MRRPLYB
+.bad: jmp MRRPLY0B
 
 MRVP:               ; al = voice 1-64 -> di = its record; CF=1 if out of range
     dec al
@@ -172,7 +172,7 @@ MRRP:               ; RH40: F0 7D 46 5A 16 t n ck F7: voice n (just received) ta
     jc .rp
     cmp di,dx
     jnz .go
-.rp: jmp MRRPLY0
+.rp: jmp MRRPLY0B
 .go: call L61DB
     push word [si+8]        ; (the edit voice's start: PERF's copies refreshed below if it moves)
     push di
@@ -215,7 +215,7 @@ MRRP:               ; RH40: F0 7D 46 5A 16 t n ck F7: voice n (just received) ta
     xor ah,ah
     mov [MRQ],ax
     mov bl,4
-    jmp MRRPLY
+    jmp MRRPLYB
 .clr: push di               ; addresses and mode word (+0 .. +11h) cleared: an empty slot
     push ds
     pop es
@@ -275,6 +275,38 @@ S_MDS: db 'MIDI SEND...',0
 S_MDR: db 'MIDI SEND: REC ON',0
 S_MDE: db 'MIDI SEND: EMPTY',0
 
+
+; RH46i: the answer, as the receive overlay's MRRPLY (fx/ov22.asm; was in fx/matrixz.asm, always loaded)
+MRRPLY0B: mov word [MRQ],0
+MRRPLYB:            ; bl = status: F0 7D 46 5A 21 s q0 q1 F7 into the FZ's own MIDI OUT queue (when there is room)
+    mov al,[0xada]
+    sub al,[0xadc]
+    dec al
+    cmp al,9
+    jb .x
+    mov ax,[MRQ]
+    mov [S_MRRB+6],al
+    and byte [S_MRRB+6],0x7f
+    shl ax,1
+    mov [S_MRRB+7],ah
+    and byte [S_MRRB+7],0x7f
+    mov [S_MRRB+5],bl
+    mov si,S_MRRB
+    mov cx,9
+.b: lodsb
+    cli
+    mov bl,[0xadc]
+    xor bh,bh
+    mov [bx+0x9da],al
+    inc byte [0xadc]
+    sti
+    loop .b
+    in al,0xd6              ; the 8251's send interrupt on
+    and al,1
+    out 0xd6,al
+.x: ret
+
+S_MRRB: db 0xf0,0x7d,0x46,0x5a,0x21,0,0,0,0xf7
 
 %if ($-$$) > 0x3A0
 %error the bank overlay reaches the top of its sector

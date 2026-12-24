@@ -6,7 +6,6 @@ org 0x6000
     call L6004
     add sp,2+%2
 %endmacro
-STATE equ 0x8018
 CCN equ 0xD2DB              ; review diff B1: CCs left in this pass (free RAM)
 LASTCC equ 0x8019
 BUF equ 0x8020
@@ -189,7 +188,6 @@ MAIN:               ; FZED41A: the one-time start-up runs from sector 51 (fx/ov7
     mov ax,[0x9d8]
     mov [cs:0x8016],ax
     mov [RTI],ax
-    mov byte [cs:STATE],0
     call SCHON              ; RH42: the timer hook (fx/sched.asm)
     call LPRST
 .lp:
@@ -1514,8 +1512,7 @@ LFO2:
     mov dx,ax
     and dx,15
     mov [LACC],dx
-    mov cl,4
-    shr ax,cl
+    shr ax,4                ; (RH46i: by a constant, no cl: faster)
 .fs: cmp byte [LSHAPE],7     ; warble: this cycle's random speed (Q8)
     jnz .fa
     mov cl,[LWARB]
@@ -2329,11 +2326,9 @@ RNG:
     mov dx,[AEH]
     sub ax,[GSAVE]
     sbb dx,[GSAVE+2]
-    mov cl,7
-    shr ax,cl
+    shr ax,7                ; (RH46i: by constants, no cl: faster)
     mov bx,dx
-    mov cl,9
-    shl bx,cl
+    shl bx,9
     or ax,bx
     pop bx
     xchg ax,bx
@@ -2351,7 +2346,6 @@ S_C: db 'C=000 000',0
 S_CW: db 'CHOPPING...',0
 S_MCU: db 'CUE',0                ; FZED: play mode name (the others are in fx5bk.asm / fx4m.asm)
 S_CB: db 'CHOP: NO BANK',0  ; (no trailing spaces: NMSG blanks the line first)
-S_CV: db 'CHOP: NO VOICE',0
 S_CM: db 'CHOP: NO MEMORY',0
 S_CS: db 'CHOP: TOO SHORT',0
 L61DB:
@@ -2547,7 +2541,7 @@ section xt follows=lv vstart=0xDC00
 %include "fx/capr3u.asm"
 %include "fx/dis3.asm"
 %include "fx/mdump.asm"                        ; RH33: fast MIDI SEND
-%include "fx/seq.asm"                          ; RH44: the sequencer's always-loaded part (the engine: fx/ov28.asm, fx/ov29.asm)
+%include "fx/seq.asm"                          ; RH44: the sequencer's always-loaded part (the engine: fx/ov28.asm, fx/seqp2.mac)
 %include "fx/ccnew.asm"                        ; RH46b: clock bytes before each sequencer pass; a knob's older values dropped
 XTEND:
 %if ($-$$) > 0x1000
@@ -2567,8 +2561,8 @@ section ov4 follows=ov3 vstart=0xD400
 %include "fx/ov4.asm"
 section ov5 follows=ov4 vstart=0xD400
 %include "fx/ov5.asm"
-section ov6 follows=ov5 vstart=0xD400
-%include "fx/ov6.asm"
+section ov6 follows=ov5 vstart=0xD400          ; RH46i: sector 50, free (CHOP's message, its last user, is in the
+    times 0x400 db 0x5a                         ; CHOP-slices overlay now, fx/ov24.asm)
 section ov7 follows=ov6 vstart=0xD400
 %include "fx/ov7.asm"
 section ov8 follows=ov7 vstart=0xD400          ; RH6: EXT modules 1 EQ, 2 BACKUP, 3 WAVETABLE, 4 WAVETABLE 2, 5 ADDITIVE

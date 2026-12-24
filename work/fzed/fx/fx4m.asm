@@ -5,7 +5,8 @@
 ; (as at start: snapshots, no INIT). No FZ synthesis calls. The rest of the sample stays after the loop end.
 ; Refused with capture on or in bank mode (here), then (in the overlay, after live FX are released) with chop slices,
 ; while recording, if a new voice can't be allocated, or if the voice is under 1808 words.
-; FZED: the generator (WVLOAD, the waves, SIN) is in the wave overlay, disk sector 50 (fx/ov6.asm).
+; FZED: the generator (WVLOAD, the waves, SIN) was in the wave overlay, disk sector 50 (RH16: the preset waves went;
+; RH46i: sector 50 is free).
 ; (free RAM D2D0h-D3FFh; RH20: D2E0h WCLIB, D2E1h WCPS, D2E6h WCPK: fx/ext7.asm)
 WST equ 0xD2E8              ; dword
 SWSP equ 0xD2EC

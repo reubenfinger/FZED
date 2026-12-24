@@ -65,7 +65,7 @@ W2RUN:              ; si = the edit voice (raw CC values are 0-127)
     mov bx,[0xe04]          ; RH22: its mode before: a voice emptied only by letting go of a shared wave (unison's
     mov ax,[bx+0x10]        ; layers, COPY VOICE) keeps its envelopes, filter and the rest
     mov [W2OLD],ax
-    call WVSH               ; (as the preset waves) a shared wave is let go first
+    call WVSH4              ; (as the preset waves) a shared wave is let go first
     mov [WTV],si
     mov byte [WNEW],0
     cmp word [si+0x10],0
@@ -311,6 +311,14 @@ W2SIN:               ; ax = phase -> ax = sine (Q15), interpolated (as the wave 
     pop bx
     ret
 
+WVSH4:              ; RH46i (was WVSH, fx/tools40.asm, always loaded): si = edit voice. If it shares its wave memory,
+    call L61DB              ; it lets go of it (WDEL), so the wave goes into new memory and the other voice keeps its sound
+    cmp word [si+0x10],0
+    jz .r
+    call SHARED
+    jnz .r
+    call WDEL
+.r: ret
 %if ($-$$) > 0x3B8              ; (the FZ calls' stack reaches down to about D7ECh: D7B8h-D7BDh stays clear)
 %error EXT module 4 reaches the top of its sector
 %endif

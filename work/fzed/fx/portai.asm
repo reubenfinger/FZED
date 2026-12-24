@@ -201,8 +201,7 @@ PTICK:              ; each matrix pass, record MXR / channel MXCH: glide towards
     and bx,0x0f
     shl bx,1
     mov dx,[bx+PG]
-    mov cl,8
-    sar dx,cl
+    sar dx,8                ; (RH46i: by a constant, no cl: faster)
     add ax,dx
     call CLAMP
     mov bx,[MXBLK]

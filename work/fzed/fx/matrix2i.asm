@@ -119,8 +119,7 @@ IQB:                ; al = byte from queue si
     ja .x
     cmp ah,2
     jb .x
-    mov cl,4
-    shl ah,cl
+    shl ah,4                ; (RH46i: by a constant, no cl: faster)
     add bl,ah
     mov [bx+MISC+0xB0],al   ; CC2-4 -> CM2-CM4 (D0h, E0h, F0h)
     ret

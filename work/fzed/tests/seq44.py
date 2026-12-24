@@ -1,4 +1,4 @@
-# RH44: the sequencer (FZED 52-63; fx/seq.asm, fx/seqset.asm, fx/ov28.asm, fx/ov29.asm) against a model of it, and
+# RH44: the sequencer (FZED 52-63; fx/seq.asm, fx/seqset.asm, fx/ov28.asm, fx/seqp2.mac) against a model of it, and
 # the matrix taking a destination only once its control has rested.
 # Own tempo (120 BPM, 1/16: a step every 12,960 units of 40Ah) and MIDI clock (Start, 6 clocks a step); ARP over notes
 # held on SEQ IN (channel 16): its orders, octaves, AS PLAYED, the scale run from one note; LATCH; EUCLID hits; TURING's
@@ -207,6 +207,8 @@ seqset(62, 0)
 # ---- a setting shown; read again after D400h / THT were used; a live FX or capture stops it
 l0 = len(lcds(g)); seqset(53, 70)
 run(100000); check('SEQ 53 070' in lcds(g)[l0:] and 'P=089 070' not in lcds(g)[l0:], 'a setting shows SEQ 53 070, no CC echo (%r)' % lcds(g)[l0:][-2:])
+g['midi'](c, 0xb0, 11, 41); run(100000)               # RH46i / Gills Core 164: a CC11 alone after the four sets the
+check(c.m[M('SQP') + 1] == 41, 'a CC11 alone after them: the same FZED number again (%d)' % c.m[M('SQP') + 1])   # same number
 seqset(53, 32)
 seqset(52, 16); run(400000); keys(60)
 def outside(lo, hi):                            # (RH45c: never pull the code from under the instruction running; RH46b:
@@ -280,7 +282,11 @@ far = [after_step(t) for t in lt[l0:] if after_step(t) > 2500]
 check(len(lt) - l0 == 0, 'a CC stream while it plays: no CC echo lines on the screen (RH46f: each held the FZ clock up): %d' % (len(lt) - l0))
 dt = [(b - a) & 0xffff for a, b in zip(st, st[1:])]
 check(len(dt) > 10 and all(abs(x - STEP) <= 400 for x in dt), 'and the steps keep time: %r' % dt[:8])
+l0 = len(lcds(g)); seqset(53, 40); run(100000)            # RH46i: nor the paced value lines (a setting, an FX value)
+check(not [x for x in lcds(g)[l0:] if x.startswith('SEQ ')], 'a setting changed while it plays: not shown (RH46i: the Gills and the editor show it) %r' % lcds(g)[l0:])
+seqset(53, 32)
 seqset(52, 0); run(100000)
+check('SEQ OFF' in lcds(g)[-3:], 'and SEQ OFF still shown once it stops')
 
 # ---- RH44c: LOOP TIME while it plays: no disk read, the engine stays, the look itself is not measured
 seqset(52, 16); run(400000); keys(60, 64, 67); run(400000)

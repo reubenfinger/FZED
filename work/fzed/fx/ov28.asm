@@ -1,5 +1,5 @@
 ; ---------- RH44: the sequencer engine, in two parts that stay while it runs: this one, disk sector 76 at D400h
-; (signature 404Ch at D400h and D7BEh: the clock, the step, the notes), and sector 77 at BE00h (fx/ov29.asm, 404Dh at
+; (signature 404Ch at D400h and D7BEh: the clock, the step, the notes), and sector 77 at BE00h (RH46: fx/seqp2.mac, one sector a mode; 404Dh at
 ; BE00h and C1BEh: the modes, the held notes, the scales) in THT, the live FX curve's room (free with live FX off;
 ; marked to be built again; a render, the LIBRARY and the editor's System Exclusive use it too: read again after).
 ; SQTICK (fx/seq.asm) loads this part (OVCALL) and runs it every main loop pass; it reads the other.

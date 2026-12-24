@@ -1,6 +1,6 @@
 ; ---------- RH44: the sequencer, its always-loaded part. The engine (ARP, EUCLID, TURING, WOLFRAM; notes, CUE, REVERSE
 ; steps) is in two parts that stay while it runs: disk sector 76 in D400h (fx/ov28.asm) and sector 77 in THT (BE00h,
-; fx/ov29.asm). The main loop calls it every pass (SQTICK), loading it again after anything else used D400h (a render
+; RH46: one sector a mode, sectors 77 and 88-94, from fx/seqp2.mac). The main loop calls it every pass (SQTICK), loading it again after anything else used D400h (a render
 ; tool, MIDI RECEIVE). Live FX keep their buffers in D400h and capture mode its code, so they cannot run with it:
 ; choosing a mode turns live FX off; turning a live FX on, or capturing, stops the sequencer. Here: the 12 settings
 ; (FZED 52-63, set in fx/seqset.asm), the notes held on SEQ IN, the note sounding, the engine's state (kept through a

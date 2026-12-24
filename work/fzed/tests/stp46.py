@@ -160,7 +160,7 @@ if k is not None:
     check(all(x is not None and abs(x - (STEP + gt)) <= 700 for x in ce),     # (RH46g: a chord's notes go 3 ms apart)
           'TIE: the chord carried through the next step, off at its gate (%r, want %d)' % (ce, STEP + gt))
     d = off_at(62, 0)
-    check(d is not None and abs(d - (2 * STEP + gt)) <= 250, 'D off at its gate (%r)' % d)
+    check(d is not None and abs(d - (2 * STEP + gt)) <= 250 + (2 * STEP + gt) // 100, 'D off at its gate (%r)' % d)   # (+1%: as the steps, RH46g)
     check(not [x for x in es if x[1] == 0x90 and 3 * STEP - 250 < rel(x) < 5 * STEP - 250], 'the rests: silence')
 
 # ---- transposed by a key held, kept after it is let go

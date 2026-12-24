@@ -1,8 +1,8 @@
 ; ---------- RH41: CHOP's slices, the overlay, disk sector 72 (signature 4048h at D400h and D7BEh), loaded through OVCALL
 ; by CHSLO (fx/tools40.asm) from CHOP (fzed.asm). Moved here for room: CHSLICE and CHFIN from tools overlay 2 (fx/ov3.asm,
 ; sector 47), CHKEY and WCOPY from the code sectors (fzed.asm), CHCHAN and CHNMD from fx/tools40.asm: about 220 bytes of
-; the always-loaded code and 400 of tools overlay 2 freed. Nothing else calls them. CHFIN ends in an overlay call (the
-; message, sector 50), as before.
+; the always-loaded code and 400 of tools overlay 2 freed. Nothing else calls them. RH46i: CHFIN ends in CHOP's message
+; (CHOPMSG), moved here from the wave overlay (sector 50, now free), and 'CHOP: NO VOICE' from the always-loaded code.
 ; FZ calls run on the stack at DBFEh, which reaches down to about D7ECh: keep the top of the sector empty.
     dw 0x4048
 CHSLICE:            ; FZED41H (from CHOP in fzed.asm, for room): 4. each slice; bx = 0 done, else the message
@@ -137,9 +137,7 @@ CHFIN:              ; FZED41K (from CHOP in fzed.asm, for room): 5. after the sl
     call DEC2
     call CHPROP
     call CHON
-    push word CHOPMSG       ; FZED41P: the message from the wave overlay (sector 50; fx/ov6.asm), for room
-    push word 0x4032
-    jmp OVCALL
+    jmp CHOPMSG             ; RH46i: the message, here now (it was the wave overlay's, sector 50: a disk read a CHOP)
 .r: ret
 CHKEY:              ; FZED41R: slice CHI of NBND: the voice's keys (di+AEh highest, AFh lowest, B0h original) by LAYOUT
     mov al,[CHI]
@@ -266,6 +264,49 @@ SLNAME:             ; RH43: slice CHI (voice di) named after its source, up to 9
 .r: pop si
     ret
 
+CHOPMSG:            ; FZED41K / 41P: CHOP's last step after tools overlay 2's finish: 'CHOP nn/nn ...' and live FX back on
+                    ; (RH46i: from the wave overlay, sector 50)
+    mov al,[CHCNT]
+    mov di,S_CO+5
+    call DEC2
+    mov al,[CHN]
+    mov di,S_CO+8
+    call DEC2
+    mov si,S_CK             ; reason when fewer slices than asked for
+    mov al,[CHCNT]
+    cmp al,[CHN]
+    jae .w0
+    mov si,S_CKH            ; (transient mode found fewer hits)
+.w0: mov bx,[CHWHY]
+    cmp bx,S_CM
+    jnz .w1
+    mov si,S_CKM
+.w1: cmp bx,S_CV
+    jnz .w2
+    mov si,S_CKV
+.w2: mov ax,[si]
+    mov [S_CO+11],ax
+    mov ax,[si+2]
+    mov [S_CO+13],ax
+    mov byte [CHSBV],1      ; slices know where they came from (live FX on slices)
+    mov ax,[GSAVE]
+    mov [CHG0],ax
+    mov ax,[GSAVE+2]
+    mov [CHG0+2],ax
+    mov bx,S_CO
+    call NMSG
+    cmp byte [LVWAS],0
+    jz .r
+    mov byte [LVWAS],0
+    mov al,127
+    jmp LVCC
+.r: ret
+S_CO: db 'CHOP 00/00 OK  ',0   ; (+10..+13 are written: keep the length)
+S_CK: db ' OK '
+S_CKM: db ' MEM'
+S_CKH: db ' HIT'
+S_CKV: db ' VOI'
+S_CV: db 'CHOP: NO VOICE',0   ; RH46i: (was in the always-loaded code; only this overlay shows it)
 %if ($-$$) > 0x3A0
 %error the CHOP slices overlay reaches the top of its sector (keep D7A0h-D7BDh clear for the FZ-call stack margin)
 %endif

@@ -10,8 +10,7 @@ LF3B: times 0x0a db 0       ; LFO 3's block (rate 0: still); its LOUT (+0Ah) 800
     times 0x1e-0x0c db 0
 LF2T: times 0x1e db 0       ; LFO 2's live block while LFO 3's is in
 LF3RAW: dw 0                ; LFO 3 before its depth (matrix source)
-MXL3: db 0                  ; a matrix slot uses LFO 3 (this pass)
-MXL3N: db 0                 ; (being found this pass)
+MXL3N: db 0                 ; a matrix slot uses LFO 3 (found this pass; RH46i: last pass's copy, MXL3, went: unread)
 DISEN: db 0                 ; RH32: DISINTEGRATE on (FZED 44 >= 64); off at FZED's start
 DISCAPG:            ; RH32: capture's DISCP0: the take through disintegration only when it is on
     cmp byte [DISEN],0
@@ -73,7 +72,6 @@ LF3CC:              ; STRP: FZED 39-43 (bl = 89-93, the LFO 2 CC it stands for),
 
 LFO3RUN:            ; LFOALL's end: LFO 3 on the active voice record, if it has a destination or the matrix uses it
     mov al,[MXL3N]
-    mov [MXL3],al
     mov byte [MXL3N],0
     cmp byte [LF3B+3],0
     jnz .go
